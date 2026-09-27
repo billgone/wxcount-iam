@@ -1,0 +1,16 @@
+target/
+*.class
+
+.flattened-pom.xml
+
+*.log
+
+hs_err_pid*
+replay_pid*
+
+.env.local
+
+__pycache__/
+.mypy_cache/
+
+deploy/logs/

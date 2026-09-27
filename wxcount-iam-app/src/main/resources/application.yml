@@ -1,0 +1,19 @@
+#
+# Copyright (c) 2026 Yiting Qiang
+# SPDX-License-Identifier: MIT
+#
+
+spring:
+  application:
+    name: wxcount-iam-app
+  datasource:
+
+    url: jdbc:postgresql://${WXCOUNT_IAM_PG_HOST:127.0.0.1}:${WXCOUNT_IAM_PG_PORT:25433}/${WXCOUNT_IAM_PG_DB:wxcount_iam}
+    username: ${WXCOUNT_IAM_PG_USER:wxcount_iam}
+    password: ${WXCOUNT_IAM_PG_PASSWORD:wxcount_iam_dev}
+  flyway:
+
+    locations: classpath:db/migration/shared
+
+wxcount:
+  iam: {}

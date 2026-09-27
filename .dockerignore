@@ -1,0 +1,16 @@
+# 构建上下文收窄（Dockerfile 多阶段构建只消费 maven 源）：排除构建产物、日志、
+# 部署资产等一切无关内容——上下文越小构建越快，也不依赖工作区脏状态。
+.git
+.mypy_cache
+logs
+deploy
+**/target
+**/.flattened-pom.xml
+*.log
+LICENSE
+README.md
+build.py
+check.py
+env.py
+publish.py
+test.py
