@@ -39,6 +39,8 @@ services:
 
     volumes:
 
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
 
@@ -97,6 +99,8 @@ services:
       WXCOUNT_IAM_PG_USER: wxcount_iam
 
       WXCOUNT_IAM_PG_PASSWORD: ${WXCOUNT_IAM_PG_PASSWORD:-wxcount_iam_dev}
+
+      WXCOUNT_IAM_RABBIT_URI: amqp://wxcount-iam:${WXCOUNT_IAM_RABBIT_PASSWORD:?missing WXCOUNT_IAM_RABBIT_PASSWORD}@rabbitmq:5672/wxcount_iam
     ports:
       - "28080:28080"
     healthcheck:

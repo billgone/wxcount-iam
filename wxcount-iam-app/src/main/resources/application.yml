@@ -6,6 +6,10 @@
 spring:
   application:
     name: wxcount-iam-app
+  autoconfigure:
+    exclude:
+
+      - org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration
   datasource:
 
     url: jdbc:postgresql://${WXCOUNT_IAM_PG_HOST:127.0.0.1}:${WXCOUNT_IAM_PG_PORT:25433}/${WXCOUNT_IAM_PG_DB:wxcount_iam}
@@ -14,6 +18,18 @@ spring:
   flyway:
 
     locations: classpath:db/migration/shared
+  jpa:
+
+    open-in-view: false
 
 wxcount:
   iam: {}
+  tenant:
+    routing:
+
+      enabled: false
+  event:
+    transport:
+      rabbitmq:
+
+        uri: ${WXCOUNT_IAM_RABBIT_URI}

@@ -1,0 +1,125 @@
+/*
+ * Copyright (c) 2026 Yiting Qiang
+ * SPDX-License-Identifier: MIT
+ */
+package com.wxcount.iam.app.dispatch;
+
+import com.nimbusds.jose.JWSObject;
+import com.wxcount.common.json.JacksonHelper;
+import com.wxcount.framework.event.hub.EventEnvelope;
+import com.wxcount.iam.app.event.EventSigningService;
+import java.net.http.HttpClient;
+import java.text.ParseException;
+import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+
+@Component
+public class WebhookPusher implements DisposableBean {
+
+  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+
+  private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
+
+  private static final int ERROR_BODY_SNIPPET = 500;
+
+  @SuppressWarnings("PMD.FieldNamingConventions")
+  private static final Logger log = LoggerFactory.getLogger(WebhookPusher.class);
+
+  private final EventSigningService signingService;
+
+  private final HttpClient httpClient;
+
+  private final RestClient restClient;
+
+  public WebhookPusher(EventSigningService signingService) {
+    this.signingService = signingService;
+    this.httpClient = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
+    JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+    requestFactory.setReadTimeout(READ_TIMEOUT);
+    this.restClient = RestClient.builder().requestFactory(requestFactory).build();
+  }
+
+  @Override
+  public void destroy() {
+    httpClient.close();
+  }
+
+  public PushResult push(EventEnvelope envelope, EventSubscription subscription) {
+    byte[] body = JacksonHelper.bytes(envelope, false);
+    String signature = signingService.sign(body);
+    try {
+      ResponseEntity<Void> response =
+          restClient
+              .post()
+              .uri(subscription.getCallbackUrl())
+              .header("X-Signature", signature)
+              .header("X-Timestamp", issuedAtEpochSecond(signature))
+              .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+              .body(body)
+              .retrieve()
+              .toBodilessEntity();
+      log.debug(
+          "[event-dispatch] webhook 推送成功: eventId={}, url={}, status={}",
+          envelope.eventId(),
+          subscription.getCallbackUrl(),
+          response.getStatusCode().value());
+      return PushResult.success();
+    } catch (RestClientResponseException e) {
+      return PushResult.failure(
+          "HTTP " + e.getStatusCode().value() + ": " + snippet(e.getResponseBodyAsString()));
+    } catch (ResourceAccessException e) {
+      return PushResult.failure("IO: " + rootMessage(e));
+    }
+  }
+
+  public record PushResult(boolean ok, String error) {
+
+    static PushResult success() {
+      return new PushResult(true, null);
+    }
+
+    static PushResult failure(String error) {
+      return new PushResult(false, error);
+    }
+  }
+
+  private static String issuedAtEpochSecond(String compactJws) {
+    try {
+      Object iat = JWSObject.parse(compactJws).getHeader().getCustomParam("iat");
+      if (iat instanceof Number number) {
+        return String.valueOf(number.longValue());
+      }
+      throw new IllegalStateException("事件 JWS header 缺少 iat 私有参数（签名契约违约）");
+    } catch (ParseException e) {
+      throw new IllegalStateException("事件 JWS 解析失败（签名契约违约）", e);
+    }
+  }
+
+  private static String snippet(String body) {
+    if (body == null) {
+      return "";
+    }
+    String trimmed = body.strip();
+    return trimmed.length() <= ERROR_BODY_SNIPPET
+        ? trimmed
+        : trimmed.substring(0, ERROR_BODY_SNIPPET) + "…";
+  }
+
+  private static String rootMessage(ResourceAccessException e) {
+    Throwable cause = e;
+    while (cause.getCause() != null) {
+      cause = cause.getCause();
+    }
+    return cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+  }
+}
