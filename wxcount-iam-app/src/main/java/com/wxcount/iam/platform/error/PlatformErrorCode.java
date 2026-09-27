@@ -1,0 +1,75 @@
+package com.wxcount.iam.platform.error;
+
+import com.wxcount.common.error.ErrorCodeRegistry;
+import com.wxcount.common.error.StandardErrorCode;
+
+public enum PlatformErrorCode implements StandardErrorCode {
+
+  PROVISIONING_REQUEST_DRIFT_DETECTED("PLT", 5001, "plt.provisioning_request.drift_detected", 503),
+
+  TENANT_CODE_ALREADY_EXISTS("PLT", 5002, "plt.tenant_code.already_exists", 409),
+
+  PROVISIONING_REQUEST_NOT_FOUND("PLT", 5003, "plt.provisioning_request.not_found", 404),
+
+  PROVISIONING_REQUEST_INVALID_STATUS("PLT", 5004, "plt.provisioning_request.invalid_status", 400),
+
+  ES_INDEX_CREATE_FAILED("PLT", 5005, "plt.es_index.create_failed", 500),
+
+  HATCHET_TENANT_CREATE_FAILED("PLT", 5006, "plt.hatchet_tenant.create_failed", 500),
+
+  MINIO_BUCKET_CREATE_FAILED("PLT", 5007, "plt.minio_bucket.create_failed", 500),
+
+  PROVISIONING_REQUEST_OPEN_EXISTS("PLT", 5008, "plt.provisioning_request.open_exists", 409),
+
+  ADMIN_NOT_FOUND("PLT", 5012, "plt.admin.not_found", 401),
+
+  INVALID_PASSWORD("PLT", 5013, "plt.admin.invalid_password", 401),
+
+  MFA_REQUIRED("PLT", 5014, "plt.admin.mfa_required", 401),
+
+  INVALID_TOTP_CODE("PLT", 5015, "plt.admin.invalid_totp_code", 401),
+
+  PASSWORD_WEAK("PLT", 5018, "plt.admin.password_weak", 400),
+
+  RECOVERY_CODE_INVALID("PLT", 5019, "plt.admin.recovery_code_invalid", 401),
+
+  TOTP_ALREADY_BOUND("PLT", 5020, "plt.admin.totp_already_bound", 409);
+
+  private final String modulePrefix;
+  private final int sequence;
+  private final String messageKey;
+  private final int httpStatus;
+
+  PlatformErrorCode(String modulePrefix, int sequence, String messageKey, int httpStatus) {
+    this.modulePrefix = modulePrefix;
+    this.sequence = sequence;
+    this.messageKey = messageKey;
+    this.httpStatus = httpStatus;
+  }
+
+  @Override
+  public String modulePrefix() {
+    return modulePrefix;
+  }
+
+  @Override
+  public int sequence() {
+    return sequence;
+  }
+
+  @Override
+  public String messageKey() {
+    return messageKey;
+  }
+
+  @Override
+  public int httpStatus() {
+    return httpStatus;
+  }
+
+  static {
+    for (PlatformErrorCode c : values()) {
+      ErrorCodeRegistry.register(c);
+    }
+  }
+}

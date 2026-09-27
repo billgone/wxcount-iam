@@ -1,0 +1,63 @@
+package com.wxcount.iam.core.acl;
+
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.InternalErrorException;
+import com.wxcount.common.exception.NotFoundException;
+import com.wxcount.iam.core.entity.IamUser;
+import com.wxcount.iam.core.repository.IamUserRepository;
+import com.wxcount.iam.sdk.api.iam.AclKbRootBootstrapApi;
+import com.wxcount.iam.sdk.enums.ChainNode;
+import com.wxcount.iam.sdk.error.IamErrorCode;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Service
+@Slf4j
+public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
+
+  private static final String MANAGER_ROLE_CODE = "manager";
+
+  private final IamUserRepository userRepository;
+  private final AclService aclService;
+  private final com.wxcount.framework.tenant.TenantContext tenantContext;
+
+  public AclKbRootBootstrapService(
+      IamUserRepository userRepository,
+      AclService aclService,
+      com.wxcount.framework.tenant.TenantContext tenantContext) {
+    this.userRepository = userRepository;
+    this.aclService = aclService;
+    this.tenantContext = tenantContext;
+  }
+
+  @Override
+  public String resolvePrimaryTeamId(String userId) {
+
+    IamUser user =
+        userRepository
+            .findById(userId)
+            .filter(u -> tenantContext.getCurrentTenantCode().equals(u.getTenantId()))
+            .orElseThrow(
+                () -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "用户不存在: " + userId));
+    String primaryTeamId = user.getOwnerTeamId();
+    if (primaryTeamId == null) {
+
+      throw new InternalErrorException(
+          SystemErrorCode.INTERNAL_ERROR, "用户 owner_team_id 为 NULL（违反 D7 NOT NULL 不变式）: " + userId);
+    }
+    log.debug(
+        "[kb-bootstrap] resolvePrimaryTeamId userId={} → primaryTeamId={}", userId, primaryTeamId);
+    return primaryTeamId;
+  }
+
+  @Override
+  public void grantCreatorManager(String creatorUserId, String kbRootCategoryId) {
+    ChainNode target = ChainNode.instance(ResourceType.KB_CATEGORY.name(), kbRootCategoryId);
+    aclService.grantSystemInternal(target, SubjectType.USER, creatorUserId, MANAGER_ROLE_CODE);
+    log.info(
+        "[kb-bootstrap] grantCreatorManager（系统内部通道）creatorUserId={} kbRootCategoryId={} role={}",
+        creatorUserId,
+        kbRootCategoryId,
+        MANAGER_ROLE_CODE);
+  }
+}

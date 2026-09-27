@@ -1,0 +1,162 @@
+package com.wxcount.iam.core.oauth2.as;
+
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.NotFoundException;
+import com.wxcount.common.exception.SystemException;
+import com.wxcount.framework.tenant.TenantContext;
+import com.wxcount.framework.tenant.TenantContextNotSetException;
+import com.wxcount.iam.core.acl.PermissionCode;
+import com.wxcount.iam.core.entity.IamUser;
+import com.wxcount.iam.core.repository.IamUserRepository;
+import com.wxcount.iam.sdk.error.IamErrorCode;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.jose.jws.JwsAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
+import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
+import org.springframework.stereotype.Component;
+
+@Component
+@Slf4j
+public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingContext> {
+
+  private static final JwsAlgorithm EDDSA = () -> "EdDSA";
+
+  private static final String TENANT_CLAIM = "tenant";
+
+  private static final String NAME_CLAIM = "name";
+
+  private static final String ROLES_CLAIM = "roles";
+
+  private static final String USER_ID_CLAIM = "user_id";
+
+  private static final String CLIENT_ID_CLAIM = "client_id";
+
+  private static final String PLATFORM_ADMIN_ROLE = IdpLoginDomains.PLATFORM_ADMIN_ROLE;
+
+  private final IamUserRepository userRepository;
+
+  private final com.wxcount.iam.core.acl.MyPermissionsService myPermissionsService;
+
+  private final TenantContext tenantContext;
+
+  public IdpTokenCustomizer(
+      IamUserRepository userRepository,
+      com.wxcount.iam.core.acl.MyPermissionsService myPermissionsService,
+      TenantContext tenantContext) {
+    this.userRepository = userRepository;
+    this.myPermissionsService = myPermissionsService;
+    this.tenantContext = tenantContext;
+  }
+
+  @Override
+  public void customize(JwtEncodingContext ctx) {
+
+    ctx.getJwsHeader().algorithm(EDDSA);
+
+    if ("access_token".equals(ctx.getTokenType().getValue())) {
+      applyAudience(ctx);
+    }
+
+    if (AuthorizationGrantType.CLIENT_CREDENTIALS.equals(ctx.getAuthorizationGrantType())) {
+
+      String tenant =
+          ctx.getRegisteredClient().getClientSettings().getSetting(IdpClientSeed.SETTING_TENANT);
+      if (tenant == null) {
+        throw new SystemException(
+            SystemErrorCode.CONFIGURATION_ERROR,
+            "client_credentials client 必须注册 "
+                + IdpClientSeed.SETTING_TENANT
+                + " 设置（tenant claim 源）: "
+                + ctx.getRegisteredClient().getClientId());
+      }
+      ctx.getClaims().claim(TENANT_CLAIM, tenant);
+
+      ctx.getClaims().claim(CLIENT_ID_CLAIM, ctx.getRegisteredClient().getClientId());
+      log.debug(
+          "[idp-token-customizer] client_credentials token tenant={} clientId={}",
+          tenant,
+          ctx.getRegisteredClient().getClientId());
+      return;
+    }
+
+    if (IdpLoginDomains.isPlatformPrincipal(ctx.getPrincipal().getName())) {
+      JwtClaimsSet.Builder claims = ctx.getClaims();
+      claims.claim(TENANT_CLAIM, "");
+      claims.claim(ROLES_CLAIM, List.of(PLATFORM_ADMIN_ROLE));
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[idp-token-customizer] platform token principal={} client={}",
+            ctx.getPrincipal().getName(),
+            ctx.getRegisteredClient().getClientId());
+      }
+      return;
+    }
+
+    applyOwnerClaims(ctx);
+  }
+
+  private static void applyAudience(JwtEncodingContext ctx) {
+    String audience =
+        ctx.getRegisteredClient().getClientSettings().getSetting(IdpClientSeed.SETTING_AUDIENCE);
+    if (audience != null) {
+      ctx.getClaims().audience(List.of(audience));
+    }
+  }
+
+  private void applyOwnerClaims(JwtEncodingContext ctx) {
+    Authentication principal = ctx.getPrincipal();
+    String userId = principal.getName();
+
+    IamUser user =
+        userRepository
+            .findById(userId)
+            .orElseThrow(
+                () ->
+                    new NotFoundException(
+                        IamErrorCode.USER_NOT_FOUND, "token owner not found: " + userId));
+
+    String previousTenant = currentTenantOrNull();
+    try {
+      tenantContext.setCurrentTenantCode(user.getTenantId());
+      List<String> roles =
+          myPermissionsService.myPermissions(userId).stream()
+              .map(PermissionCode::name)
+              .sorted()
+              .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+      JwtClaimsSet.Builder claims = ctx.getClaims();
+      claims.claim(TENANT_CLAIM, user.getTenantId());
+
+      claims.claim(USER_ID_CLAIM, userId);
+      claims.claim(NAME_CLAIM, user.getDisplayName());
+      claims.claim(ROLES_CLAIM, roles);
+      log.debug(
+          "[idp-token-customizer] owner token userId={} tenant={} roles={}",
+          userId,
+          user.getTenantId(),
+          roles.size());
+    } finally {
+      restoreTenant(previousTenant);
+    }
+  }
+
+  private String currentTenantOrNull() {
+    try {
+      return tenantContext.getCurrentTenantCode();
+    } catch (TenantContextNotSetException e) {
+      return null;
+    }
+  }
+
+  private void restoreTenant(String previousTenant) {
+    if (previousTenant == null) {
+      tenantContext.clear();
+    } else {
+      tenantContext.setCurrentTenantCode(previousTenant);
+    }
+  }
+}

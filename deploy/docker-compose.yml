@@ -101,6 +101,10 @@ services:
       WXCOUNT_IAM_PG_PASSWORD: ${WXCOUNT_IAM_PG_PASSWORD:-wxcount_iam_dev}
 
       WXCOUNT_IAM_RABBIT_URI: amqp://wxcount-iam:${WXCOUNT_IAM_RABBIT_PASSWORD:?missing WXCOUNT_IAM_RABBIT_PASSWORD}@rabbitmq:5672/wxcount_iam
+
+      WXCOUNT_IAM_IDP_JWK_FILE: /data/idp/idp-ed25519.pem
+    volumes:
+      - idp-jwk:/data/idp
     ports:
       - "28080:28080"
     healthcheck:
@@ -114,3 +118,5 @@ services:
 volumes:
 
   rabbitmq-data:
+
+  idp-jwk:

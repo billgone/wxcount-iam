@@ -1,0 +1,2 @@
+com.wxcount.iam.core.config.IamJpaConfig
+com.wxcount.iam.core.IamEntitiesAutoConfiguration

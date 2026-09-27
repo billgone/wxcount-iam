@@ -1,0 +1,65 @@
+wxcount:
+
+  datasource:
+    shared:
+      maximum-pool-size: 3
+      minimum-idle: 1
+
+  tenant:
+    routing:
+      enabled: true
+    resolver:
+      filter:
+        excluded-prefixes:
+          - /devtools/
+          - /actuator/
+          - /swagger-ui/
+          - /v3/api-docs/
+          - /oauth2/
+
+          - /api/oauth2/
+          - /api/iam/register
+          - /api/iam/users/invite/accept
+
+          - /api/platform/
+  iam:
+
+    seed:
+      enabled: false
+
+    idp:
+      jwk-file: ${java.io.tmpdir}/wxcount-iam-it-${random.uuid}/idp-ed25519.pem
+
+      login-throttle:
+        lock-duration: 3s
+
+    security:
+      jwt:
+        secret-key: ${TANGKA_IT_JWT_SECRET:tangka-dev-jwt-secret-32bytes-minimum!!}
+        access-token-ttl: 15m
+        issuer: tangka
+
+  hatchet:
+    enabled: false
+
+  event:
+    transport:
+      rabbitmq:
+        uri: amqp://guest:guest@localhost:5672/wxcount_iam
+
+spring:
+
+  main:
+    allow-bean-definition-overriding: true
+
+  flyway:
+    enabled: false
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        type:
+          json_format_mapper: jackson3
+        jdbc:
+          time_zone: UTC

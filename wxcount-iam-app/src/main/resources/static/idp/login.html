@@ -1,0 +1,259 @@
+<!doctype html>
+
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wxcount 登录</title>
+  <style>
+    /* 设计 token（缺省 = tangka-ui/Arco Design 缺省色板 + tangka-user LoginPage.vue 卡片样式）；
+       品牌定制只经 JS 覆写 --idp-primary / 品牌位 img.src，其余 token 恒为缺省。 */
+    :root {
+      --idp-primary: #165dff;        /* Arco primary-6（提交钮/聚焦描边） */
+      --idp-text-1: #1d2129;         /* Arco gray-10（标题/输入文本） */
+      --idp-text-2: #4e5969;         /* Arco gray-8（表单标签） */
+      --idp-text-3: #86909c;         /* Arco gray-6（占位提示） */
+      --idp-border: #e5e6eb;         /* Arco gray-3（输入框描边） */
+      --idp-danger: #f53f3f;         /* Arco danger-6（错误话术） */
+      --idp-bg-page: #f5f6f7;        /* LoginPage.vue .login-page 背景 */
+      --idp-bg-card: #ffffff;
+    }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--idp-bg-page); }
+    /* 卡片对齐 LoginPage.vue .login-card：400px / 32px 内边距 / 8px 圆角 / 同款阴影 */
+    .idp-login { width: 400px; box-sizing: border-box; margin: 10vh auto; padding: 32px; background: var(--idp-bg-card); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+    .idp-login__brand { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 28px; margin-bottom: 12px; color: var(--idp-text-1); font-weight: 600; font-size: 16px; }
+    .idp-login__brand img { display: none; max-height: 32px; max-width: 160px; object-fit: contain; }
+    /* 标题对齐 LoginPage.vue .login-title：居中 / 24px / 600 / Arco gray-10 */
+    .idp-login__title { font-size: 24px; font-weight: 600; color: var(--idp-text-1); text-align: center; margin: 0 0 24px; }
+    .idp-login__field { display: block; margin-bottom: 14px; font-size: 14px; color: var(--idp-text-2); }
+    .idp-login__field input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--idp-border); border-radius: 4px; font-size: 14px; color: var(--idp-text-1); outline: none; }
+    .idp-login__field input::placeholder { color: var(--idp-text-3); }
+    .idp-login__field input:focus { border-color: var(--idp-primary); }
+    .idp-login__error { color: var(--idp-danger); font-size: 13px; margin: 0 0 12px; }
+    .idp-login__hint { color: var(--idp-text-3); font-size: 13px; margin: 0 0 12px; }
+    .idp-login__submit { width: 100%; padding: 10px; border: 0; border-radius: 4px; background: var(--idp-primary); color: #fff; font-size: 15px; cursor: pointer; }
+    .idp-login__submit:hover { filter: brightness(1.08); }
+    .idp-login__back { display: block; width: 100%; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--idp-text-3); font-size: 13px; cursor: pointer; text-align: center; }
+    .idp-login__back:hover { color: var(--idp-text-2); }
+  </style>
+</head>
+<body>
+  <main class="idp-login" id="idp-login">
+
+    <header class="idp-login__brand" data-brand-slot="logo">
+      <img id="idp-brand-logo" alt="">
+      <span id="idp-brand-name">wxcount</span>
+    </header>
+    <h1 class="idp-login__title">登录</h1>
+    <form id="idp-login-form" class="idp-login__form" method="post" action="/idp/api/login" novalidate>
+      <label class="idp-login__field">租户
+        <input id="tenantCode" name="tenantCode" type="text" autocomplete="organization" placeholder="租户编码" required>
+      </label>
+      <label class="idp-login__field">账号
+        <input id="identifier" name="identifier" type="text" autocomplete="username" placeholder="账号" required>
+      </label>
+      <label class="idp-login__field">密码
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="密码" required>
+      </label>
+      <p id="idp-login-error" class="idp-login__error" role="alert" hidden></p>
+      <button class="idp-login__submit" type="submit" data-brand-slot="primary">登录</button>
+    </form>
+
+    <form id="idp-totp-form" class="idp-login__form" hidden novalidate>
+      <p class="idp-login__hint">该账号已开启两步验证，请输入认证器中的 6 位动态码（或恢复码）。</p>
+      <label class="idp-login__field">动态验证码
+        <input id="totpCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码或恢复码" maxlength="24" required>
+      </label>
+      <p id="idp-totp-error" class="idp-login__error" role="alert" hidden></p>
+      <button class="idp-login__submit" type="submit">验证</button>
+      <button id="idp-totp-back" class="idp-login__back" type="button">返回重新登录</button>
+    </form>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+
+      // CSRF：GET /idp/login 时服务端已写 XSRF-TOKEN cookie（CookieCsrfTokenRepository）；
+      // POST 时读 cookie 回传 X-XSRF-TOKEN header（Spring Security SPA 标准通道）。
+      function csrfToken() {
+        var match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+        return match ? decodeURIComponent(match[1]) : "";
+      }
+
+      // continue 回跳目标只接受同源相对路径。用 URL 解析判定而非前缀字符串检查：
+      // WHATWG 规范下 special scheme 的 "\" 等价 "/"，"/\\evil.com" 会绕过 "//" 前缀检查造成 open redirect。
+      function safeContinueTarget() {
+        var target = new URLSearchParams(window.location.search).get("continue");
+        if (target) {
+          try {
+            var u = new URL(target, window.location.origin);
+            if (u.origin === window.location.origin) {
+              return target;
+            }
+          } catch (e) {
+            // 非法 URL 落默认
+          }
+        }
+        return "/";
+      }
+
+      function showError(message) {
+        var box = document.getElementById("idp-login-error");
+        box.textContent = message;
+        box.hidden = false;
+      }
+
+      // ─── 品牌定制（Task 2）：租户码 blur 后拉 branding，失败静默回落缺省 ─────────
+
+      // 品牌值应用前校验（值来自 plt_tenant.brand_config，平台侧录入，仍防注入面）：
+      // 色值限 6 位 hex；logo 限 http(s) 绝对地址或站内绝对路径。非法值一律放弃应用（回落缺省）。
+      var HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+      var SAFE_LOGO_URL = /^(https?:\/\/|\/)/;
+
+      var DEFAULT_PRIMARY = document.documentElement.style.getPropertyValue("--idp-primary").trim() || "#165dff";
+      var brandingSeq = 0; // 响应顺序守卫：只应用最后一次请求的响应
+
+      function resetBranding() {
+        document.documentElement.style.setProperty("--idp-primary", DEFAULT_PRIMARY);
+        var img = document.getElementById("idp-brand-logo");
+        img.removeAttribute("src");
+        img.style.display = "none";
+        document.getElementById("idp-brand-name").style.display = "block";
+      }
+
+      function applyBranding(brand) {
+        if (!brand || typeof brand !== "object") {
+          return;
+        }
+        var primary = brand.primaryColor;
+        if (typeof primary === "string" && HEX_COLOR.test(primary)) {
+          document.documentElement.style.setProperty("--idp-primary", primary);
+        }
+        var logoUrl = brand.logoUrl;
+        if (typeof logoUrl === "string" && SAFE_LOGO_URL.test(logoUrl)) {
+          var img = document.getElementById("idp-brand-logo");
+          img.src = logoUrl;
+          img.style.display = "block";
+          document.getElementById("idp-brand-name").style.display = "none";
+        }
+      }
+
+      // 降级语义（有意为之）：非 200 / 网络失败 / 非法值 → 静默回落缺省样式——品牌是外部输入触发的
+      // 增强功能，非核心登录路径，不报错、不阻断登录（契约见 /idp/api/branding，缺租户 404）。
+      // 每次发起先复位缺省（跨租户切换不驻留旧品牌），响应到达时校验归属（顺序守卫防先发后至覆盖）。
+      function fetchBranding(tenantCode) {
+        resetBranding();
+        if (!tenantCode) {
+          return;
+        }
+        var seq = ++brandingSeq;
+        fetch("/idp/api/branding?tenantCode=" + encodeURIComponent(tenantCode), {
+          credentials: "same-origin"
+        }).then(function (response) {
+          if (!response.ok || seq !== brandingSeq) {
+            return;
+          }
+          return response.json().then(function (brand) {
+            if (seq === brandingSeq) {
+              applyBranding(brand);
+            }
+          });
+        }).catch(function () {
+          // 静默回落缺省样式
+        });
+      }
+
+      document.getElementById("tenantCode").addEventListener("blur", function (event) {
+        fetchBranding(event.target.value.trim());
+      });
+
+      document.getElementById("idp-login-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        document.getElementById("idp-login-error").hidden = true;
+        fetch("/idp/api/login", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": csrfToken()
+          },
+          body: JSON.stringify({
+            tenantCode: document.getElementById("tenantCode").value.trim(),
+            identifier: document.getElementById("identifier").value.trim(),
+            password: document.getElementById("password").value
+          })
+        }).then(function (response) {
+          if (response.status === 204) {
+            window.location.assign(safeContinueTarget());
+            return;
+          }
+          // 平台超管密码步响应恒为 200 JSON（M1-P5 Task 3）：totpRequired=true → 二步表单（中间态）；
+          // totpRequired=false → 会话已建立，与租户 204 同样 continue 继续 authorize。
+          if (response.status === 200) {
+            return response.json().then(function (body) {
+              if (body && body.totpRequired === true) {
+                showTotpStep();
+                return;
+              }
+              if (body && body.totpRequired === false) {
+                window.location.assign(safeContinueTarget());
+                return;
+              }
+              showError("登录失败，请检查租户、账号或密码");
+            });
+          }
+          // 统一话术（与服务端 401 一致）：不区分用户不存在/密码错误/账号停用，防枚举。
+          showError("登录失败，请检查租户、账号或密码");
+        }).catch(function () {
+          showError("网络异常，请稍后重试");
+        });
+      });
+
+      // ─── TOTP 二步（M1-P5 Task 2）：检测 totpRequired 后渲染，提交 POST /idp/api/login/totp ──
+
+      function showTotpStep() {
+        document.getElementById("idp-login-form").hidden = true;
+        var totpForm = document.getElementById("idp-totp-form");
+        totpForm.hidden = false;
+        document.getElementById("totpCode").focus();
+      }
+
+      document.getElementById("idp-totp-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var errorBox = document.getElementById("idp-totp-error");
+        errorBox.hidden = true;
+        var code = document.getElementById("totpCode").value.trim();
+        if (!code) {
+          errorBox.textContent = "请输入动态验证码";
+          errorBox.hidden = false;
+          return;
+        }
+        fetch("/idp/api/login/totp", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": csrfToken()
+          },
+          body: JSON.stringify({ code: code })
+        }).then(function (response) {
+          if (response.status === 204) {
+            window.location.assign(safeContinueTarget());
+            return;
+          }
+          // 401 统一话术（错码/中间态过期同响应面）：错码停在本步可重试；过期须重走密码步（reload）。
+          errorBox.textContent = "动态验证码错误或已失效，请重试；持续失败请返回重新登录";
+          errorBox.hidden = false;
+        }).catch(function () {
+          errorBox.textContent = "网络异常，请稍后重试";
+          errorBox.hidden = false;
+        });
+      });
+
+      document.getElementById("idp-totp-back").addEventListener("click", function () {
+        window.location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>

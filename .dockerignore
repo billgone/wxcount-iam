@@ -1,10 +1,13 @@
-# 构建上下文收窄（Dockerfile 多阶段构建只消费 maven 源）：排除构建产物、日志、
-# 部署资产等一切无关内容——上下文越小构建越快，也不依赖工作区脏状态。
+# 构建上下文收窄（Dockerfile 薄形态只消费宿主构建的 exec jar）：排除构建产物、日志、
+# 部署资产等一切无关内容——上下文越小构建越快。唯一例外 wxcount-iam-app 的
+# *-exec.jar（COPY 进镜像的构建前置，见 Dockerfile 头注释；否定重包含要求父目录
+# 本身未被排除，故用 `**/target/*` 而非 `**/target`）。
 .git
 .mypy_cache
 logs
 deploy
-**/target
+**/target/*
+!wxcount-iam-app/target/*-exec.jar
 **/.flattened-pom.xml
 *.log
 LICENSE

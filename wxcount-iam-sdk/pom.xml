@@ -20,4 +20,16 @@
     <name>wxcount-iam-sdk</name>
     <description>WxCount IAM contract jar (API interfaces + DTO, Spring-free)</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.wxcount</groupId>
+            <artifactId>wxcount-common</artifactId>
+            <version>${wxcount-framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+    </dependencies>
+
 </project>

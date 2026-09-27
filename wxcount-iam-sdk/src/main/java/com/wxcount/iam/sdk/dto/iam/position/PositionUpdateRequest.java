@@ -1,0 +1,9 @@
+package com.wxcount.iam.sdk.dto.iam.position;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record PositionUpdateRequest(
+    @NotBlank @Size(max = 64) String code,
+    @NotBlank @Size(max = 255) String name,
+    @Size(max = 65_535) String description) {}
