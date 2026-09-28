@@ -41,10 +41,4 @@ public class AclSubjectEntryLookupService implements AclSubjectEntryLookup {
         result.size());
     return result;
   }
-
-  @Override
-  public List<IamAclEntry> findEntriesOnTeamInstance(String teamId) {
-    return aclEntryRepository.findByTenantIdAndResourceTypeAndResourceId(
-        tenantContext.getCurrentTenantCode(), ResourceType.IAM_TEAM, teamId);
-  }
 }

@@ -65,6 +65,10 @@ public class IamTeamChainService implements IamTeamChainApi {
 
   @Override
   public String getRootTeamId() {
+    return cacheService.getRootTeamId(this::loadRootTeamId);
+  }
+
+  private String loadRootTeamId() {
     IamTeam rootTeam =
         teamRepository
             .findByTenantIdAndCode(tenantContext.getCurrentTenantCode(), ROOT_TEAM_CODE)

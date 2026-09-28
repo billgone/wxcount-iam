@@ -51,7 +51,7 @@ public class MyPermissionsService {
     this.tenantContext = tenantContext;
   }
 
-  public Set<PermissionCode> myPermissions(String userId) {
+  public MyPermissionsResult myPermissions(String userId) {
 
     IamUser user =
         userRepository
@@ -69,7 +69,7 @@ public class MyPermissionsService {
         List.of(ChainNode.instance(ResourceType.IAM_TEAM.name(), rootTeamId));
     if (hitsSuper(caller, rootChain)) {
       log.info("[my-perms] is_super short-circuit userId={} → full code set", userId);
-      return Set.copyOf(EnumSet.allOf(PermissionCode.class));
+      return new MyPermissionsResult(Set.copyOf(EnumSet.allOf(PermissionCode.class)), rootTeamId);
     }
 
     Set<PermissionCode> result = EnumSet.noneOf(PermissionCode.class);
@@ -88,8 +88,10 @@ public class MyPermissionsService {
         userId,
         primaryTeamId,
         result.size());
-    return Set.copyOf(result);
+    return new MyPermissionsResult(Set.copyOf(result), rootTeamId);
   }
+
+  public record MyPermissionsResult(Set<PermissionCode> codes, String rootTeamId) {}
 
   private boolean hitsSuper(AclSubject caller, List<ChainNode> chain) {
     List<IamAclEntry> entries = entryLookup.findEntriesByNodes(new HashSet<>(chain));

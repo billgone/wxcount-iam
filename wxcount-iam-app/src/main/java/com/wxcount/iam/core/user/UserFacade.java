@@ -141,11 +141,16 @@ public class UserFacade implements IamUserApi {
   @Override
   @Transactional(value = "iamTransactionManager", readOnly = true)
   public com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse myPermissions(String userId) {
-    java.util.Set<com.wxcount.iam.core.acl.PermissionCode> codes =
+    com.wxcount.iam.core.acl.MyPermissionsService.MyPermissionsResult result =
         myPermissionsService.myPermissions(userId);
     java.util.List<String> codeStrings =
-        codes.stream().map(Enum::name).sorted().collect(java.util.stream.Collectors.toList());
-    return new com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse(codeStrings);
+        result.codes().stream()
+            .map(Enum::name)
+            .sorted()
+            .collect(java.util.stream.Collectors.toList());
+
+    return new com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse(
+        codeStrings, result.rootTeamId());
   }
 
   @Override

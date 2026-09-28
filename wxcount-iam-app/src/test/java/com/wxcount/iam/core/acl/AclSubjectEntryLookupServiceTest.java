@@ -79,22 +79,4 @@ class AclSubjectEntryLookupServiceTest {
     verify(aclEntryRepository)
         .findByTenantIdAndSubjectTypeAndSubjectId("t", SubjectType.USER, "100");
   }
-
-  @Test
-  @DisplayName("findEntriesOnTeamInstance：查 team 作为 resource 的条目")
-  void findEntriesOnTeamInstance() {
-    IamAclEntry entry = new IamAclEntry();
-    entry.setResourceType(ResourceType.IAM_TEAM);
-    entry.setResourceId("10");
-
-    when(aclEntryRepository.findByTenantIdAndResourceTypeAndResourceId(
-            "t", ResourceType.IAM_TEAM, "10"))
-        .thenReturn(List.of(entry));
-
-    var result = service.findEntriesOnTeamInstance("10");
-
-    assertThat(result).hasSize(1);
-    verify(aclEntryRepository)
-        .findByTenantIdAndResourceTypeAndResourceId("t", ResourceType.IAM_TEAM, "10");
-  }
 }

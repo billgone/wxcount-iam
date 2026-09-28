@@ -212,7 +212,7 @@ final class AclResolveCore {
     return Set.copyOf(codes);
   }
 
-  private static Set<String> codeNames(Set<PermissionCode> codes) {
+  static Set<String> codeNames(Set<PermissionCode> codes) {
     Set<String> names = new HashSet<>(codes.size());
     for (PermissionCode code : codes) {
       names.add(code.name());

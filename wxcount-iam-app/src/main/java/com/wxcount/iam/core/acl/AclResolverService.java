@@ -60,7 +60,7 @@ public class AclResolverService implements AclResolver {
         currentUser.subjectType(),
         currentUser.subjectId(),
         result.size());
-    return codeNames(result);
+    return AclResolveCore.codeNames(result);
   }
 
   public Set<PermissionCode> resolveWithTrace(
@@ -87,7 +87,7 @@ public class AclResolverService implements AclResolver {
       Long resourceKey = e.getKey();
       result.put(
           resourceKey,
-          codeNames(
+          AclResolveCore.codeNames(
               AclResolveCore.resolve(
                   currentUser, e.getValue(), ownerUserIds.get(resourceKey), snapshot)));
     }
@@ -97,14 +97,6 @@ public class AclResolverService implements AclResolver {
         currentUser.subjectId(),
         result.size());
     return result;
-  }
-
-  private static Set<String> codeNames(Set<PermissionCode> codes) {
-    Set<String> names = new HashSet<>(codes.size());
-    for (PermissionCode code : codes) {
-      names.add(code.name());
-    }
-    return Set.copyOf(names);
   }
 
   @SuppressWarnings("PMD.ReturnEmptyCollectionRatherThanNull")

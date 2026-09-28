@@ -7,6 +7,4 @@ import java.util.Set;
 public interface AclSubjectEntryLookup {
 
   List<IamAclEntry> findEntriesBySubjects(String userId, Set<String> teamIds);
-
-  List<IamAclEntry> findEntriesOnTeamInstance(String teamId);
 }

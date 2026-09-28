@@ -40,6 +40,7 @@ public class AclCacheService {
   private final Cache<String, Set<String>> l1TeamMembers;
   private final Cache<String, Set<String>> l1UserTeams;
   private final Cache<String, List<String>> l1TeamAncestors;
+  private final Cache<String, String> l1RootTeamId;
   private final Cache<String, Set<PermissionCode>> l1RolePerms;
   private final Cache<String, Set<Long>> l1AllowedCategories;
   private final Cache<String, List<KbCategoryAclView>> l1CategoryAclView;
@@ -69,6 +70,7 @@ public class AclCacheService {
     this.l1TeamMembers = Caffeine.newBuilder().expireAfterWrite(l1Ttl).build();
     this.l1UserTeams = Caffeine.newBuilder().expireAfterWrite(l1Ttl).build();
     this.l1TeamAncestors = Caffeine.newBuilder().expireAfterWrite(ancestorsTtl).build();
+    this.l1RootTeamId = Caffeine.newBuilder().expireAfterWrite(ancestorsTtl).build();
     this.l1RolePerms = Caffeine.newBuilder().expireAfterWrite(l1Ttl).build();
     this.l1AllowedCategories = Caffeine.newBuilder().expireAfterWrite(l1Ttl).build();
     this.l1CategoryAclView = Caffeine.newBuilder().expireAfterWrite(l1Ttl).build();
@@ -199,12 +201,32 @@ public class AclCacheService {
     log.info("[acl-cache] invalidateTeamAncestors key={}", teamAncestorsKey(teamId));
   }
 
+  public String getRootTeamId(Supplier<String> loader) {
+    String pkey = physical(rootTeamIdKey());
+    String hit = l1RootTeamId.getIfPresent(pkey);
+    if (hit != null) {
+      l1HitCounter.increment();
+      return hit;
+    }
+    missCounter.increment();
+    String loaded = loader.get();
+    l1RootTeamId.put(pkey, loaded);
+    return loaded;
+  }
+
+  public void invalidateRootTeamId() {
+    l1RootTeamId.invalidate(physical(rootTeamIdKey()));
+    log.info("[acl-cache] invalidateRootTeamId key={}", rootTeamIdKey());
+  }
+
   public void invalidateOnTeamTreeChange(Iterable<String> teamIds) {
     int count = 0;
     for (String teamId : teamIds) {
       invalidateTeamAncestors(teamId);
       count++;
     }
+
+    invalidateRootTeamId();
     log.info("[acl-cache] invalidateOnTeamTreeChange count={}", count);
   }
 
@@ -288,6 +310,7 @@ public class AclCacheService {
     l1TeamMembers.invalidateAll();
     l1UserTeams.invalidateAll();
     l1TeamAncestors.invalidateAll();
+    l1RootTeamId.invalidateAll();
     l1RolePerms.invalidateAll();
     l1AllowedCategories.invalidateAll();
     l1CategoryAclView.invalidateAll();
@@ -315,6 +338,10 @@ public class AclCacheService {
 
   private static String teamAncestorsKey(String teamId) {
     return "team:" + teamId + ":ancestors";
+  }
+
+  private static String rootTeamIdKey() {
+    return "team:root:id";
   }
 
   private static String rolePermsKey(String roleId) {

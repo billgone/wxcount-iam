@@ -156,12 +156,14 @@ class UserControllerTest {
   @DisplayName("myPermissions：委托给 IamUserApi")
   void myPermissions_delegates() {
     com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse expected =
-        new com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse(List.of("KB_CATEGORY_READ"));
+        new com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse(
+            List.of("KB_CATEGORY_READ"), "root-1");
     when(userApi.myPermissions(eq("1"))).thenReturn(expected);
 
     com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse result = controller.myPermissions("1");
 
     org.assertj.core.api.Assertions.assertThat(result.permissions()).contains("KB_CATEGORY_READ");
+    org.assertj.core.api.Assertions.assertThat(result.rootTeamId()).isEqualTo("root-1");
     verify(userApi).myPermissions(eq("1"));
   }
 

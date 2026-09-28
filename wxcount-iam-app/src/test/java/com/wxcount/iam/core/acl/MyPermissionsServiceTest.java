@@ -89,9 +89,10 @@ class MyPermissionsServiceTest {
     when(entryLookup.findEntriesByNodes(any())).thenReturn(List.of(superEntry));
     when(entryLookup.findSuperRoleIds(any())).thenReturn(Set.of("999"));
 
-    Set<PermissionCode> result = service.myPermissions("1");
+    MyPermissionsService.MyPermissionsResult result = service.myPermissions("1");
 
-    assertThat(result).containsExactlyInAnyOrder(PermissionCode.values());
+    assertThat(result.codes()).containsExactlyInAnyOrder(PermissionCode.values());
+    assertThat(result.rootTeamId()).isEqualTo("1");
   }
 
   @Test
@@ -125,9 +126,9 @@ class MyPermissionsServiceTest {
             eq("t"), eq(SubjectType.TEAM), eq("40")))
         .thenReturn(List.of());
 
-    Set<PermissionCode> result = service.myPermissions("1");
+    MyPermissionsService.MyPermissionsResult result = service.myPermissions("1");
 
-    assertThat(result).contains(PermissionCode.KB_CATEGORY_READ);
+    assertThat(result.codes()).contains(PermissionCode.KB_CATEGORY_READ);
   }
 
   @Test
@@ -172,9 +173,10 @@ class MyPermissionsServiceTest {
                 "200",
                 EnumSet.of(PermissionCode.KB_CATEGORY_READ, PermissionCode.SYS_CONFIG_VIEW)));
 
-    Set<PermissionCode> result = service.myPermissions("1");
+    MyPermissionsService.MyPermissionsResult result = service.myPermissions("1");
 
-    assertThat(result).contains(PermissionCode.KB_CATEGORY_READ, PermissionCode.SYS_CONFIG_VIEW);
+    assertThat(result.codes())
+        .contains(PermissionCode.KB_CATEGORY_READ, PermissionCode.SYS_CONFIG_VIEW);
   }
 
   @Test
@@ -219,9 +221,9 @@ class MyPermissionsServiceTest {
     when(entryLookup.findRoleCodes(eq(Set.of("300"))))
         .thenReturn(Map.of("300", EnumSet.of(PermissionCode.IAM_USER_VIEW)));
 
-    Set<PermissionCode> result = service.myPermissions("1");
+    MyPermissionsService.MyPermissionsResult result = service.myPermissions("1");
 
-    assertThat(result).contains(PermissionCode.IAM_USER_VIEW);
+    assertThat(result.codes()).contains(PermissionCode.IAM_USER_VIEW);
   }
 
   @Test
@@ -258,9 +260,9 @@ class MyPermissionsServiceTest {
             eq("t"), eq(SubjectType.USER), eq("1")))
         .thenReturn(List.of(denyEntry));
 
-    Set<PermissionCode> result = service.myPermissions("1");
+    MyPermissionsService.MyPermissionsResult result = service.myPermissions("1");
 
-    assertThat(result).isEmpty();
+    assertThat(result.codes()).isEmpty();
   }
 
   @Test
@@ -287,8 +289,9 @@ class MyPermissionsServiceTest {
     when(entryLookup.findEntriesByNodes(any())).thenReturn(List.of(superEntry));
     when(entryLookup.findSuperRoleIds(any())).thenReturn(Set.of("888"));
 
-    Set<PermissionCode> result = service.myPermissions("1");
+    MyPermissionsService.MyPermissionsResult result = service.myPermissions("1");
 
-    assertThat(result).containsExactlyInAnyOrder(PermissionCode.values());
+    assertThat(result.codes()).containsExactlyInAnyOrder(PermissionCode.values());
+    assertThat(result.rootTeamId()).isEqualTo("1");
   }
 }

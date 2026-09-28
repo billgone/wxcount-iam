@@ -116,22 +116,36 @@ class IamTeamChainServiceTest {
   }
 
   @Test
-  @DisplayName("getRootTeamId：根团队存在 → 返回 id")
+  @DisplayName("getRootTeamId：根团队存在 → 返回 id（经缓存 team:root:id，M2-P4 Task 4 根因修复）")
   void getRootTeamId_success() {
     IamTeam rootTeam = new IamTeam();
     rootTeam.setId("1");
     rootTeam.setCode("root");
     when(teamRepository.findByTenantIdAndCode("t", "root")).thenReturn(Optional.of(rootTeam));
 
+    when(cacheService.getRootTeamId(any()))
+        .thenAnswer(
+            inv -> {
+              java.util.function.Supplier<String> loader = inv.getArgument(0);
+              return loader.get();
+            });
+
     String result = service.getRootTeamId();
 
     assertThat(result).isEqualTo("1");
+    org.mockito.Mockito.verify(teamRepository).findByTenantIdAndCode("t", "root");
   }
 
   @Test
-  @DisplayName("getRootTeamId：根团队不存在 → SystemException")
+  @DisplayName("getRootTeamId：根团队不存在 → SystemException（loader 内 fail-fast，no fallback）")
   void getRootTeamId_notFound() {
     when(teamRepository.findByTenantIdAndCode("t", "root")).thenReturn(Optional.empty());
+    when(cacheService.getRootTeamId(any()))
+        .thenAnswer(
+            inv -> {
+              java.util.function.Supplier<String> loader = inv.getArgument(0);
+              return loader.get();
+            });
 
     SystemException ex = assertThrows(SystemException.class, () -> service.getRootTeamId());
     assertThat(ex.getErrorCode()).isEqualTo(SystemErrorCode.INTERNAL_ERROR);

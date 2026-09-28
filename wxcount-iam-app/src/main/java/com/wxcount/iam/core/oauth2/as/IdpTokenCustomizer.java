@@ -124,7 +124,7 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
     try {
       tenantContext.setCurrentTenantCode(user.getTenantId());
       List<String> roles =
-          myPermissionsService.myPermissions(userId).stream()
+          myPermissionsService.myPermissions(userId).codes().stream()
               .map(PermissionCode::name)
               .sorted()
               .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));

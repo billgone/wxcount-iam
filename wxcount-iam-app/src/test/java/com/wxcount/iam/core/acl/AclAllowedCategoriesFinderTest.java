@@ -52,9 +52,10 @@ class AclAllowedCategoriesFinderTest {
     entryLookup = new StubEntryLookup();
     categoryViewApi = new StubCategoryViewApi();
     teamChainApi = new StubTeamChainApi();
-    finder =
-        new AclAllowedCategoriesFinder(
-            categoryViewApi, subjectEntryLookup, entryLookup, teamChainApi, newCacheServiceStub());
+
+    AclResolveBatchService batchService =
+        new AclResolveBatchService(subjectEntryLookup, entryLookup, teamChainApi);
+    finder = new AclAllowedCategoriesFinder(categoryViewApi, batchService, newCacheServiceStub());
 
     entryLookup.roleCodes(ROLE_READER, Set.of(PermissionCode.KB_CATEGORY_READ));
     entryLookup.roleCodes(
@@ -369,12 +370,6 @@ class AclAllowedCategoriesFinderTest {
         }
       }
       return result;
-    }
-
-    @Override
-    public List<IamAclEntry> findEntriesOnTeamInstance(String teamId) {
-      return entriesByNode.getOrDefault(
-          ChainNode.instance(ResourceType.IAM_TEAM.name(), teamId), List.of());
     }
   }
 

@@ -218,6 +218,42 @@ class AclCacheServiceTest {
   }
 
   @Test
+  @DisplayName("根团队 id 读写 + 失效（M2-P4 Task 4：getRootTeamId 每请求 50 次直查的根因修复）")
+  void rootTeamId_readWriteAndInvalidate() {
+    AtomicInteger loads = new AtomicInteger();
+    java.util.function.Supplier<String> loader =
+        () -> {
+          loads.incrementAndGet();
+          return "root-1";
+        };
+
+    assertThat(cacheService.getRootTeamId(loader)).isEqualTo("root-1");
+    assertThat(cacheService.getRootTeamId(loader)).isEqualTo("root-1");
+    assertThat(loads.get()).isEqualTo(1).as("同租户根团队 id 命中缓存不回源");
+
+    cacheService.invalidateRootTeamId();
+    assertThat(cacheService.getRootTeamId(loader)).isEqualTo("root-1");
+    assertThat(loads.get()).isEqualTo(2).as("team:root:id 失效后回源");
+  }
+
+  @Test
+  @DisplayName("根团队 id 跨租户隔离：物理 key 前缀隔离，互不命中")
+  void rootTeamId_tenantIsolation() {
+    AtomicInteger loads = new AtomicInteger();
+    java.util.function.Supplier<String> loader =
+        () -> {
+          loads.incrementAndGet();
+          return "root-" + tenantContext.getCurrentTenantCode();
+        };
+
+    org.mockito.Mockito.when(tenantContext.getCurrentTenantCode()).thenReturn("t1");
+    assertThat(cacheService.getRootTeamId(loader)).isEqualTo("root-t1");
+    org.mockito.Mockito.when(tenantContext.getCurrentTenantCode()).thenReturn("t2");
+    assertThat(cacheService.getRootTeamId(loader)).isEqualTo("root-t2");
+    assertThat(loads.get()).isEqualTo(2).as("两租户各自回源一次（物理 key 隔离）");
+  }
+
+  @Test
   @DisplayName("role perms 读写 + 失效")
   void rolePerms_readWriteAndInvalidate() {
     AtomicInteger loads = new AtomicInteger();
