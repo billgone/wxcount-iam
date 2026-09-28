@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: MIT
 #
 
-name: wxcount-iam
+name: ${WXCOUNT_IAM_COMPOSE_PROJECT:-wxcount-iam}
 
 services:
 
   pg:
     image: ${POSTGRES_IMAGE:?missing POSTGRES_IMAGE}
-    container_name: wxcount-iam-pg
+    container_name: ${WXCOUNT_IAM_PG_CONTAINER:-wxcount-iam-pg}
     environment:
       POSTGRES_USER: wxcount_iam
 
@@ -17,7 +17,7 @@ services:
       POSTGRES_DB: wxcount_iam
     ports:
 
-      - "25433:5432"
+      - "${WXCOUNT_IAM_PG_HOST_PORT:-25433}:5432"
 
     healthcheck:
 
@@ -28,14 +28,14 @@ services:
 
   rabbitmq:
     image: ${RABBITMQ_IMAGE:?missing RABBITMQ_IMAGE}
-    container_name: wxcount-iam-rabbitmq
+    container_name: ${WXCOUNT_IAM_RABBIT_CONTAINER:-wxcount-iam-rabbitmq}
     hostname: rabbitmq
     environment:
 
       RABBITMQ_DEFAULT_USER: ${WXCOUNT_IAM_RABBIT_ADMIN_USER:-wxcount-iam-admin}
       RABBITMQ_DEFAULT_PASS: ${WXCOUNT_IAM_RABBIT_ADMIN_PASSWORD:-wxcount_iam_dev}
     ports:
-      - "25673:15672"
+      - "${WXCOUNT_IAM_RABBIT_MGMT_PORT:-25673}:15672"
 
     volumes:
 
@@ -48,11 +48,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
-      start_period: 30s
+      start_period: 90s
 
   wxcount-iam-init:
     image: ${RABBITMQ_IMAGE:?missing RABBITMQ_IMAGE}
-    container_name: wxcount-iam-init
+    container_name: ${WXCOUNT_IAM_INIT_CONTAINER:-wxcount-iam-init}
     restart: "no"
     depends_on:
       rabbitmq: { condition: service_healthy }
@@ -86,19 +86,27 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    container_name: wxcount-iam-app
+    container_name: ${WXCOUNT_IAM_APP_CONTAINER:-wxcount-iam-app}
     depends_on:
       pg: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       wxcount-iam-init: { condition: service_completed_successfully }
     environment:
 
-      WXCOUNT_IAM_PG_HOST: pg
-      WXCOUNT_IAM_PG_PORT: "5432"
-      WXCOUNT_IAM_PG_DB: wxcount_iam
-      WXCOUNT_IAM_PG_USER: wxcount_iam
+      WXCOUNT_IAM_PG_HOST: ${WXCOUNT_IAM_PG_HOST:-pg}
+      WXCOUNT_IAM_PG_PORT: ${WXCOUNT_IAM_PG_PORT:-5432}
+      WXCOUNT_IAM_PG_DB: ${WXCOUNT_IAM_PG_DB:-wxcount_iam}
+      WXCOUNT_IAM_PG_USER: ${WXCOUNT_IAM_PG_USER:-wxcount_iam}
 
       WXCOUNT_IAM_PG_PASSWORD: ${WXCOUNT_IAM_PG_PASSWORD:-wxcount_iam_dev}
+
+      WXCOUNT_IAM_PG_PARAMS: ${WXCOUNT_IAM_PG_PARAMS:-}
+
+      SPRING_FLYWAY_TABLE: ${SPRING_FLYWAY_TABLE:-flyway_schema_history}
+
+      WXCOUNT_IAM_JWT_SECRET: ${WXCOUNT_IAM_JWT_SECRET:-tangka-dev-jwt-secret-32bytes-minimum!!}
+
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
 
       WXCOUNT_IAM_RABBIT_URI: amqp://wxcount-iam:${WXCOUNT_IAM_RABBIT_PASSWORD:?missing WXCOUNT_IAM_RABBIT_PASSWORD}@rabbitmq:5672/wxcount_iam
 
@@ -106,7 +114,7 @@ services:
     volumes:
       - idp-jwk:/data/idp
     ports:
-      - "28080:28080"
+      - "${WXCOUNT_IAM_APP_PORT:-28080}:28080"
     healthcheck:
 
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:28080/actuator/health"]

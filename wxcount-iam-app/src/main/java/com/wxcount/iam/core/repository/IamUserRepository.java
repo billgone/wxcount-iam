@@ -2,6 +2,7 @@ package com.wxcount.iam.core.repository;
 
 import com.wxcount.iam.core.entity.IamUser;
 import com.wxcount.iam.sdk.enums.UserStatus;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +19,8 @@ public interface IamUserRepository extends JpaRepository<IamUser, String> {
   Optional<IamUser> findByTenantIdAndUsername(String tenantId, String username);
 
   Optional<IamUser> findByTenantIdAndPrimaryEmail(String tenantId, String primaryEmail);
+
+  List<IamUser> findByTenantIdAndIdIn(String tenantId, List<String> ids);
 
   boolean existsByTenantIdAndUsername(String tenantId, String username);
 

@@ -29,7 +29,7 @@ public class IdentityProvisionWorkflow {
 
   private static final int LAST_STEP = 3;
 
-  static final Map<String, String> DEFAULT_QUOTA_DEFAULTS =
+  public static final Map<String, String> DEFAULT_QUOTA_DEFAULTS =
       Map.of(
           "storage_limit", "10737418240",
           "api_rate_limit", "100",

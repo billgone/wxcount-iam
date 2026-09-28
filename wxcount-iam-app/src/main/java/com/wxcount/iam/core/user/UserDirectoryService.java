@@ -26,6 +26,7 @@ import com.wxcount.iam.sdk.error.IamErrorCode;
 import java.security.SecureRandom;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -79,6 +80,16 @@ public class UserDirectoryService {
 
   public UserDirectoryResponse get(String id) {
     return toResponse(findUserOrThrow(id));
+  }
+
+  public List<UserDirectoryResponse> findAllByIdInTenant(String tenantId, List<String> ids) {
+    if (ids == null || ids.isEmpty()) {
+      return List.of();
+    }
+    return userRepo.findByTenantIdAndIdIn(tenantId, ids).stream()
+        .sorted(Comparator.comparing(IamUser::getId))
+        .map(this::toResponse)
+        .toList();
   }
 
   public void updateStatus(String id, UserStatus status) {

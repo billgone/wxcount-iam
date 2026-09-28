@@ -1,4 +1,4 @@
-CREATE TABLE tangka_infra_location (
+CREATE TABLE IF NOT EXISTS tangka_infra_location (
     tenant_id              VARCHAR(64)  NOT NULL PRIMARY KEY,
 
     db_schema              VARCHAR(255) NOT NULL,

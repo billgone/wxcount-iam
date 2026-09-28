@@ -19,15 +19,24 @@ spring:
       - com.wxcount.hatchet.HatchetAutoConfiguration
   datasource:
 
-    url: jdbc:postgresql://${WXCOUNT_IAM_PG_HOST:127.0.0.1}:${WXCOUNT_IAM_PG_PORT:25433}/${WXCOUNT_IAM_PG_DB:wxcount_iam}
+    url: jdbc:postgresql://${WXCOUNT_IAM_PG_HOST:127.0.0.1}:${WXCOUNT_IAM_PG_PORT:25433}/${WXCOUNT_IAM_PG_DB:wxcount_iam}${WXCOUNT_IAM_PG_PARAMS:}
     username: ${WXCOUNT_IAM_PG_USER:wxcount_iam}
     password: ${WXCOUNT_IAM_PG_PASSWORD:wxcount_iam_dev}
   flyway:
 
     locations: classpath:db/migration/shared
+
+    table: flyway_schema_history
   jpa:
 
     open-in-view: false
+    properties:
+      hibernate:
+        type:
+
+          json_format_mapper: jackson3
+        jdbc:
+          time_zone: UTC
 
 management:
   health:
