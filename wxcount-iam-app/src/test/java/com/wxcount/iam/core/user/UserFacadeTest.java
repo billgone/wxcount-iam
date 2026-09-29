@@ -219,12 +219,54 @@ class UserFacadeTest {
   }
 
   @Test
-  @DisplayName("updateUserStatus(SDK) - status=INACTIVE 映射成 server 并委托")
+  @DisplayName("updateUserStatus(SDK) - status=INACTIVE 非转换沿：委托且不发事件")
   void updateUserStatus_sdk_mapsAndDelegates() {
-    userFacade.updateUserStatus(
-        "3", new UpdateUserStatusRequest(com.wxcount.iam.sdk.enums.UserStatus.INACTIVE));
-    verify(directoryService).updateStatus("3", com.wxcount.iam.sdk.enums.UserStatus.INACTIVE);
+    when(directoryService.updateStatus("3", UserStatus.INACTIVE))
+        .thenReturn(new UserDirectoryService.StatusUpdate("t1", false));
+    userFacade.updateUserStatus("3", new UpdateUserStatusRequest(UserStatus.INACTIVE));
+    verify(directoryService).updateStatus("3", UserStatus.INACTIVE);
     verifyNoInteractions(eventHub);
+  }
+
+  @Test
+  @DisplayName("updateUserStatus - active→inactive 转换沿发布 UserDisabledEvent")
+  void updateUserStatus_becameInactive_publishesUserDisabledEvent() {
+    when(directoryService.updateStatus("3", UserStatus.INACTIVE))
+        .thenReturn(new UserDirectoryService.StatusUpdate("t1", true));
+
+    userFacade.updateUserStatus("3", new UpdateUserStatusRequest(UserStatus.INACTIVE));
+
+    ArgumentCaptor<com.wxcount.iam.core.framework.iam.event.UserDisabledEvent> captor =
+        ArgumentCaptor.forClass(com.wxcount.iam.core.framework.iam.event.UserDisabledEvent.class);
+    verify(eventHub, times(1)).publish(captor.capture());
+    com.wxcount.iam.core.framework.iam.event.UserDisabledEvent event = captor.getValue();
+    assertEquals("t1", event.tenantCode());
+    assertEquals("3", event.userId());
+  }
+
+  @Test
+  @DisplayName("updateUserStatus - status=ACTIVE（恢复）不发事件（v1 无 restore 事件）")
+  void updateUserStatus_active_noEvent() {
+    when(directoryService.updateStatus("3", UserStatus.ACTIVE))
+        .thenReturn(new UserDirectoryService.StatusUpdate("t1", false));
+    userFacade.updateUserStatus("3", new UpdateUserStatusRequest(UserStatus.ACTIVE));
+    verifyNoInteractions(eventHub);
+  }
+
+  @Test
+  @DisplayName("deleteUser - 发布 UserDeletedEvent")
+  void deleteUser_publishesUserDeletedEvent() {
+    when(directoryService.softDeleteByUserId("7")).thenReturn("t9");
+
+    userFacade.deleteUser("7");
+
+    verify(directoryService).softDeleteByUserId("7");
+    ArgumentCaptor<com.wxcount.iam.core.framework.iam.event.UserDeletedEvent> captor =
+        ArgumentCaptor.forClass(com.wxcount.iam.core.framework.iam.event.UserDeletedEvent.class);
+    verify(eventHub, times(1)).publish(captor.capture());
+    com.wxcount.iam.core.framework.iam.event.UserDeletedEvent event = captor.getValue();
+    assertEquals("t9", event.tenantCode());
+    assertEquals("7", event.userId());
   }
 
   @Test

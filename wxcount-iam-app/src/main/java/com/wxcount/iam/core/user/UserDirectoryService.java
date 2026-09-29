@@ -92,7 +92,14 @@ public class UserDirectoryService {
         .toList();
   }
 
-  public void updateStatus(String id, UserStatus status) {
+  public List<UserDirectoryResponse> findAllByTenant(String tenantId) {
+    return userRepo.findByTenantId(tenantId).stream()
+        .sorted(Comparator.comparing(IamUser::getId))
+        .map(this::toResponse)
+        .toList();
+  }
+
+  public StatusUpdate updateStatus(String id, UserStatus status) {
     boolean debug = log.isDebugEnabled();
     if (debug) {
       log.debug("user.statusUpdate id={} newStatus={}", id, status);
@@ -108,9 +115,13 @@ public class UserDirectoryService {
       accountRepo.save(account);
     }
     log.info("user.statusChanged id={} oldStatus={} newStatus={}", id, oldStatus, status);
+    return new StatusUpdate(
+        user.getTenantId(), status == UserStatus.INACTIVE && oldStatus == UserStatus.ACTIVE);
   }
 
-  public void softDeleteByUserId(String id) {
+  public record StatusUpdate(String tenantCode, boolean becameInactive) {}
+
+  public String softDeleteByUserId(String id) {
     IamUser user = findUserOrThrow(id);
     if (Boolean.TRUE.equals(user.getIsBuiltin())) {
       throw new ForbiddenException(IamErrorCode.USER_IS_BUILTIN);
@@ -138,6 +149,7 @@ public class UserDirectoryService {
 
     personalSpaceTakeoverTrigger.triggerAfterCommit(
         id, KbPersonalSpaceTakeoverInput.Direction.TAKEOVER);
+    return user.getTenantId();
   }
 
   private void collectSubjectDeleteImpact(

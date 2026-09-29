@@ -34,6 +34,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -48,6 +49,7 @@ class AclFacadeTest {
   @Mock IamRoleRepository roleRepository;
   @Mock IamRolePermissionRepository rolePermissionRepository;
   @Mock com.wxcount.framework.tenant.TenantContext tenantContext;
+  @Mock AclChangedPublisher aclChangedPublisher;
 
   private AclFacade facade;
 
@@ -64,7 +66,8 @@ class AclFacadeTest {
             userTeamLookup,
             roleRepository,
             rolePermissionRepository,
-            tenantContext);
+            tenantContext,
+            aclChangedPublisher);
   }
 
   @Test
@@ -86,6 +89,8 @@ class AclFacadeTest {
 
     verify(aclService)
         .grant(eq(caller), any(ChainNode.class), eq(SubjectType.USER), eq("20"), eq("100"));
+
+    verify(aclChangedPublisher).publishSubjectAffected("t", SubjectType.USER, "20");
   }
 
   @Test
@@ -100,6 +105,7 @@ class AclFacadeTest {
     facade.deny(request);
 
     verify(aclService).deny(eq(caller), any(ChainNode.class), eq(SubjectType.USER), eq("20"));
+    verify(aclChangedPublisher).publishSubjectAffected("t", SubjectType.USER, "20");
   }
 
   @Test
@@ -111,6 +117,7 @@ class AclFacadeTest {
     facade.clear("NONE", "0", ResourceType.KB_CATEGORY.name(), "10", SubjectType.USER.name(), "20");
 
     verify(aclService).clear(eq(caller), any(ChainNode.class), eq(SubjectType.USER), eq("20"));
+    verify(aclChangedPublisher).publishSubjectAffected("t", SubjectType.USER, "20");
   }
 
   @Test
@@ -228,6 +235,8 @@ class AclFacadeTest {
 
     verify(aclService)
         .grant(eq(caller), any(ChainNode.class), eq(SubjectType.USER), eq("20"), eq("100"));
+
+    verify(aclChangedPublisher).publishSubjectAffected("t", SubjectType.USER, "20");
   }
 
   @Test
@@ -250,6 +259,8 @@ class AclFacadeTest {
 
     org.junit.jupiter.api.Assertions.assertThrows(
         BadRequestException.class, () -> facade.batch(request));
+
+    verifyNoInteractions(aclChangedPublisher);
   }
 
   @Test

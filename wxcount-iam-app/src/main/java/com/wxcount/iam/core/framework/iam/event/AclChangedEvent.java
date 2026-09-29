@@ -1,0 +1,14 @@
+package com.wxcount.iam.core.framework.iam.event;
+
+import com.wxcount.framework.event.hub.DomainEvent;
+import com.wxcount.framework.event.hub.EventCast;
+import com.wxcount.framework.event.hub.EventScope;
+import com.wxcount.iam.sdk.event.EventTypes;
+
+@DomainEvent(
+    key = EventTypes.ACL_CHANGED,
+    scope = EventScope.CROSS_PROCESS,
+    cast = EventCast.MULTICAST,
+    durable = false,
+    afterCommit = true)
+public record AclChangedEvent(String tenantCode, String subject) {}

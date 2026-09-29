@@ -16,7 +16,7 @@ spring:
       - com.wxcount.framework.infra.es.ElasticsearchAutoConfiguration
       - com.wxcount.framework.infra.llm.LlmAutoConfiguration
       - com.wxcount.framework.infra.minio.MinioAutoConfiguration
-      - com.wxcount.hatchet.HatchetAutoConfiguration
+
   datasource:
 
     url: jdbc:postgresql://${WXCOUNT_IAM_PG_HOST:127.0.0.1}:${WXCOUNT_IAM_PG_PORT:25433}/${WXCOUNT_IAM_PG_DB:wxcount_iam}${WXCOUNT_IAM_PG_PARAMS:}

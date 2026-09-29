@@ -35,17 +35,24 @@ public class IdpClientSeed {
 
   private static final String CALLBACK_PATH = "oidc/callback";
 
-  static final long ACCESS_TOKEN_TTL_SECONDS = 900;
+  static final long DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 900;
 
   static final Duration REFRESH_TOKEN_TTL = Duration.ofDays(7);
 
   private final RegisteredClientRepository registeredClientRepository;
 
-  public IdpClientSeed(RegisteredClientRepository registeredClientRepository) {
+  private final long accessTokenTtlSeconds;
+
+  public IdpClientSeed(
+      RegisteredClientRepository registeredClientRepository,
+      @org.springframework.beans.factory.annotation.Value(
+              "${wxcount.iam.idp.access-token-ttl-seconds:900}")
+          long accessTokenTtlSeconds) {
     this.registeredClientRepository = registeredClientRepository;
+    this.accessTokenTtlSeconds = accessTokenTtlSeconds;
   }
 
-  public static List<RegisteredClient> firstPartyClients() {
+  public List<RegisteredClient> firstPartyClients() {
     return List.of(
         client(TANGKA_USER, "user", 5173),
         client(TANGKA_TENANT, "tenant", 5174),
@@ -53,7 +60,7 @@ public class IdpClientSeed {
         client(TANGKA_DEVTOOLS, "devtools", 5176));
   }
 
-  public static RegisteredClient machineClient() {
+  public RegisteredClient machineClient() {
     return RegisteredClient.withId(TANGKA_SERVICE)
         .clientId(TANGKA_SERVICE)
         .clientIdIssuedAt(java.time.Instant.now())
@@ -69,7 +76,7 @@ public class IdpClientSeed {
                 .build())
         .tokenSettings(
             TokenSettings.builder()
-                .accessTokenTimeToLive(Duration.ofSeconds(ACCESS_TOKEN_TTL_SECONDS))
+                .accessTokenTimeToLive(Duration.ofSeconds(accessTokenTtlSeconds))
                 .refreshTokenTimeToLive(REFRESH_TOKEN_TTL)
                 .reuseRefreshTokens(false)
                 .build())
@@ -90,7 +97,7 @@ public class IdpClientSeed {
     return seeded;
   }
 
-  private static List<RegisteredClient> allSeedClients() {
+  private List<RegisteredClient> allSeedClients() {
     List<RegisteredClient> all = new ArrayList<>(firstPartyClients());
     all.add(machineClient());
     return List.copyOf(all);
@@ -100,7 +107,7 @@ public class IdpClientSeed {
     return TANGKA_SERVICE_SECRET;
   }
 
-  private static RegisteredClient client(String clientId, String appBase, int devPort) {
+  private RegisteredClient client(String clientId, String appBase, int devPort) {
     String devCallback = "http://127.0.0.1:" + devPort + "/" + appBase + "/" + CALLBACK_PATH;
     String e2eCallback = E2E_WEB_HOST + "/" + appBase + "/" + CALLBACK_PATH;
     return RegisteredClient.withId(clientId)
@@ -133,7 +140,7 @@ public class IdpClientSeed {
                 .build())
         .tokenSettings(
             TokenSettings.builder()
-                .accessTokenTimeToLive(Duration.ofSeconds(ACCESS_TOKEN_TTL_SECONDS))
+                .accessTokenTimeToLive(Duration.ofSeconds(accessTokenTtlSeconds))
                 .refreshTokenTimeToLive(REFRESH_TOKEN_TTL)
                 .reuseRefreshTokens(false)
                 .build())

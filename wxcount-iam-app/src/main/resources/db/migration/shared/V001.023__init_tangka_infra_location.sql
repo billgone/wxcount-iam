@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS tangka_infra_location (
     hatchet_tenant_id      VARCHAR(36),
     hatchet_token          TEXT,
 
+    status                 VARCHAR(16)  NOT NULL DEFAULT 'active',
+
     created_at             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -22,4 +24,5 @@ COMMENT ON COLUMN tangka_infra_location.redis_prefix   IS 'Redis key 前缀（�
 COMMENT ON COLUMN tangka_infra_location.hatchet_tenant_key IS 'Hatchet 租户键（约定 tenant_<code>）';
 COMMENT ON COLUMN tangka_infra_location.hatchet_tenant_id IS 'Hatchet 引擎 tenant UUID（provision 5b mint 后回填；可空）';
 COMMENT ON COLUMN tangka_infra_location.hatchet_token  IS 'Hatchet JWT token（per-tenant hatchet 认证令牌；可空）';
+COMMENT ON COLUMN tangka_infra_location.status           IS '生命周期状态（active/disabled/deleted——tenant.disabled/deleted 远程事件处置标记）';
 COMMENT ON COLUMN tangka_infra_location.created_at     IS '开通时刻（业务段写入行的时刻）';

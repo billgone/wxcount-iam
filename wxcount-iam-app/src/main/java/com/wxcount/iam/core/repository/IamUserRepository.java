@@ -22,6 +22,8 @@ public interface IamUserRepository extends JpaRepository<IamUser, String> {
 
   List<IamUser> findByTenantIdAndIdIn(String tenantId, List<String> ids);
 
+  List<IamUser> findByTenantId(String tenantId);
+
   boolean existsByTenantIdAndUsername(String tenantId, String username);
 
   @Query(value = "SELECT * FROM iam_user WHERE id = :id", nativeQuery = true)

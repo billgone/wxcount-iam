@@ -11,4 +11,6 @@ public interface DirectoryLookupApi {
   TenantView findTenant(String bearerToken, String code);
 
   List<UserDirectoryResponse> findUsers(String bearerToken, String tenantCode, List<String> ids);
+
+  List<UserDirectoryResponse> listUsers(String bearerToken, String tenantCode);
 }

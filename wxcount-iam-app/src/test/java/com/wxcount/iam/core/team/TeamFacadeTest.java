@@ -23,13 +23,18 @@ class TeamFacadeTest {
 
   private TeamTreeService teamTreeService;
   private TeamMemberService memberService;
+  private com.wxcount.iam.core.acl.AclChangedPublisher aclChangedPublisher;
+  private com.wxcount.framework.tenant.TenantContext tenantContext;
   private TeamFacade facade;
 
   @BeforeEach
   void setUp() {
     teamTreeService = mock(TeamTreeService.class);
     memberService = mock(TeamMemberService.class);
-    facade = new TeamFacade(teamTreeService, memberService);
+    aclChangedPublisher = mock(com.wxcount.iam.core.acl.AclChangedPublisher.class);
+    tenantContext = mock(com.wxcount.framework.tenant.TenantContext.class);
+    when(tenantContext.getCurrentTenantCode()).thenReturn("t");
+    facade = new TeamFacade(teamTreeService, memberService, aclChangedPublisher, tenantContext);
   }
 
   @Test
@@ -154,6 +159,8 @@ class TeamFacadeTest {
     assertEquals("7", r.teamId());
     assertEquals("pos5", r.positionCode());
     assertFalse(r.isPrimary());
+
+    verify(aclChangedPublisher).publishMembershipChanged("t", "100");
   }
 
   @Test
@@ -196,5 +203,7 @@ class TeamFacadeTest {
   void removeMember_delegates() {
     facade.removeMember("7", "200");
     verify(memberService).unbindMember("200", "7");
+
+    verify(aclChangedPublisher).publishMembershipChanged("t", "200");
   }
 }

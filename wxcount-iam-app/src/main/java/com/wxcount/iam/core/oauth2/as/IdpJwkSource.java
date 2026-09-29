@@ -15,6 +15,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.Base64URL;
 import com.wxcount.common.error.SystemErrorCode;
 import com.wxcount.common.exception.SystemException;
+import com.wxcount.iam.app.event.EventSigningService;
 import com.wxcount.iam.core.entity.IdpSigningKey;
 import com.wxcount.iam.core.repository.IdpSigningKeyRepository;
 import java.nio.file.Files;
@@ -23,8 +24,10 @@ import java.nio.file.Paths;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -38,7 +41,12 @@ public final class IdpJwkSource implements JWKSource<SecurityContext> {
 
   private final OctetKeyPair currentKey;
 
-  public IdpJwkSource(IdpProperties properties, IdpSigningKeyRepository repository) {
+  private final EventSigningService eventSigningService;
+
+  public IdpJwkSource(
+      IdpProperties properties,
+      IdpSigningKeyRepository repository,
+      @Nullable EventSigningService eventSigningService) {
     if (properties.getAlg() != IdpProperties.SigningAlg.EDDSA) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
@@ -48,6 +56,7 @@ public final class IdpJwkSource implements JWKSource<SecurityContext> {
     }
     this.properties = properties;
     this.repository = repository;
+    this.eventSigningService = eventSigningService;
     this.currentKey = loadOrGenerate(Paths.get(properties.getJwkFile()));
     ensureKeyRow();
     retireStaleRows();
@@ -69,9 +78,13 @@ public final class IdpJwkSource implements JWKSource<SecurityContext> {
   public List<JWK> get(JWKSelector selector, SecurityContext context) throws KeySourceException {
     OffsetDateTime cutoff = OffsetDateTime.now().minus(properties.getRetention());
     List<JWK> keys =
-        repository.findByRetiredAtIsNullOrRetiredAtAfterOrderByCreatedAtAsc(cutoff).stream()
-            .map(this::toJwk)
-            .toList();
+        new ArrayList<>(
+            repository.findByRetiredAtIsNullOrRetiredAtAfterOrderByCreatedAtAsc(cutoff).stream()
+                .map(this::toJwk)
+                .toList());
+    if (eventSigningService != null) {
+      keys.add(eventSigningService.publicJwk());
+    }
     return selector.select(new JWKSet(keys));
   }
 

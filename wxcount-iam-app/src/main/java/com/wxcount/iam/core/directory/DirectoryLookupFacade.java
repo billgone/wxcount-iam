@@ -42,6 +42,14 @@ public class DirectoryLookupFacade implements DirectoryLookupApi {
     return userDirectoryService.findAllByIdInTenant(tenantCode, ids);
   }
 
+  @Override
+  @Transactional(value = "iamTransactionManager", readOnly = true)
+  public List<UserDirectoryResponse> listUsers(String bearerToken, String tenantCode) {
+
+    tenantReader.findActiveTenant(tenantCode).orElseThrow(() -> tenantNotFound(tenantCode));
+    return userDirectoryService.findAllByTenant(tenantCode);
+  }
+
   private static NotFoundException tenantNotFound(String code) {
     return new NotFoundException(
         IamErrorCode.TENANT_NOT_FOUND, "Tenant not found or not active: " + code);

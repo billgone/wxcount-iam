@@ -56,6 +56,7 @@ public class AclFacade implements AclApi {
   private final IamRoleRepository roleRepository;
   private final IamRolePermissionRepository rolePermissionRepository;
   private final com.wxcount.framework.tenant.TenantContext tenantContext;
+  private final AclChangedPublisher aclChangedPublisher;
 
   public AclFacade(
       AclService aclService,
@@ -66,7 +67,8 @@ public class AclFacade implements AclApi {
       UserTeamLookup userTeamLookup,
       IamRoleRepository roleRepository,
       IamRolePermissionRepository rolePermissionRepository,
-      com.wxcount.framework.tenant.TenantContext tenantContext) {
+      com.wxcount.framework.tenant.TenantContext tenantContext,
+      AclChangedPublisher aclChangedPublisher) {
     this.aclService = aclService;
     this.roleAdminService = roleAdminService;
     this.aclResolver = aclResolver;
@@ -76,38 +78,37 @@ public class AclFacade implements AclApi {
     this.roleRepository = roleRepository;
     this.rolePermissionRepository = rolePermissionRepository;
     this.tenantContext = tenantContext;
+    this.aclChangedPublisher = aclChangedPublisher;
   }
 
   @Override
   @Transactional("iamTransactionManager")
   public void grant(AclGrantRequest request) {
     AclSubject caller = callerResolver.currentCaller();
+    SubjectType subjectType = parseClientSubjectType(request.subjectType());
     ChainNode target =
         nodeOf(
             request.scopeResourceType(),
             request.scopeResourceId(),
             request.resourceType(),
             request.resourceId());
-    aclService.grant(
-        caller,
-        target,
-        parseClientSubjectType(request.subjectType()),
-        request.subjectId(),
-        request.roleId());
+    aclService.grant(caller, target, subjectType, request.subjectId(), request.roleId());
+    publishAclChanged(subjectType, request.subjectId());
   }
 
   @Override
   @Transactional("iamTransactionManager")
   public void deny(AclDenyRequest request) {
     AclSubject caller = callerResolver.currentCaller();
+    SubjectType subjectType = parseClientSubjectType(request.subjectType());
     ChainNode target =
         nodeOf(
             request.scopeResourceType(),
             request.scopeResourceId(),
             request.resourceType(),
             request.resourceId());
-    aclService.deny(
-        caller, target, parseClientSubjectType(request.subjectType()), request.subjectId());
+    aclService.deny(caller, target, subjectType, request.subjectId());
+    publishAclChanged(subjectType, request.subjectId());
   }
 
   @Override
@@ -121,7 +122,9 @@ public class AclFacade implements AclApi {
       String subjectId) {
     AclSubject caller = callerResolver.currentCaller();
     ChainNode target = nodeOf(scopeResourceType, scopeResourceId, resourceType, resourceId);
-    aclService.clear(caller, target, parseClientSubjectType(subjectType), subjectId);
+    SubjectType parsedSubjectType = parseClientSubjectType(subjectType);
+    aclService.clear(caller, target, parsedSubjectType, subjectId);
+    publishAclChanged(parsedSubjectType, subjectId);
   }
 
   @Override
@@ -263,29 +266,22 @@ public class AclFacade implements AclApi {
     for (AclBatchOperation op : request.operations()) {
       ChainNode target =
           nodeOf(op.scopeResourceType(), op.scopeResourceId(), op.resourceType(), op.resourceId());
+      SubjectType subjectType = parseClientSubjectType(op.subjectType());
       switch (op.operation()) {
         case "grant" -> {
           if (op.roleId() == null) {
             throw new BadRequestException(
                 SystemErrorCode.INVALID_ARGUMENT, "batch grant 操作缺 roleId");
           }
-          aclService.grant(
-              caller,
-              target,
-              parseClientSubjectType(op.subjectType()),
-              op.subjectId(),
-              op.roleId());
+          aclService.grant(caller, target, subjectType, op.subjectId(), op.roleId());
         }
-        case "deny" ->
-            aclService.deny(
-                caller, target, parseClientSubjectType(op.subjectType()), op.subjectId());
-        case "clear" ->
-            aclService.clear(
-                caller, target, parseClientSubjectType(op.subjectType()), op.subjectId());
+        case "deny" -> aclService.deny(caller, target, subjectType, op.subjectId());
+        case "clear" -> aclService.clear(caller, target, subjectType, op.subjectId());
         default ->
             throw new BadRequestException(
                 SystemErrorCode.INVALID_ARGUMENT, "batch 非法 operation: " + op.operation());
       }
+      publishAclChanged(subjectType, op.subjectId());
     }
     log.info(
         "[acl] batch caller={}:{} {} 个操作全部成功",
@@ -352,6 +348,11 @@ public class AclFacade implements AclApi {
     }
     result.sort(java.util.Comparator.comparing(RoleResponse::id));
     return result;
+  }
+
+  private void publishAclChanged(SubjectType subjectType, String subjectId) {
+    aclChangedPublisher.publishSubjectAffected(
+        tenantContext.getCurrentTenantCode(), subjectType, subjectId);
   }
 
   private static Set<PermissionCode> toPermissionCodes(Set<String> codes) {

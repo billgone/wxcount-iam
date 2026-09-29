@@ -91,6 +91,9 @@ services:
       pg: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       wxcount-iam-init: { condition: service_completed_successfully }
+    extra_hosts:
+
+      - "host.docker.internal:host-gateway"
     environment:
 
       WXCOUNT_IAM_PG_HOST: ${WXCOUNT_IAM_PG_HOST:-pg}
@@ -107,6 +110,16 @@ services:
       WXCOUNT_IAM_JWT_SECRET: ${WXCOUNT_IAM_JWT_SECRET:-tangka-dev-jwt-secret-32bytes-minimum!!}
 
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+
+      WXCOUNT_IAM_IDP_ACCESS_TOKEN_TTL_SECONDS: ${WXCOUNT_IAM_IDP_ACCESS_TOKEN_TTL_SECONDS:-900}
+
+      WXCOUNT_HATCHET_ENABLED: ${WXCOUNT_HATCHET_ENABLED:-false}
+      WXCOUNT_HATCHET_HOST: ${WXCOUNT_HATCHET_HOST:-}
+      WXCOUNT_HATCHET_PORT: ${WXCOUNT_HATCHET_PORT:-7077}
+      WXCOUNT_HATCHET_TOKEN: ${WXCOUNT_HATCHET_TOKEN:-}
+      WXCOUNT_HATCHET_TENANT_ID: ${WXCOUNT_HATCHET_TENANT_ID:-}
+      WXCOUNT_HATCHET_TLS_ENABLED: ${WXCOUNT_HATCHET_TLS_ENABLED:-false}
+      WXCOUNT_HATCHET_WORKER_NAME: ${WXCOUNT_HATCHET_WORKER_NAME:-wxcount-iam}-worker
 
       WXCOUNT_IAM_RABBIT_URI: amqp://wxcount-iam:${WXCOUNT_IAM_RABBIT_PASSWORD:?missing WXCOUNT_IAM_RABBIT_PASSWORD}@rabbitmq:5672/wxcount_iam
 

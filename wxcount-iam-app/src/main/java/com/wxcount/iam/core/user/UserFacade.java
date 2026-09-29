@@ -126,7 +126,22 @@ public class UserFacade implements IamUserApi {
   @Override
   @Transactional("iamTransactionManager")
   public void updateUserStatus(String id, UpdateUserStatusRequest request) {
-    directoryService.updateStatus(id, toServerUserStatus(request.status()));
+    UserStatus target = toServerUserStatus(request.status());
+    UserDirectoryService.StatusUpdate result = directoryService.updateStatus(id, target);
+
+    if (result.becameInactive()) {
+      com.wxcount.iam.core.framework.iam.event.TenantPublishScope.withTenant(
+          tenantContext,
+          result.tenantCode(),
+          () ->
+              eventHub.publish(
+                  new com.wxcount.iam.core.framework.iam.event.UserDisabledEvent(
+                      result.tenantCode(), id)));
+      log.info(
+          "[user-status] published user.disabled event: tenantCode={}, userId={}",
+          result.tenantCode(),
+          id);
+    }
   }
 
   @Override
@@ -135,7 +150,16 @@ public class UserFacade implements IamUserApi {
     if (log.isDebugEnabled()) {
       log.debug("userFacade.deleteUser id={}", id);
     }
-    directoryService.softDeleteByUserId(id);
+    String tenantCode = directoryService.softDeleteByUserId(id);
+
+    com.wxcount.iam.core.framework.iam.event.TenantPublishScope.withTenant(
+        tenantContext,
+        tenantCode,
+        () ->
+            eventHub.publish(
+                new com.wxcount.iam.core.framework.iam.event.UserDeletedEvent(tenantCode, id)));
+    log.info(
+        "[user-delete] published user.deleted event: tenantCode={}, userId={}", tenantCode, id);
   }
 
   @Override

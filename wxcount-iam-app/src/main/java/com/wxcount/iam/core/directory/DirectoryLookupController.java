@@ -52,4 +52,16 @@ public class DirectoryLookupController implements DirectoryLookupApi {
       @RequestParam List<String> ids) {
     return directoryLookupApi.findUsers(bearerToken, tenantCode, ids);
   }
+
+  @Operation(operationId = "listTenantUsers")
+  @GetMapping(
+      value = "/api/iam/tenants/{tenantCode}/users",
+      produces = MediaType.APPLICATION_JSON_VALUE)
+  @Override
+  public List<UserDirectoryResponse> listUsers(
+      @Parameter(hidden = true) @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false)
+          String bearerToken,
+      @PathVariable String tenantCode) {
+    return directoryLookupApi.listUsers(bearerToken, tenantCode);
+  }
 }

@@ -30,7 +30,8 @@ import org.springframework.context.annotation.Import;
       @Filter(type = FilterType.CUSTOM, classes = TypeExcludeFilter.class),
       @Filter(type = FilterType.CUSTOM, classes = AutoConfigurationExcludeFilter.class)
     })
-@Import(TenantContextConfiguration.class)
+
+@Import({TenantContextConfiguration.class, com.wxcount.hatchet.HatchetWorkflowAutoRegistrar.class})
 
 @SuppressWarnings("PMD.UseUtilityClass")
 public class WxcountIamApplication {

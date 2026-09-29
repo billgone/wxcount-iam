@@ -1,5 +1,7 @@
 package com.wxcount.iam.core.team;
 
+import com.wxcount.framework.tenant.TenantContext;
+import com.wxcount.iam.core.acl.AclChangedPublisher;
 import com.wxcount.iam.sdk.api.iam.TeamApi;
 import com.wxcount.iam.sdk.dto.iam.team.MemberBindRequest;
 import com.wxcount.iam.sdk.dto.iam.team.TeamCreateRequest;
@@ -14,10 +16,18 @@ public class TeamFacade implements TeamApi {
 
   private final TeamTreeService teamTreeService;
   private final TeamMemberService memberService;
+  private final AclChangedPublisher aclChangedPublisher;
+  private final TenantContext tenantContext;
 
-  public TeamFacade(TeamTreeService teamTreeService, TeamMemberService memberService) {
+  public TeamFacade(
+      TeamTreeService teamTreeService,
+      TeamMemberService memberService,
+      AclChangedPublisher aclChangedPublisher,
+      TenantContext tenantContext) {
     this.teamTreeService = teamTreeService;
     this.memberService = memberService;
+    this.aclChangedPublisher = aclChangedPublisher;
+    this.tenantContext = tenantContext;
   }
 
   @Override
@@ -73,8 +83,16 @@ public class TeamFacade implements TeamApi {
   @Transactional("iamTransactionManager")
   public com.wxcount.iam.sdk.dto.iam.team.MemberResponse addMember(
       String teamId, MemberBindRequest request) {
-    return memberService.bindMember(
-        request.userId(), teamId, request.positionId(), Boolean.TRUE.equals(request.isPrimary()));
+    com.wxcount.iam.sdk.dto.iam.team.MemberResponse member =
+        memberService.bindMember(
+            request.userId(),
+            teamId,
+            request.positionId(),
+            Boolean.TRUE.equals(request.isPrimary()));
+
+    aclChangedPublisher.publishMembershipChanged(
+        tenantContext.getCurrentTenantCode(), request.userId());
+    return member;
   }
 
   @Override
@@ -93,5 +111,7 @@ public class TeamFacade implements TeamApi {
   @Transactional("iamTransactionManager")
   public void removeMember(String teamId, String userId) {
     memberService.unbindMember(userId, teamId);
+
+    aclChangedPublisher.publishMembershipChanged(tenantContext.getCurrentTenantCode(), userId);
   }
 }
