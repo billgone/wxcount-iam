@@ -17,6 +17,7 @@ public interface KbCategoryAclViewApi {
               regexp = "[0-9]+(\\.[0-9]+)*",
               message = "path must be dot-separated numeric labels")
           String path,
+      String ownerTeamId,
       String effectiveOwnerTeamId,
       String ownerUserId) {}
 }

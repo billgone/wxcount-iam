@@ -3,6 +3,8 @@ package com.wxcount.iam.platform.seed;
 import com.wxcount.common.misc.NanoIdGenerator;
 import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -15,8 +17,18 @@ public class IamBuiltinDataSeeder {
 
   private final JdbcTemplate jdbc;
 
-  public IamBuiltinDataSeeder(@Qualifier("sharedDataSource") DataSource sharedDataSource) {
+  private final MachineClientSeeder machineClientSeeder;
+
+  @Autowired
+  public IamBuiltinDataSeeder(
+      @Qualifier("sharedDataSource") DataSource sharedDataSource,
+      ObjectProvider<MachineClientSeeder> machineClientSeeder) {
+    this(sharedDataSource, machineClientSeeder.getIfAvailable());
+  }
+
+  IamBuiltinDataSeeder(DataSource sharedDataSource, MachineClientSeeder machineClientSeeder) {
     this.jdbc = new JdbcTemplate(sharedDataSource);
+    this.machineClientSeeder = machineClientSeeder;
   }
 
   public void seed(String tenantCode) {
@@ -116,6 +128,10 @@ public class IamBuiltinDataSeeder {
         rootTeamId,
         tenantCode,
         tenantCode);
+
+    if (machineClientSeeder != null) {
+      machineClientSeeder.seed(tenantCode);
+    }
     log.info(
         "[iam-seed] ensured iam builtin data (root/4 builtin roles/permission matrix/sys_admin/"
             + "root binding/is_super grant) for tenant {}",
@@ -124,8 +140,18 @@ public class IamBuiltinDataSeeder {
 
   public void delete(String tenantCode) {
 
+    if (machineClientSeeder != null) {
+      machineClientSeeder.delete(tenantCode);
+    }
+
     String[] tables = {
-      "iam_acl_entry", "iam_user_team", "iam_role_permission", "iam_user", "iam_role", "iam_team"
+      "iam_acl_entry",
+      "iam_oauth2_client",
+      "iam_user_team",
+      "iam_role_permission",
+      "iam_user",
+      "iam_role",
+      "iam_team"
     };
     for (String table : tables) {
       jdbc.update("DELETE FROM " + table + " WHERE tenant_id = ?", tenantCode);

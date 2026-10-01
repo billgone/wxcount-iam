@@ -154,9 +154,9 @@ class AclResolveBatchServiceTest {
         ROLE_READER);
     List<KbCategoryAclView> views =
         List.of(
-            new KbCategoryAclView(11L, "1.11", TEAM_HEGUIGUI, null),
-            new KbCategoryAclView(12L, "1.11.12", TEAM_HEGUIGUI, null),
-            new KbCategoryAclView(13L, "1.13", null, null));
+            new KbCategoryAclView(11L, "1.11", null, TEAM_HEGUIGUI, null),
+            new KbCategoryAclView(12L, "1.11.12", null, TEAM_HEGUIGUI, null),
+            new KbCategoryAclView(13L, "1.13", null, null, null));
 
     VisibleCategoriesResponse response =
         service.visibleCategories(AclSubject.user(USER_ZHANGSAN, Set.of(TEAM_HEGUIGUI)), views);
@@ -176,7 +176,7 @@ class AclResolveBatchServiceTest {
   @DisplayName("可见集：个人空间 owner 短路（视图 ownerUserId == subject → 可见，无需任何条目）")
   void visibleCategories_personalSpaceOwnerVisible() {
     List<KbCategoryAclView> views =
-        List.of(new KbCategoryAclView(15L, "1.15", null, USER_ZHANGSAN));
+        List.of(new KbCategoryAclView(15L, "1.15", null, null, USER_ZHANGSAN));
 
     VisibleCategoriesResponse response =
         service.visibleCategories(AclSubject.user(USER_ZHANGSAN, Set.of()), views);
@@ -196,7 +196,7 @@ class AclResolveBatchServiceTest {
         ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT),
         ROLE_SUPER);
     List<KbCategoryAclView> views =
-        List.of(new KbCategoryAclView(11L, "1.11", TEAM_HEGUIGUI, null));
+        List.of(new KbCategoryAclView(11L, "1.11", null, TEAM_HEGUIGUI, null));
 
     VisibleCategoriesResponse response =
         service.visibleCategories(AclSubject.user(USER_ZHANGSAN, Set.of()), views);

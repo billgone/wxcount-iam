@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -47,7 +46,7 @@ public class TeamTreeService {
   private final IamPositionRepository positionRepo;
   private final IamRoleRepository roleRepo;
   private final IamOauth2ClientRepository oauth2ClientRepo;
-  private final ObjectProvider<KbOwnershipQueryApi> kbOwnershipQueryProvider;
+  private final KbOwnershipQueryApi kbOwnershipQuery;
   private final AclCacheService aclCacheService;
   private final com.wxcount.framework.tenant.TenantContext tenantContext;
 
@@ -59,7 +58,7 @@ public class TeamTreeService {
       IamPositionRepository positionRepo,
       IamRoleRepository roleRepo,
       IamOauth2ClientRepository oauth2ClientRepo,
-      ObjectProvider<KbOwnershipQueryApi> kbOwnershipQueryProvider,
+      KbOwnershipQueryApi kbOwnershipQuery,
       AclCacheService aclCacheService,
       com.wxcount.framework.tenant.TenantContext tenantContext) {
     this.teamRepo = teamRepo;
@@ -69,7 +68,7 @@ public class TeamTreeService {
     this.positionRepo = positionRepo;
     this.roleRepo = roleRepo;
     this.oauth2ClientRepo = oauth2ClientRepo;
-    this.kbOwnershipQueryProvider = kbOwnershipQueryProvider;
+    this.kbOwnershipQuery = kbOwnershipQuery;
     this.aclCacheService = aclCacheService;
     this.tenantContext = tenantContext;
   }
@@ -290,8 +289,7 @@ public class TeamTreeService {
       throw new ConflictException(TeamErrorCode.HAS_OWNED_RESOURCES, new Object[] {teamId});
     }
 
-    KbOwnershipQueryApi kbOwnershipQuery = kbOwnershipQueryProvider.getIfAvailable();
-    if (kbOwnershipQuery != null && kbOwnershipQuery.hasOwnedCategory(teamId)) {
+    if (kbOwnershipQuery.hasOwnedCategory(teamId)) {
       throw new ConflictException(TeamErrorCode.HAS_OWNED_RESOURCES, new Object[] {teamId});
     }
   }

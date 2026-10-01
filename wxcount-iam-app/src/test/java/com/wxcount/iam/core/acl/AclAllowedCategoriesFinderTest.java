@@ -415,7 +415,8 @@ class AclAllowedCategoriesFinderTest {
     private final List<KbCategoryAclView> views = new ArrayList<>();
 
     void add(Long id, String path, String effectiveOwnerTeamId, String ownerUserId) {
-      views.add(new KbCategoryAclView(id, path, effectiveOwnerTeamId, ownerUserId));
+
+      views.add(new KbCategoryAclView(id, path, null, effectiveOwnerTeamId, ownerUserId));
     }
 
     @Override

@@ -22,7 +22,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -44,7 +43,7 @@ class TeamTreeServiceTest {
   private IamPositionRepository positionRepo;
   private IamRoleRepository roleRepo;
   private IamOauth2ClientRepository oauth2ClientRepo;
-  private ObjectProvider<KbOwnershipQueryApi> kbOwnershipQueryProvider;
+  private KbOwnershipQueryApi kbOwnershipQuery;
   private com.wxcount.framework.tenant.TenantContext tenantContext;
   private TeamTreeService service;
 
@@ -57,7 +56,7 @@ class TeamTreeServiceTest {
     positionRepo = mock(IamPositionRepository.class);
     roleRepo = mock(IamRoleRepository.class);
     oauth2ClientRepo = mock(IamOauth2ClientRepository.class);
-    kbOwnershipQueryProvider = mock(ObjectProvider.class);
+    kbOwnershipQuery = mock(KbOwnershipQueryApi.class);
     tenantContext = mock(TenantContext.class);
     when(tenantContext.getCurrentTenantCode()).thenReturn("t");
     service =
@@ -69,7 +68,7 @@ class TeamTreeServiceTest {
             positionRepo,
             roleRepo,
             oauth2ClientRepo,
-            kbOwnershipQueryProvider,
+            kbOwnershipQuery,
             mock(com.wxcount.iam.core.acl.AclCacheService.class),
             tenantContext);
   }
@@ -318,6 +317,22 @@ class TeamTreeServiceTest {
     assertEquals(1, node.getDeletedAt() == null ? 0 : 1, "deletedAt 应被设置（软删标记）");
 
     verify(userTeamRepo).softDeleteByTeamId(eq("t"), eq("10"), any());
+
+    verify(kbOwnershipQuery).hasOwnedCategory("10");
+  }
+
+  @Test
+  @DisplayName("deleteNode KB 占有命中：hasOwnedCategory=true → throw HAS_OWNED_RESOURCES（R4 校验恢复）")
+  void deleteNode_hasOwnedKbCategory_throws() {
+    IamTeam node = team("10", "n", null, "1.10", false);
+    when(teamRepo.findById("10")).thenReturn(Optional.of(node));
+    when(teamRepo.findChildren("t", "10")).thenReturn(List.of());
+    when(kbOwnershipQuery.hasOwnedCategory("10")).thenReturn(true);
+
+    ConflictException ex = assertThrows(ConflictException.class, () -> service.deleteNode("10"));
+    assertEquals(TeamErrorCode.HAS_OWNED_RESOURCES.code(), ex.getErrorCode().code());
+    verify(teamRepo, never()).save(any(IamTeam.class));
+    verifyNoInteractions(userTeamRepo);
   }
 
   private static IamTeam team(

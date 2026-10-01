@@ -47,6 +47,16 @@ management:
     elasticsearch:
 
       enabled: false
+  tracing:
+    export:
+      otlp:
+
+        enabled: false
+  otlp:
+    metrics:
+      export:
+
+        enabled: false
 
 wxcount:
   iam:

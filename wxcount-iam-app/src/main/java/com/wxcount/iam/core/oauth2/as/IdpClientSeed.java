@@ -61,18 +61,26 @@ public class IdpClientSeed {
   }
 
   public RegisteredClient machineClient() {
-    return RegisteredClient.withId(TANGKA_SERVICE)
-        .clientId(TANGKA_SERVICE)
+    return machineClient(TANGKA_SERVICE, "guolian");
+  }
+
+  public RegisteredClient machineClientFor(String tenantCode) {
+    return machineClient(tenantCode + "." + TANGKA_SERVICE, tenantCode);
+  }
+
+  private RegisteredClient machineClient(String clientId, String tenantCode) {
+    return RegisteredClient.withId(clientId)
+        .clientId(clientId)
         .clientIdIssuedAt(java.time.Instant.now())
         .clientSecret("{noop}" + TANGKA_SERVICE_SECRET)
-        .clientName(TANGKA_SERVICE + " (first-party machine)")
+        .clientName(clientId + " (first-party machine)")
         .clientAuthenticationMethods(
             methods -> methods.add(ClientAuthenticationMethod.CLIENT_SECRET_BASIC))
         .authorizationGrantTypes(types -> types.add(AuthorizationGrantType.CLIENT_CREDENTIALS))
         .clientSettings(
             ClientSettings.builder()
-                .setting(SETTING_AUDIENCE, TANGKA_SERVICE)
-                .setting(SETTING_TENANT, "guolian")
+                .setting(SETTING_AUDIENCE, clientId)
+                .setting(SETTING_TENANT, tenantCode)
                 .build())
         .tokenSettings(
             TokenSettings.builder()
