@@ -21,13 +21,13 @@ public class AclKbRootBootstrapController {
   }
 
   @Operation(operationId = "aclKbRootBootstrapGrantManager")
-  @PostMapping(value = "/api/acl/kb-root-bootstrap/grant-manager")
+  @PostMapping("/api/acl/kb-root-bootstrap/grant-manager")
   public void grantManagerEndpoint(@Valid @RequestBody KbRootBootstrapGrantRequest request) {
     facade.grantCreatorManager(request);
   }
 
   @Operation(operationId = "aclKbRootBootstrapPrimaryTeam")
-  @GetMapping(value = "/api/acl/kb-root-bootstrap/primary-team")
+  @GetMapping("/api/acl/kb-root-bootstrap/primary-team")
   public KbRootBootstrapPrimaryTeamResponse primaryTeamEndpoint(
       @RequestParam @NotBlank String userId) {
     return facade.resolvePrimaryTeam(userId);

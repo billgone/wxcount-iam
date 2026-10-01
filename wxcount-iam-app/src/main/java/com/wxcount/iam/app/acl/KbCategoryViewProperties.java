@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "wxcount.iam.acl.kb-category-view")
 public class KbCategoryViewProperties {
 
-  private boolean enabled = false;
+  private boolean enabled;
 
   private String tangkaBaseUrl;
 

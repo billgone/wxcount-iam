@@ -23,53 +23,53 @@ public class AclInternalController {
   }
 
   @Operation(operationId = "aclInternalCascadeSoftDelete")
-  @PostMapping(value = "/api/acl/internal/cascade/soft-delete")
+  @PostMapping("/api/acl/internal/cascade/soft-delete")
   public AclCascadeResponse softDeleteEndpoint(
       @Valid @RequestBody AclInternalResourceRequest request) {
     return facade.softDeleteCascade(request);
   }
 
   @Operation(operationId = "aclInternalCascadeRestore")
-  @PostMapping(value = "/api/acl/internal/cascade/restore")
+  @PostMapping("/api/acl/internal/cascade/restore")
   public AclCascadeResponse restoreEndpoint(
       @Valid @RequestBody AclInternalResourceRequest request) {
     return facade.restoreCascade(request);
   }
 
   @Operation(operationId = "aclInternalInvalidateResourceDeleted")
-  @PostMapping(value = "/api/acl/internal/invalidate/resource-deleted")
+  @PostMapping("/api/acl/internal/invalidate/resource-deleted")
   public void resourceDeletedEndpoint(@Valid @RequestBody AclInternalResourceRequest request) {
     facade.invalidateResourceDeleted(request);
   }
 
   @Operation(operationId = "aclInternalInvalidateResourceRestored")
-  @PostMapping(value = "/api/acl/internal/invalidate/resource-restored")
+  @PostMapping("/api/acl/internal/invalidate/resource-restored")
   public void resourceRestoredEndpoint(@Valid @RequestBody AclInternalResourceRequest request) {
     facade.invalidateResourceRestored(request);
   }
 
   @Operation(operationId = "aclInternalInvalidateOwnerChainChanged")
-  @PostMapping(value = "/api/acl/internal/invalidate/resource-owner-chain-changed")
+  @PostMapping("/api/acl/internal/invalidate/resource-owner-chain-changed")
   public void ownerChainChangedEndpoint(
       @Valid @RequestBody AclInvalidateOwnerChainRequest request) {
     facade.invalidateOwnerChain(request);
   }
 
   @Operation(operationId = "aclInternalInvalidateInstanceChainChanged")
-  @PostMapping(value = "/api/acl/internal/invalidate/resource-instance-chain-changed")
+  @PostMapping("/api/acl/internal/invalidate/resource-instance-chain-changed")
   public void instanceChainChangedEndpoint(
       @Valid @RequestBody AclInvalidateInstanceChainRequest request) {
     facade.invalidateInstanceChain(request);
   }
 
   @Operation(operationId = "aclInternalInvalidateCategoryAclViewChanged")
-  @PostMapping(value = "/api/acl/internal/invalidate/category-acl-view-changed")
+  @PostMapping("/api/acl/internal/invalidate/category-acl-view-changed")
   public void categoryAclViewChangedEndpoint(@Valid @RequestBody AclInvalidateViewRequest request) {
     facade.invalidateCategoryAclView(request);
   }
 
   @Operation(operationId = "aclInternalSysAdminResolve")
-  @GetMapping(value = "/api/acl/internal/sys-admin")
+  @GetMapping("/api/acl/internal/sys-admin")
   public SysAdminResolveResponse sysAdminEndpoint() {
     return facade.resolveSysAdmin();
   }

@@ -10,8 +10,7 @@ import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatusCode;
@@ -27,9 +26,8 @@ import tools.jackson.core.type.TypeReference;
     prefix = "wxcount.iam.acl.kb-category-view",
     name = "enabled",
     havingValue = "true")
+@Slf4j
 public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, DisposableBean {
-
-  private static final Logger log = LoggerFactory.getLogger(RemoteKbCategoryAclViewApi.class);
 
   private static final String VIEWS_PATH = "/internal/acl/kb-category-views";
 
@@ -37,8 +35,7 @@ public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, Disposa
 
   private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
-  private static final TypeReference<List<KbCategoryAclView>> VIEW_LIST =
-      new TypeReference<List<KbCategoryAclView>>() {};
+  private static final TypeReference<List<KbCategoryAclView>> VIEW_LIST = new TypeReference<>() {};
 
   private final TenantContext tenantContext;
 
