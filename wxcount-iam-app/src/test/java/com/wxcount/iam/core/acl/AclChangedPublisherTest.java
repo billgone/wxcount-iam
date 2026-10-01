@@ -111,6 +111,29 @@ class AclChangedPublisherTest {
     verify(tenantContext).clear();
   }
 
+  @Test
+  @DisplayName("publishAffectedUsers 空集：不发布（P7 Task 2d D 腿——cascade/invalidate 反查无涉及主体）")
+  void publishAffectedUsers_emptyCollection_noEvent() {
+    publisher.publishAffectedUsers("t1", java.util.Set.of());
+
+    verify(eventHub, never()).publish(any());
+  }
+
+  @Test
+  @DisplayName("publishAffectedUsers 非空：逐用户发布（引擎反查已展开的 user 维度集合直通）")
+  void publishAffectedUsers_nonEmpty_publishesForEach() {
+    publisher.publishAffectedUsers("t1", java.util.List.of("u1", "u2"));
+
+    ArgumentCaptor<AclChangedEvent> captor = ArgumentCaptor.forClass(AclChangedEvent.class);
+    verify(eventHub, org.mockito.Mockito.times(2)).publish(captor.capture());
+    List<String> subjects =
+        captor.getAllValues().stream().map(AclChangedEvent::subject).collect(Collectors.toList());
+    assertEquals(List.of("u1", "u2"), subjects);
+    assertTrue(captor.getAllValues().stream().allMatch(e -> "t1".equals(e.tenantCode())));
+
+    verify(userTeamRepository, never()).findByTenantIdAndTeamId(any(), any());
+  }
+
   private static IamUserTeam member(String userId) {
     IamUser user = new IamUser();
     user.setId(userId);

@@ -1,8 +1,10 @@
 package com.wxcount.iam.core.acl;
 
+import com.wxcount.iam.core.entity.IamAclEntry;
 import com.wxcount.iam.core.repository.IamAclEntryRepository;
 import com.wxcount.iam.sdk.api.iam.AclCascadeApi;
 import java.time.OffsetDateTime;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +24,21 @@ public class AclCascadeService implements AclCascadeApi {
 
   @Override
   public int softDeleteByResource(String resourceType, String resourceId) {
+    return softDeleteByResourceReturningEntries(resourceType, resourceId).count();
+  }
+
+  @Override
+  public int restoreByResource(String resourceType, String resourceId) {
+    return restoreByResourceReturningEntries(resourceType, resourceId).count();
+  }
+
+  public CascadedAclEntries softDeleteByResourceReturningEntries(
+      String resourceType, String resourceId) {
+    List<IamAclEntry> entries =
+        aclEntryRepository.findByTenantIdAndResourceTypeAndResourceId(
+            tenantContext.getCurrentTenantCode(),
+            ResourceType.fromString(resourceType),
+            resourceId);
     int cascaded =
         aclEntryRepository.softDeleteByResource(
             tenantContext.getCurrentTenantCode(),
@@ -33,21 +50,25 @@ public class AclCascadeService implements AclCascadeApi {
         resourceType,
         resourceId,
         cascaded);
-    return cascaded;
+    return new CascadedAclEntries(cascaded, entries);
   }
 
-  @Override
-  public int restoreByResource(String resourceType, String resourceId) {
+  public CascadedAclEntries restoreByResourceReturningEntries(
+      String resourceType, String resourceId) {
+    ResourceType parsed = ResourceType.fromString(resourceType);
     int restored =
         aclEntryRepository.restoreByResource(
-            tenantContext.getCurrentTenantCode(),
-            ResourceType.fromString(resourceType),
-            resourceId);
+            tenantContext.getCurrentTenantCode(), parsed.name(), resourceId);
+    List<IamAclEntry> entries =
+        aclEntryRepository.findByTenantIdAndResourceTypeAndResourceId(
+            tenantContext.getCurrentTenantCode(), parsed, resourceId);
     log.info(
         "[acl-cascade] restoreByResource resourceType={} resourceId={} restored={}",
         resourceType,
         resourceId,
         restored);
-    return restored;
+    return new CascadedAclEntries(restored, entries);
   }
+
+  public record CascadedAclEntries(int count, List<IamAclEntry> entries) {}
 }

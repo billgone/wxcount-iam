@@ -32,13 +32,7 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
 
   @Override
   public String resolvePrimaryTeamId(String userId) {
-
-    IamUser user =
-        userRepository
-            .findById(userId)
-            .filter(u -> tenantContext.getCurrentTenantCode().equals(u.getTenantId()))
-            .orElseThrow(
-                () -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "用户不存在: " + userId));
+    IamUser user = requireUserExists(userId);
     String primaryTeamId = user.getOwnerTeamId();
     if (primaryTeamId == null) {
 
@@ -52,6 +46,8 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
 
   @Override
   public void grantCreatorManager(String creatorUserId, String kbRootCategoryId) {
+
+    requireUserExists(creatorUserId);
     ChainNode target = ChainNode.instance(ResourceType.KB_CATEGORY.name(), kbRootCategoryId);
     aclService.grantSystemInternal(target, SubjectType.USER, creatorUserId, MANAGER_ROLE_CODE);
     log.info(
@@ -59,5 +55,12 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
         creatorUserId,
         kbRootCategoryId,
         MANAGER_ROLE_CODE);
+  }
+
+  private IamUser requireUserExists(String userId) {
+    return userRepository
+        .findById(userId)
+        .filter(u -> tenantContext.getCurrentTenantCode().equals(u.getTenantId()))
+        .orElseThrow(() -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "用户不存在: " + userId));
   }
 }

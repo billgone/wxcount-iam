@@ -4,6 +4,8 @@ import com.wxcount.iam.sdk.api.iam.AclResolveApi;
 import com.wxcount.iam.sdk.dto.iam.acl.ResolveBatchRequest;
 import com.wxcount.iam.sdk.dto.iam.acl.ResolveRequest;
 import com.wxcount.iam.sdk.dto.iam.acl.ResolveResponse;
+import com.wxcount.iam.sdk.dto.iam.acl.ResolveViewsRequest;
+import com.wxcount.iam.sdk.dto.iam.acl.ResolveViewsResponse;
 import com.wxcount.iam.sdk.dto.iam.acl.VisibleCategoriesRequest;
 import com.wxcount.iam.sdk.dto.iam.acl.VisibleCategoriesResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,6 +40,11 @@ public class AclResolveController implements AclResolveApi {
     return aclResolveFacade.resolveVisibleCategories(request);
   }
 
+  @Override
+  public ResolveViewsResponse resolveViews(ResolveViewsRequest request) {
+    return aclResolveFacade.resolveViews(request);
+  }
+
   @Operation(operationId = "aclResolveCheck")
   @PostMapping(value = "/api/acl/resolve", consumes = MediaType.APPLICATION_JSON_VALUE)
   public ResolveResponse resolveEndpoint(@Valid @RequestBody ResolveRequest request) {
@@ -56,5 +63,12 @@ public class AclResolveController implements AclResolveApi {
   public VisibleCategoriesResponse resolveVisibleCategoriesEndpoint(
       @Valid @RequestBody VisibleCategoriesRequest request) {
     return resolveVisibleCategories(request);
+  }
+
+  @Operation(operationId = "aclResolveViews")
+  @PostMapping(value = "/api/acl/resolve-views", consumes = MediaType.APPLICATION_JSON_VALUE)
+  public ResolveViewsResponse resolveViewsEndpoint(
+      @Valid @RequestBody ResolveViewsRequest request) {
+    return resolveViews(request);
   }
 }

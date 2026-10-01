@@ -1,0 +1,8 @@
+package com.wxcount.iam.sdk.dto.iam.acl;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record AclInternalResourceRequest(
+    @NotBlank(message = "tenantCode must not be blank") String tenantCode,
+    @NotBlank(message = "resourceType must not be blank") String resourceType,
+    @NotBlank(message = "resourceId must not be blank") String resourceId) {}

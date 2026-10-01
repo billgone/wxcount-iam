@@ -5,6 +5,7 @@ import com.wxcount.framework.tenant.TenantContext;
 import com.wxcount.iam.core.framework.iam.event.AclChangedEvent;
 import com.wxcount.iam.core.repository.IamUserTeamRepository;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,6 +32,10 @@ public class AclChangedPublisher {
 
   public void publishMembershipChanged(String tenantCode, String userId) {
     publishEach(tenantCode, List.of(userId));
+  }
+
+  public void publishAffectedUsers(String tenantCode, Collection<String> userIds) {
+    publishEach(tenantCode, new ArrayList<>(userIds));
   }
 
   private List<String> expandSubject(String tenantCode, SubjectType subjectType, String subjectId) {

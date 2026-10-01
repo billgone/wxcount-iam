@@ -77,9 +77,25 @@ class AclKbRootBootstrapServiceTest {
   @Test
   @DisplayName("grantCreatorManager：委托 AclService.grantSystemInternal 跳过 admin 校验")
   void grantCreatorManager() {
+
+    IamUser user = new IamUser();
+    user.setId("42");
+    user.setTenantId("t");
+    when(userRepository.findById("42")).thenReturn(Optional.of(user));
+
     service.grantCreatorManager("42", "100");
 
     ChainNode expectedTarget = ChainNode.instance(ResourceType.KB_CATEGORY.name(), "100");
     verify(aclService).grantSystemInternal(expectedTarget, SubjectType.USER, "42", "manager");
+  }
+
+  @Test
+  @DisplayName("grantCreatorManager：创建者用户不存在 → NotFoundException(USER_NOT_FOUND)")
+  void grantCreatorManager_userNotFound() {
+    when(userRepository.findById("42")).thenReturn(Optional.empty());
+
+    NotFoundException ex =
+        assertThrows(NotFoundException.class, () -> service.grantCreatorManager("42", "100"));
+    assertThat(ex.getErrorCode()).isEqualTo(IamErrorCode.USER_NOT_FOUND);
   }
 }

@@ -54,6 +54,15 @@ public class AclCacheInvalidateService implements AclCacheInvalidateApi {
       String resourceId,
       String oldEffectiveTeamId,
       String newEffectiveTeamId) {
+    onResourceOwnerChainChangedReturningAffected(
+        resourceType, resourceId, oldEffectiveTeamId, newEffectiveTeamId);
+  }
+
+  public Set<String> onResourceOwnerChainChangedReturningAffected(
+      String resourceType,
+      String resourceId,
+      String oldEffectiveTeamId,
+      String newEffectiveTeamId) {
     ResourceType type = ResourceType.fromString(resourceType);
 
     Set<String> chainTeamIds = new HashSet<>();
@@ -87,6 +96,7 @@ public class AclCacheInvalidateService implements AclCacheInvalidateApi {
         newEffectiveTeamId,
         chainTeamIds.size(),
         affectedUsers.size());
+    return affectedUsers;
   }
 
   @Override
@@ -97,6 +107,11 @@ public class AclCacheInvalidateService implements AclCacheInvalidateApi {
 
   @Override
   public void onResourceInstanceChainChanged(
+      String resourceType, Set<String> oldAncestorIds, Set<String> newAncestorIds) {
+    onResourceInstanceChainChangedReturningAffected(resourceType, oldAncestorIds, newAncestorIds);
+  }
+
+  public Set<String> onResourceInstanceChainChangedReturningAffected(
       String resourceType, Set<String> oldAncestorIds, Set<String> newAncestorIds) {
 
     ResourceType type = ResourceType.fromString(resourceType);
@@ -124,6 +139,7 @@ public class AclCacheInvalidateService implements AclCacheInvalidateApi {
         resourceType,
         ancestors.size(),
         affectedUsers.size());
+    return affectedUsers;
   }
 
   private void invalidateResourceIdentity(

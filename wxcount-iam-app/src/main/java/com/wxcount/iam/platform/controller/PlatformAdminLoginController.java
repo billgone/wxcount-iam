@@ -7,17 +7,11 @@ import com.wxcount.iam.sdk.error.IamErrorCode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-@ConditionalOnProperty(
-    prefix = "wxcount.tenant.routing",
-    name = "enabled",
-    havingValue = "true",
-    matchIfMissing = true)
 @RestController
 @RequestMapping("/api/platform")
 public class PlatformAdminLoginController {

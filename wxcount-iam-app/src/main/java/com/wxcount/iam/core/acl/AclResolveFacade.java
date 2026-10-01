@@ -12,6 +12,8 @@ import com.wxcount.iam.sdk.dto.iam.acl.ResolveBatchRequest;
 import com.wxcount.iam.sdk.dto.iam.acl.ResolveCheck;
 import com.wxcount.iam.sdk.dto.iam.acl.ResolveRequest;
 import com.wxcount.iam.sdk.dto.iam.acl.ResolveResponse;
+import com.wxcount.iam.sdk.dto.iam.acl.ResolveViewsRequest;
+import com.wxcount.iam.sdk.dto.iam.acl.ResolveViewsResponse;
 import com.wxcount.iam.sdk.dto.iam.acl.VisibleCategoriesRequest;
 import com.wxcount.iam.sdk.dto.iam.acl.VisibleCategoriesResponse;
 import com.wxcount.iam.sdk.enums.ChainNode;
@@ -128,6 +130,21 @@ public class AclResolveFacade implements AclResolveApi {
           request.views().size(),
           response.visibleCategoryIds().size());
     }
+    return response;
+  }
+
+  @Override
+  @Transactional(value = "iamTransactionManager", readOnly = true)
+  public ResolveViewsResponse resolveViews(ResolveViewsRequest request) {
+    requireTenantMatch(request.tenantCode());
+    AclSubject subject = subjectOf(request.subjectUserId());
+    validateViews(request.views());
+    ResolveViewsResponse response =
+        ResolveViewsResponse.of(batchService.resolveViews(subject, request.views()));
+    log.debug(
+        "[acl-resolve-api] 视图码集判定 subject=USER:{} views={} → 完成（同序码集，与本地 resolve 严格一致）",
+        subject.subjectId(),
+        request.views().size());
     return response;
   }
 

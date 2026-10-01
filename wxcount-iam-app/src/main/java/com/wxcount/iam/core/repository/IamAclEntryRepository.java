@@ -43,13 +43,15 @@ public interface IamAclEntryRepository extends JpaRepository<IamAclEntry, String
   @Transactional
   @Modifying
   @Query(
-      "UPDATE IamAclEntry e SET e.deletedAt = NULL "
-          + "WHERE e.tenantId = :tenantId "
-          + "AND e.resourceType = :resourceType AND e.resourceId = :resourceId "
-          + "AND e.deletedAt IS NOT NULL")
+      value =
+          "UPDATE iam_acl_entry SET deleted_at = NULL "
+              + "WHERE tenant_id = :tenantId "
+              + "AND resource_type = :resourceType AND resource_id = :resourceId "
+              + "AND deleted_at IS NOT NULL",
+      nativeQuery = true)
   int restoreByResource(
       @Param("tenantId") String tenantId,
-      @Param("resourceType") ResourceType resourceType,
+      @Param("resourceType") String resourceType,
       @Param("resourceId") String resourceId);
 
   @Transactional

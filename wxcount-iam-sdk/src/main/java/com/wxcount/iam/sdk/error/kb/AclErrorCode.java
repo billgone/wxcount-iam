@@ -13,7 +13,9 @@ public enum AclErrorCode implements StandardErrorCode {
 
   ACL_ROLE_CODE_CONFLICT("KB", 2030, "kb.acl.role_code_conflict", 409),
 
-  ACL_ROLE_NAME_CONFLICT("KB", 2031, "kb.acl.role_name_conflict", 409);
+  ACL_ROLE_NAME_CONFLICT("KB", 2031, "kb.acl.role_name_conflict", 409),
+
+  ACL_RESOURCE_NOT_FOUND("KB", 2032, "kb.acl.resource_not_found", 404);
 
   private final String modulePrefix;
 

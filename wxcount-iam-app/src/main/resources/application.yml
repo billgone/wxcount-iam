@@ -57,6 +57,11 @@ wxcount:
     idp:
 
       jwk-file: ${WXCOUNT_IAM_IDP_JWK_FILE:conf/idp-ed25519.pem}
+    acl:
+      kb-category-view:
+
+        enabled: ${WXCOUNT_IAM_ACL_KB_CATEGORY_VIEW_ENABLED:false}
+        tangka-base-url: ${WXCOUNT_IAM_ACL_KB_CATEGORY_VIEW_TANGKA_BASE_URL:}
   tenant:
     routing:
 

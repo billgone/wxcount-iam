@@ -473,6 +473,21 @@ public class AclService {
         new Object[] {"Role does not contain matching " + matchType + " code: " + roleId});
   }
 
+  public void requireSuperCaller(AclSubject caller) {
+    List<ChainNode> chain =
+        List.of(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
+    if (resolveHitsSuper(caller, chain)) {
+      log.debug(
+          "[acl] super caller check passed caller={}:{}", caller.subjectType(), caller.subjectId());
+      return;
+    }
+    log.info(
+        "[acl] super caller check rejected (not is_super) caller={}:{}",
+        caller.subjectType(),
+        caller.subjectId());
+    throw new ForbiddenException(AclErrorCode.ACL_FORBIDDEN);
+  }
+
   private void requireSuperToGrantSuper(AclSubject caller, ChainNode target) {
     List<ChainNode> chain = buildTargetChain(target);
     if (resolveHitsSuper(caller, chain)) {

@@ -4,15 +4,9 @@ import com.wxcount.iam.platform.entity.PltAdmin;
 import com.wxcount.iam.platform.error.PlatformErrorCode;
 import com.wxcount.iam.platform.repository.PltAdminRepository;
 import java.util.List;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-@ConditionalOnProperty(
-    prefix = "wxcount.tenant.routing",
-    name = "enabled",
-    havingValue = "true",
-    matchIfMissing = true)
 @Component
 public class PlatformAdminAuthFacade {
 

@@ -98,7 +98,8 @@ public class AclResolveBatchService {
     }
     List<OwnedChain> chains = new ArrayList<>(views.size());
     for (KbCategoryAclView view : views) {
-      chains.add(new OwnedChain(buildKbCategoryChain(view), view.ownerUserId()));
+      chains.add(
+          new OwnedChain(KbCategoryChainAssembler.build(view, teamChainApi), view.ownerUserId()));
     }
     List<Long> visibleIds = filterVisibleIds(views, resolve(currentUser, chains, snapshot));
     log.debug(
@@ -114,7 +115,8 @@ public class AclResolveBatchService {
     int size = views.size();
     List<OwnedChain> chains = new ArrayList<>(size);
     for (KbCategoryAclView view : views) {
-      chains.add(new OwnedChain(buildKbCategoryChain(view), view.ownerUserId()));
+      chains.add(
+          new OwnedChain(KbCategoryChainAssembler.build(view, teamChainApi), view.ownerUserId()));
     }
     return filterVisibleIds(views, resolve(currentUser, chains));
   }
@@ -147,23 +149,13 @@ public class AclResolveBatchService {
     return false;
   }
 
-  private List<ChainNode> buildKbCategoryChain(KbCategoryAclView view) {
-    List<ChainNode> chain = new ArrayList<>();
-
-    String[] labels = view.path().split("\\.");
-    for (int i = labels.length - 1; i >= 0; i--) {
-
-      chain.add(ChainNode.instance(ResourceType.KB_CATEGORY.name(), labels[i]));
+  public List<Set<String>> resolveViews(AclSubject currentUser, List<KbCategoryAclView> views) {
+    List<OwnedChain> chains = new ArrayList<>(views.size());
+    for (KbCategoryAclView view : views) {
+      chains.add(
+          new OwnedChain(KbCategoryChainAssembler.build(view, teamChainApi), view.ownerUserId()));
     }
 
-    if (view.effectiveOwnerTeamId() != null) {
-      List<String> teamAncestorIds = teamChainApi.getAncestorTeamIds(view.effectiveOwnerTeamId());
-      for (String teamId : teamAncestorIds) {
-        chain.add(ChainNode.scoped(teamId, ResourceType.KB_CATEGORY.name()));
-      }
-    }
-
-    chain.add(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
-    return chain;
+    return resolve(currentUser, chains);
   }
 }
