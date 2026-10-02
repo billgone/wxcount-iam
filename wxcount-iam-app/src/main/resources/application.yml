@@ -59,6 +59,9 @@ management:
         enabled: false
 
 wxcount:
+  i18n:
+
+    additional-basenames: i18n/wxcount-iam-messages
   iam:
     security:
       jwt:
