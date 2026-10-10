@@ -127,8 +127,9 @@ final class IdpKeyFileStore {
     for (int i = 0; i < magnitude.length; i++) {
       littleEndian[i] = magnitude[magnitude.length - 1 - i];
     }
+
     byte[] encoded = new byte[32];
-    System.arraycopy(littleEndian, 0, encoded, 32 - littleEndian.length, littleEndian.length);
+    System.arraycopy(littleEndian, 0, encoded, 0, littleEndian.length);
     if (publicKey.getPoint().isXOdd()) {
       encoded[31] |= (byte) 0x80;
     }

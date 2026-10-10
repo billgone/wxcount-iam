@@ -1,5 +1,6 @@
 package com.wxcount.iam.core.oauth2.as;
 
+import com.nimbusds.jose.util.Base64URL;
 import com.wxcount.common.error.SystemErrorCode;
 import com.wxcount.common.exception.SystemException;
 import java.nio.file.AccessDeniedException;
@@ -30,6 +31,28 @@ import static org.mockito.Mockito.when;
 class IdpKeyFileStoreTest {
 
   @TempDir private Path tempDir;
+
+  @Test
+  @DisplayName("publicX：短幅值 y（高位字节 0）左对齐编码——LSB 在 encoded[0]、MSB 位在 encoded[31]")
+  void publicX_shortMagnitudeY_leftAlignsEncodedBytes() {
+
+    java.math.BigInteger y = java.math.BigInteger.valueOf(0x0102);
+    java.security.spec.EdECPoint point = mock(java.security.spec.EdECPoint.class);
+    when(point.getY()).thenReturn(y);
+    java.security.interfaces.EdECPublicKey probe =
+        mock(java.security.interfaces.EdECPublicKey.class);
+    when(probe.getPoint()).thenReturn(point);
+
+    Base64URL x = IdpKeyFileStore.publicX(probe);
+    byte[] encoded = x.decode();
+    assertEquals(32, encoded.length, "x 恒 32 字节");
+    assertEquals((byte) 0x02, encoded[0], "LSB 须在 encoded[0]");
+    assertEquals((byte) 0x01, encoded[1], "次低字节在 encoded[1]");
+    for (int i = 2; i < 31; i++) {
+      assertEquals(0, encoded[i], "encoded[" + i + "] 须为 0（幅值仅 2 字节）");
+    }
+    assertEquals(0, encoded[31] & 0x7F, "MSB 须在 encoded[31]（低 7 位为 0）");
+  }
 
   @Test
   @DisplayName("write→read 往返：公私钥编码字节级一致（双块 PEM 无损）")
