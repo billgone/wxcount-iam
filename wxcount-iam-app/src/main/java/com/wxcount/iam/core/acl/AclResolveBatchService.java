@@ -46,7 +46,7 @@ public class AclResolveBatchService {
               AclResolveCore.resolve(currentUser, check.chain(), check.ownerUserId(), snapshot)));
     }
     log.debug(
-        "[acl-resolve-batch] 批量解析 subject={}:{} checks={} → 完成",
+        "[acl-resolve-batch] batch resolve subject={}:{} checks={} → completed",
         currentUser.subjectType(),
         currentUser.subjectId(),
         checks.size());
@@ -91,7 +91,7 @@ public class AclResolveBatchService {
     AclResolveCore.Snapshot snapshot = snapshotOf(currentUser);
     if (isSuper(snapshot)) {
       log.info(
-          "[acl-visible] is_super 短路 subject={}:{} → 不过滤（推送视图不参与计算）",
+          "[acl-visible] is_super short-circuit subject={}:{} → no filtering (pushed views not involved in computation)",
           currentUser.subjectType(),
           currentUser.subjectId());
       return VisibleCategoriesResponse.notFiltered();
@@ -103,7 +103,7 @@ public class AclResolveBatchService {
     }
     List<Long> visibleIds = filterVisibleIds(views, resolve(currentUser, chains, snapshot));
     log.debug(
-        "[acl-visible] 可见集完成 subject={}:{} views={} visible={}",
+        "[acl-visible] visible set completed subject={}:{} views={} visible={}",
         currentUser.subjectType(),
         currentUser.subjectId(),
         views.size(),

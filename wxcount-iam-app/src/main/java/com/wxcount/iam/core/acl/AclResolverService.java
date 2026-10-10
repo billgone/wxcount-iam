@@ -56,7 +56,7 @@ public class AclResolverService implements AclResolver {
         chain.isEmpty() ? AclResolveCore.Snapshot.empty() : prefetch(List.of(chain));
     Set<PermissionCode> result = AclResolveCore.resolve(currentUser, chain, ownerUserId, snapshot);
     log.debug(
-        "[acl-resolve] resolve 完成 subject={}:{} → {} codes",
+        "[acl-resolve] resolve completed subject={}:{} → {} codes",
         currentUser.subjectType(),
         currentUser.subjectId(),
         result.size());
@@ -92,7 +92,7 @@ public class AclResolverService implements AclResolver {
                   currentUser, e.getValue(), ownerUserIds.get(resourceKey), snapshot)));
     }
     log.debug(
-        "[acl-resolve] resolveBatch 完成 subject={}:{} resourceCount={}",
+        "[acl-resolve] resolveBatch completed subject={}:{} resourceCount={}",
         currentUser.subjectType(),
         currentUser.subjectId(),
         result.size());
@@ -109,7 +109,7 @@ public class AclResolverService implements AclResolver {
 
     if (finder.isSuper(currentUser)) {
       log.info(
-          "[acl-resolve] findAllowedCategories is_super 短路 subject={}:{} → 不过滤（不物化）",
+          "[acl-resolve] findAllowedCategories is_super short-circuit subject={}:{} → no filtering (not materialized)",
           currentUser.subjectType(),
           currentUser.subjectId());
       return null;

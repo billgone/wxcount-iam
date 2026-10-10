@@ -72,9 +72,9 @@ public class JpaRegisteredClientRepository implements RegisteredClientRepository
 
       throw new BadRequestException(
           SystemErrorCode.INVALID_ARGUMENT,
-          "client_credentials client 必须注册 "
+          "client_credentials client must register "
               + IdpClientSeed.SETTING_TENANT
-              + " 设置（机器流 tenant claim 的注册侧源）: "
+              + " setting (registration-side source of machine-flow tenant claim): "
               + registeredClient.getClientId());
     }
   }

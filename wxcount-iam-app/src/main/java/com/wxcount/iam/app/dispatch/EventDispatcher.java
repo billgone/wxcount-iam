@@ -65,17 +65,18 @@ public class EventDispatcher {
         subscribeQueue(sub);
       }
     }
-    log.info("[event-dispatch] 启动恢复完成: activeSubscriptions={}", active.size());
+    log.info("[event-dispatch] startup recovery completed: activeSubscriptions={}", active.size());
   }
 
   public EventSubscription register(EventSubscriptionRequest request) {
     if (!StringUtils.hasText(request.callbackUrl())) {
-      throw new IllegalArgumentException("callbackUrl 不能为空");
+      throw new IllegalArgumentException("callbackUrl must not be blank");
     }
     if (request.eventTypes() == null
         || request.eventTypes().isEmpty()
         || request.eventTypes().stream().anyMatch(type -> !StringUtils.hasText(type))) {
-      throw new IllegalArgumentException("eventTypes 不能为空且每项须非空白");
+      throw new IllegalArgumentException(
+          "eventTypes must not be empty and every entry must not be blank");
     }
 
     callbackUrlPolicy.validate(request.callbackUrl());
@@ -87,7 +88,7 @@ public class EventDispatcher {
       sub.setEventTypes(List.copyOf(request.eventTypes()));
       subscriptions.save(sub);
       log.info(
-          "[event-dispatch] 订阅 eventTypes 已更新: id={}, eventTypes={}",
+          "[event-dispatch] subscription eventTypes updated: id={}, eventTypes={}",
           sub.getId(),
           sub.getEventTypes());
     }
@@ -107,7 +108,10 @@ public class EventDispatcher {
             sub -> {
               subscriptions.delete(sub);
               registry.remove(sub.getId());
-              log.info("[event-dispatch] 订阅已注销: id={}, callbackUrl={}", sub.getId(), callbackUrl);
+              log.info(
+                  "[event-dispatch] subscription unregistered: id={}, callbackUrl={}",
+                  sub.getId(),
+                  callbackUrl);
             });
   }
 
@@ -115,14 +119,14 @@ public class EventDispatcher {
     EventSubscription sub = registry.get(subscriptionId);
     if (sub == null) {
       log.debug(
-          "[event-dispatch] 订阅已注销，消息 ACK 丢弃: queue={}, eventId={}",
+          "[event-dispatch] subscription unregistered, message ACK dropped: queue={}, eventId={}",
           QUEUE_PREFIX + subscriptionId,
           envelope.eventId());
       return;
     }
     if (!sub.getEventTypes().contains(envelope.type())) {
       log.debug(
-          "[event-dispatch] 信封类型未订阅，ACK 丢弃: eventId={}, type={}, subscribed={}",
+          "[event-dispatch] envelope type not subscribed, ACK dropped: eventId={}, type={}, subscribed={}",
           envelope.eventId(),
           envelope.type(),
           sub.getEventTypes());
@@ -141,7 +145,11 @@ public class EventDispatcher {
           Thread.sleep(backoff.get(attempt - 2).toMillis());
         } catch (InterruptedException e) {
           Thread.currentThread().interrupt();
-          recordDeadLetter(sub, envelope, attempt - 1, "停机中断：退避等待被中断（消息可从死信表重放）");
+          recordDeadLetter(
+              sub,
+              envelope,
+              attempt - 1,
+              "interrupted during shutdown: backoff wait interrupted (message can be replayed from dead-letter table)");
           return;
         }
       }
@@ -149,7 +157,7 @@ public class EventDispatcher {
       if (result.ok()) {
         if (attempt > 1) {
           log.info(
-              "[event-dispatch] 重试后投递成功: eventId={}, subscriptionId={}, attempt={}/{}",
+              "[event-dispatch] delivery succeeded after retry: eventId={}, subscriptionId={}, attempt={}/{}",
               envelope.eventId(),
               sub.getId(),
               attempt,
@@ -158,13 +166,26 @@ public class EventDispatcher {
         return;
       }
       lastError = result.error();
-      log.warn(
-          "[event-dispatch] webhook 推送失败（{}/{}）: eventId={}, subscriptionId={}, error={}",
-          attempt,
-          maxAttempts,
-          envelope.eventId(),
-          sub.getId(),
-          lastError);
+      if (attempt < maxAttempts) {
+        log.warn(
+            "[event-dispatch] webhook push failed ({}/{}), retrying in {}ms: eventId={}, type={}, subscriptionId={}, error={}",
+            attempt,
+            maxAttempts,
+            backoff.get(attempt - 1).toMillis(),
+            envelope.eventId(),
+            envelope.type(),
+            sub.getId(),
+            lastError);
+      } else {
+        log.warn(
+            "[event-dispatch] webhook push failed ({}/{}), retries exhausted, moving to dead letter: eventId={}, type={}, subscriptionId={}, error={}",
+            attempt,
+            maxAttempts,
+            envelope.eventId(),
+            envelope.type(),
+            sub.getId(),
+            lastError);
+      }
     }
     recordDeadLetter(sub, envelope, maxAttempts, lastError);
   }
@@ -179,7 +200,7 @@ public class EventDispatcher {
     deadLetter.setAttempts(attempts);
     deadLetters.save(deadLetter);
     log.error(
-        "[event-dispatch] 派发超限进入死信: eventId={}, type={}, subscriptionId={}, attempts={}, lastError={}",
+        "[event-dispatch] delivery exceeded max attempts, moved to dead letter: eventId={}, type={}, subscriptionId={}, attempts={}, lastError={}",
         envelope.eventId(),
         envelope.type(),
         sub.getId(),
@@ -201,7 +222,7 @@ public class EventDispatcher {
     String queue = QUEUE_PREFIX + sub.getId();
     subscriber.subscribe(queue, envelope -> handle(sub.getId(), envelope));
     log.info(
-        "[event-dispatch] 订阅消费已挂载: queue={}, callbackUrl={}, eventTypes={}",
+        "[event-dispatch] subscription consumer attached: queue={}, callbackUrl={}, eventTypes={}",
         queue,
         sub.getCallbackUrl(),
         sub.getEventTypes());

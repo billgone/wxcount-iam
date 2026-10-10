@@ -387,7 +387,7 @@ class AclAllowedCategoriesFinderTest {
 
     @Override
     public List<IamAclEntry> findEntriesByNodes(Collection<ChainNode> nodes) {
-      throw new UnsupportedOperationException("反查不按节点查条目");
+      throw new UnsupportedOperationException("reverse lookup does not query entries by node");
     }
 
     @Override

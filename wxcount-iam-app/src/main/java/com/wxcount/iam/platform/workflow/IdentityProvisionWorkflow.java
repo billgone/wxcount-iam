@@ -122,7 +122,8 @@ public class IdentityProvisionWorkflow {
                       () ->
                           new SystemException(
                               SystemErrorCode.INTERNAL_ERROR,
-                              "identity Step 3: plt_tenant 行缺失（Step 2 应已建）: code="
+                              "identity Step 3: plt_tenant row missing (Step 2 should have"
+                                  + " created it): code="
                                   + input.tenantCode()));
           TenantProvisionedEvent event =
               new TenantProvisionedEvent(

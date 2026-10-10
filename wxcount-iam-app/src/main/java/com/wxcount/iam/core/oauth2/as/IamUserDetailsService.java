@@ -42,9 +42,11 @@ public class IamUserDetailsService implements UserDetailsService {
     int separator = username.indexOf(TENANT_SEPARATOR);
     if (separator <= 0 || separator == username.length() - 1) {
       if (log.isDebugEnabled()) {
-        log.debug("[iam-uds] 畸形复合 username（需 <tenantCode>:<identifier>），拒绝");
+        log.debug(
+            "[iam-uds] malformed composite username (need <tenantCode>:<identifier>), rejected");
       }
-      throw new UsernameNotFoundException("username 必须为 <tenantCode>:<identifier> 复合形态");
+      throw new UsernameNotFoundException(
+          "username must be in <tenantCode>:<identifier> composite form");
     }
     String tenantCode = username.substring(0, separator);
     String identifier = username.substring(separator + 1);
@@ -61,19 +63,28 @@ public class IamUserDetailsService implements UserDetailsService {
                 () -> {
                   if (log.isDebugEnabled()) {
                     log.debug(
-                        "[iam-uds] account 不存在 tenant={} identifier={}", tenantCode, identifier);
+                        "[iam-uds] account not found tenant={} identifier={}",
+                        tenantCode,
+                        identifier);
                   }
                   return new UsernameNotFoundException(
                       "account not found: " + tenantCode + ":" + identifier);
                 });
     if (account.getPasswordHash() == null) {
-      log.info("[iam-uds] email account 无密码凭证，拒绝 tenant={} identifier={}", tenantCode, identifier);
-      throw new UsernameNotFoundException("account 无密码凭证: " + tenantCode + ":" + identifier);
+      log.info(
+          "[iam-uds] email account has no password credential, rejected tenant={} identifier={}",
+          tenantCode,
+          identifier);
+      throw new UsernameNotFoundException(
+          "account has no password credential: " + tenantCode + ":" + identifier);
     }
 
     boolean active = account.getStatus() == AccountStatus.ACTIVE;
     if (!active && log.isDebugEnabled()) {
-      log.debug("[iam-uds] account 停用，登录拒绝 tenant={} identifier={}", tenantCode, identifier);
+      log.debug(
+          "[iam-uds] account disabled, login rejected tenant={} identifier={}",
+          tenantCode,
+          identifier);
     }
     return User.withUsername(account.getUser().getId())
         .password(BCRYPT_ID_PREFIX + account.getPasswordHash())
@@ -87,7 +98,9 @@ public class IamUserDetailsService implements UserDetailsService {
         platformUserDetailsProviders.getIfAvailable();
     if (platformProvider == null) {
       if (log.isDebugEnabled()) {
-        log.debug("[iam-uds] 平台域提供者未装配（本 context 不含 tangka-platform），拒绝 identifier={}", identifier);
+        log.debug(
+            "[iam-uds] platform domain provider not wired (context without tangka-platform), rejected identifier={}",
+            identifier);
       }
       throw new UsernameNotFoundException("platform domain provider absent: " + identifier);
     }

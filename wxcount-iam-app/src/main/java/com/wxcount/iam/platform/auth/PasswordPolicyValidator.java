@@ -33,38 +33,44 @@ public class PasswordPolicyValidator {
     validateDigit(newPassword);
     validateSpecialChar(newPassword);
     if (isPasswordInHistory(newPassword, passwordHistory)) {
-      throw new BadRequestException(PlatformErrorCode.PASSWORD_WEAK, "密码不能与历史密码相同");
+      throw new BadRequestException(
+          PlatformErrorCode.PASSWORD_WEAK, "password must not match any historical password");
     }
   }
 
   private void validateLength(String newPassword) {
     if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
       throw new BadRequestException(
-          PlatformErrorCode.PASSWORD_WEAK, "密码长度必须 >= " + MIN_PASSWORD_LENGTH + " 字符");
+          PlatformErrorCode.PASSWORD_WEAK,
+          "password length must be >= " + MIN_PASSWORD_LENGTH + " characters");
     }
   }
 
   private void validateUppercase(String newPassword) {
     if (!hasUppercase(newPassword)) {
-      throw new BadRequestException(PlatformErrorCode.PASSWORD_WEAK, "密码必须包含大写字母");
+      throw new BadRequestException(
+          PlatformErrorCode.PASSWORD_WEAK, "password must contain an uppercase letter");
     }
   }
 
   private void validateLowercase(String newPassword) {
     if (!hasLowercase(newPassword)) {
-      throw new BadRequestException(PlatformErrorCode.PASSWORD_WEAK, "密码必须包含小写字母");
+      throw new BadRequestException(
+          PlatformErrorCode.PASSWORD_WEAK, "password must contain a lowercase letter");
     }
   }
 
   private void validateDigit(String newPassword) {
     if (!hasDigit(newPassword)) {
-      throw new BadRequestException(PlatformErrorCode.PASSWORD_WEAK, "密码必须包含数字");
+      throw new BadRequestException(
+          PlatformErrorCode.PASSWORD_WEAK, "password must contain a digit");
     }
   }
 
   private void validateSpecialChar(String newPassword) {
     if (!hasSpecialChar(newPassword)) {
-      throw new BadRequestException(PlatformErrorCode.PASSWORD_WEAK, "密码必须包含特殊符号");
+      throw new BadRequestException(
+          PlatformErrorCode.PASSWORD_WEAK, "password must contain a special character");
     }
   }
 

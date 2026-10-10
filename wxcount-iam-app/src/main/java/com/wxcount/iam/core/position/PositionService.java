@@ -61,7 +61,10 @@ public class PositionService {
       saved = positionRepo.save(p);
     } catch (DataIntegrityViolationException e) {
 
-      throw new ConflictException(PositionErrorCode.NAME_CONFLICT, "同团队下岗位名称已存在: " + name, e);
+      throw new ConflictException(
+          PositionErrorCode.NAME_CONFLICT,
+          "position name already exists in the same team: " + name,
+          e);
     }
     if (debug) {
       log.debug(
@@ -96,7 +99,10 @@ public class PositionService {
       saved = positionRepo.save(p);
     } catch (DataIntegrityViolationException e) {
 
-      throw new ConflictException(PositionErrorCode.NAME_CONFLICT, "同团队下岗位名称已存在: " + name, e);
+      throw new ConflictException(
+          PositionErrorCode.NAME_CONFLICT,
+          "position name already exists in the same team: " + name,
+          e);
     }
     if (debug) {
       log.debug("position.updated id={}", id);
@@ -136,7 +142,8 @@ public class PositionService {
     return positionRepo
         .findById(id)
         .filter(p -> tenantContext.getCurrentTenantCode().equals(p.getTenantId()))
-        .orElseThrow(() -> new NotFoundException(PositionErrorCode.NOT_FOUND, "岗位未找到: " + id));
+        .orElseThrow(
+            () -> new NotFoundException(PositionErrorCode.NOT_FOUND, "position not found: " + id));
   }
 
   private String rootTeamId(String tenantId) {
@@ -147,7 +154,9 @@ public class PositionService {
             () ->
                 new SystemException(
                     SystemErrorCode.INTERNAL_ERROR,
-                    "根团队 " + ROOT_TEAM_CODE + " 未找到（内置 seed；原 V001.011 seed 异常）"));
+                    "root team "
+                        + ROOT_TEAM_CODE
+                        + " not found (built-in seed; original V001.011 seed issue)"));
   }
 
   private static PositionResponse toResponse(IamPosition p) {

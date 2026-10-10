@@ -97,7 +97,7 @@ class PltTenantDriftTest {
   private static String readMigrationScript(String resource) throws Exception {
     try (InputStream is = PltTenantDriftTest.class.getClassLoader().getResourceAsStream(resource)) {
       if (is == null) {
-        throw new IllegalStateException("迁移脚本未在 classpath 上找到: " + resource);
+        throw new IllegalStateException("migration script not found on classpath: " + resource);
       }
       return new String(is.readAllBytes(), StandardCharsets.UTF_8);
     }

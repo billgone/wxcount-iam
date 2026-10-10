@@ -80,10 +80,12 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
 
           throw new SystemException(
               SystemErrorCode.INTERNAL_ERROR,
-              "SYS_CONFIG 无实例级 ACL 链（配置类走锚点常量链）resourceId=" + resourceId);
+              "SYS_CONFIG has no instance-level ACL chain (config type uses anchor constant chain) resourceId="
+                  + resourceId);
       default ->
           throw new SystemException(
-              SystemErrorCode.INTERNAL_ERROR, "IamAclChainBuilder 不供给类型 " + resourceType);
+              SystemErrorCode.INTERNAL_ERROR,
+              "IamAclChainBuilder does not provide type " + resourceType);
     };
   }
 
@@ -109,7 +111,7 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
 
     List<String> ancestorIds = teamChainApi.getAncestorTeamIds(teamId);
     if (ancestorIds.isEmpty()) {
-      throw new NotFoundException(TeamErrorCode.NOT_FOUND, "团队不存在: " + teamId);
+      throw new NotFoundException(TeamErrorCode.NOT_FOUND, "team not found: " + teamId);
     }
     List<ChainNode> chain = new ArrayList<>();
 
@@ -137,7 +139,10 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
 
       throw new SystemException(
           SystemErrorCode.INTERNAL_ERROR,
-          "owner_team_id 悬空（team 不存在）ownerTeamId=" + ownerTeamId + " resourceType=" + resourceType);
+          "owner_team_id dangling (team not found) ownerTeamId="
+              + ownerTeamId
+              + " resourceType="
+              + resourceType);
     }
     for (String teamId : teamAncestorIds) {
       chain.add(ChainNode.scoped(teamId, resourceType.name()));
@@ -148,7 +153,8 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
     return userRepository
         .findById(userId)
         .filter(u -> tenantContext.getCurrentTenantCode().equals(u.getTenantId()))
-        .orElseThrow(() -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "用户不存在: " + userId))
+        .orElseThrow(
+            () -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "user not found: " + userId))
         .getOwnerTeamId();
   }
 
@@ -157,7 +163,9 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
         .findById(positionId)
         .filter(p -> tenantContext.getCurrentTenantCode().equals(p.getTenantId()))
         .orElseThrow(
-            () -> new NotFoundException(PositionErrorCode.NOT_FOUND, "岗位不存在: " + positionId))
+            () ->
+                new NotFoundException(
+                    PositionErrorCode.NOT_FOUND, "position not found: " + positionId))
         .getOwnerTeamId();
   }
 
@@ -165,7 +173,8 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
     return roleRepository
         .findById(roleId)
         .filter(r -> tenantContext.getCurrentTenantCode().equals(r.getTenantId()))
-        .orElseThrow(() -> new NotFoundException(IamErrorCode.ROLE_NOT_FOUND, "角色不存在: " + roleId))
+        .orElseThrow(
+            () -> new NotFoundException(IamErrorCode.ROLE_NOT_FOUND, "role not found: " + roleId))
         .getOwnerTeamId();
   }
 
@@ -175,7 +184,8 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
         .filter(c -> tenantContext.getCurrentTenantCode().equals(c.getTenantId()))
         .orElseThrow(
             () ->
-                new NotFoundException(IamErrorCode.OAUTH2_CLIENT_NOT_FOUND, "客户端不存在: " + clientId))
+                new NotFoundException(
+                    IamErrorCode.OAUTH2_CLIENT_NOT_FOUND, "client not found: " + clientId))
         .getOwnerTeamId();
   }
 }

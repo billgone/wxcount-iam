@@ -66,11 +66,12 @@ public class ProvisioningService {
 
     if (tenantRepository.existsByCode(tenantCode)) {
       throw new BusinessException(
-          PlatformErrorCode.TENANT_CODE_ALREADY_EXISTS, "tenantCode 已存在: " + tenantCode);
+          PlatformErrorCode.TENANT_CODE_ALREADY_EXISTS, "tenantCode already exists: " + tenantCode);
     }
     if (requestRepository.existsByTenantCodeAndStatusIn(tenantCode, OPEN_STATUSES)) {
       throw new BusinessException(
-          PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS, "同租户已存在开放中的开通申请: " + tenantCode);
+          PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS,
+          "an open provisioning request already exists for this tenant: " + tenantCode);
     }
 
     PltProvisioningRequest request = new PltProvisioningRequest();
@@ -85,7 +86,9 @@ public class ProvisioningService {
     } catch (DataIntegrityViolationException e) {
 
       throw new ConflictException(
-          PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS, "同租户已存在开放中的开通申请: " + tenantCode, e);
+          PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS,
+          "an open provisioning request already exists for this tenant: " + tenantCode,
+          e);
     }
   }
 
@@ -98,13 +101,13 @@ public class ProvisioningService {
     if (request.getStatus() != Status.PENDING) {
       throw new BusinessException(
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
-          "仅 PENDING 状态可审批，当前: " + request.getStatus());
+          "only PENDING status can be approved, current: " + request.getStatus());
     }
 
     if (request.getRequestType() != RequestType.CREATE_TENANT) {
       throw new BusinessException(
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
-          "仅 CREATE_TENANT 类型可审批，当前: " + request.getRequestType());
+          "only CREATE_TENANT type can be approved, current: " + request.getRequestType());
     }
     log.info(
         "[provisioning] Setting status to APPROVED: requestId={}, currentStatus={}",
@@ -125,7 +128,8 @@ public class ProvisioningService {
       PltProvisioningRequest latest = requestRepository.findById(requestId).orElseThrow();
       throw new ConflictException(
           SystemErrorCode.CONCURRENT_MODIFICATION,
-          "provisioning request 已被其他请求并发修改，当前状态: " + latest.getStatus(),
+          "provisioning request was concurrently modified by another request, current status: "
+              + latest.getStatus(),
           e);
     }
 
@@ -154,7 +158,7 @@ public class ProvisioningService {
     if (request.getStatus() != Status.PENDING) {
       throw new BusinessException(
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
-          "仅 PENDING 状态可拒绝，当前: " + request.getStatus());
+          "only PENDING status can be rejected, current: " + request.getStatus());
     }
     request.setStatus(Status.REJECTED);
     request.setProcessedByAdminId(adminId);
@@ -167,13 +171,13 @@ public class ProvisioningService {
       Long requestId, Status status, Integer currentStep, String errorMessage) {
 
     if (status == null) {
-      throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "status 必填");
+      throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "status is required");
     }
     PltProvisioningRequest request = requireRequest(requestId);
 
     if (request.getStatus() == Status.COMPLETED) {
       log.info(
-          "[provisioning] request 已终态（COMPLETED），step 重入的状态更新幂等跳过: requestId={}, targetStatus={}, step={}",
+          "[provisioning] request already in terminal state (COMPLETED), idempotent skip of re-entrant status update: requestId={}, targetStatus={}, step={}",
           requestId,
           status,
           currentStep);
@@ -182,7 +186,7 @@ public class ProvisioningService {
 
     if (request.getStatus() == Status.FAILED && status == Status.FAILED) {
       log.info(
-          "[provisioning] request 已 FAILED，step 重入再次标记 FAILED 幂等跳过: requestId={}, step={}",
+          "[provisioning] request already FAILED, idempotent skip of re-marking FAILED on step re-entry: requestId={}, step={}",
           requestId,
           currentStep);
       return request;
@@ -218,7 +222,7 @@ public class ProvisioningService {
     if (!isValid) {
       throw new BusinessException(
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
-          String.format("非法状态转换：%s → %s", from, to));
+          String.format("invalid state transition: %s → %s", from, to));
     }
   }
 
@@ -261,7 +265,7 @@ public class ProvisioningService {
             () ->
                 new BusinessException(
                     PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND,
-                    "provisioning request 不存在: id=" + requestId));
+                    "provisioning request not found: id=" + requestId));
   }
 
   @SuppressWarnings("PMD.GuardLogStatement")
@@ -272,7 +276,7 @@ public class ProvisioningService {
     }
 
     log.warn(
-        "[provisioning] tenantName 未持久化，fallback 到 tenantCode，requestId={}, tenantCode={}",
+        "[provisioning] tenantName not persisted, falling back to tenantCode, requestId={}, tenantCode={}",
         request.getId(),
         request.getTenantCode());
     return request.getTenantCode();
@@ -335,7 +339,7 @@ public class ProvisioningService {
   public void triggerBusinessWorkflow(BusinessProvisionInput input) {
     if (!triggerGuardService.claimBusinessTrigger(input.requestId())) {
       log.info(
-          "[provisioning] 业务段触发已被认领或进度已推进，跳过: tenantCode={}, requestId={}",
+          "[provisioning] business trigger already claimed or progress advanced, skipping: tenantCode={}, requestId={}",
           input.tenantCode(),
           input.requestId());
       return;

@@ -29,7 +29,7 @@ public class IdpBrandingController {
     if (brandConfig.isEmpty()) {
 
       log.info(
-          "[idp-branding] 缺租户 404（active 查无此行，长度 {}）",
+          "[idp-branding] tenant not found 404 (no active row, length {})",
           tenantCode == null ? -1 : tenantCode.length());
       throw new NotFoundException(IamErrorCode.TENANT_NOT_FOUND);
     }

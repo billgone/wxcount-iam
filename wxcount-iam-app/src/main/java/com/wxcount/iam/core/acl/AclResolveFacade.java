@@ -68,7 +68,7 @@ public class AclResolveFacade implements AclResolveApi {
             .resolve(subject, List.of(new AclResolveBatchService.OwnedChain(chain, ownerUserId)))
             .get(0)
             .contains(permission.name());
-    logResolved("单点", subject, permission, target.node(), allowed);
+    logResolved("single", subject, permission, target.node(), allowed);
     return new ResolveResponse(allowed);
   }
 
@@ -104,7 +104,7 @@ public class AclResolveFacade implements AclResolveApi {
       result.add(new ResolveResponse(allowed));
     }
     log.debug(
-        "[acl-resolve-api] 批量判定 subject=USER:{} checks={} denied={}（同序返回）",
+        "[acl-resolve-api] batch resolve subject=USER:{} checks={} denied={} (returned in same order)",
         subject.subjectId(),
         size,
         denied);
@@ -120,12 +120,12 @@ public class AclResolveFacade implements AclResolveApi {
     VisibleCategoriesResponse response = batchService.visibleCategories(subject, request.views());
     if (response.unfiltered()) {
       log.info(
-          "[acl-resolve-api] 可见集判定 subject=USER:{} views={} → is_super 不过滤",
+          "[acl-resolve-api] visible set resolve subject=USER:{} views={} → is_super no filtering",
           subject.subjectId(),
           request.views().size());
     } else {
       log.debug(
-          "[acl-resolve-api] 可见集判定 subject=USER:{} views={} → visible={}（严格等价：可见 ⟺ resolve 含 READ）",
+          "[acl-resolve-api] visible set resolve subject=USER:{} views={} → visible={} (strict equivalence: visible ⟺ resolve contains READ)",
           subject.subjectId(),
           request.views().size(),
           response.visibleCategoryIds().size());
@@ -142,7 +142,7 @@ public class AclResolveFacade implements AclResolveApi {
     ResolveViewsResponse response =
         ResolveViewsResponse.of(batchService.resolveViews(subject, request.views()));
     log.debug(
-        "[acl-resolve-api] 视图码集判定 subject=USER:{} views={} → 完成（同序码集，与本地 resolve 严格一致）",
+        "[acl-resolve-api] view code-set resolve subject=USER:{} views={} → completed (same-order code sets, strictly identical to local resolve)",
         subject.subjectId(),
         request.views().size());
     return response;
@@ -151,7 +151,7 @@ public class AclResolveFacade implements AclResolveApi {
   private void requireTenantMatch(String tenantCode) {
     if (!tenantContext.getCurrentTenantCode().equals(tenantCode)) {
       log.info(
-          "[acl-resolve-api] 租户不一致拒绝：请求 tenantCode={} 认证租户={}",
+          "[acl-resolve-api] tenant mismatch rejected: request tenantCode={} authenticated tenant={}",
           tenantCode,
           tenantContext.getCurrentTenantCode());
       throw new BadRequestException(IamErrorCode.TENANT_CODE_MISMATCH);
@@ -175,7 +175,8 @@ public class AclResolveFacade implements AclResolveApi {
         return c;
       }
     }
-    throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "非法权限码: " + code);
+    throw new BadRequestException(
+        SystemErrorCode.INVALID_ARGUMENT, "invalid permission code: " + code);
   }
 
   private static ResourceType parseResourceType(String code) {
@@ -184,7 +185,8 @@ public class AclResolveFacade implements AclResolveApi {
         return t;
       }
     }
-    throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "非法资源类型: " + code);
+    throw new BadRequestException(
+        SystemErrorCode.INVALID_ARGUMENT, "invalid resource type: " + code);
   }
 
   private static ChainTarget targetOf(
@@ -197,22 +199,29 @@ public class AclResolveFacade implements AclResolveApi {
     if (permission.getResourceType() != type) {
       throw new BadRequestException(
           SystemErrorCode.INVALID_ARGUMENT,
-          "权限码 " + permission.name() + " 不属于资源类型 " + resourceType);
+          "permission code "
+              + permission.name()
+              + " does not belong to resource type "
+              + resourceType);
     }
     boolean scopePresent = scopeResourceType != null || scopeResourceId != null;
     if (!scopePresent) {
       if (ChainNode.TYPE_ANCHOR_ID.equals(resourceId)) {
         throw new BadRequestException(
-            SystemErrorCode.INVALID_ARGUMENT, "实例级判定 resourceId 不能为 0（锚点判定须携带 scope）");
+            SystemErrorCode.INVALID_ARGUMENT,
+            "instance-level resolution resourceId must not be 0 (anchor resolution must carry scope)");
       }
       return new ChainTarget(ChainNode.instance(resourceType, resourceId), false);
     }
     if (scopeResourceType == null || scopeResourceId == null) {
       throw new BadRequestException(
-          SystemErrorCode.INVALID_ARGUMENT, "scopeResourceType/scopeResourceId 须成对携带");
+          SystemErrorCode.INVALID_ARGUMENT,
+          "scopeResourceType/scopeResourceId must be provided as a pair");
     }
     if (!ChainNode.TYPE_ANCHOR_ID.equals(resourceId)) {
-      throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "范围级判定 resourceId 必须为类型锚点 0");
+      throw new BadRequestException(
+          SystemErrorCode.INVALID_ARGUMENT,
+          "scope-level resolution resourceId must be type anchor 0");
     }
     return new ChainTarget(ChainNode.scoped(scopeResourceId, resourceType), true);
   }
@@ -242,7 +251,11 @@ public class AclResolveFacade implements AclResolveApi {
       if (!selfLabel.equals(String.valueOf(view.id()))) {
         throw new BadRequestException(
             SystemErrorCode.INVALID_ARGUMENT,
-            "视图 path 末段标签与 id 不一致（id=" + view.id() + ", path=" + path + "）");
+            "view path last-segment label mismatch with id (id="
+                + view.id()
+                + ", path="
+                + path
+                + ")");
       }
     }
   }
@@ -255,14 +268,14 @@ public class AclResolveFacade implements AclResolveApi {
       boolean allowed) {
     if (allowed) {
       log.debug(
-          "[acl-resolve-api] {}判定通过 subject=USER:{} target={} permission={}",
+          "[acl-resolve-api] {} resolve allowed subject=USER:{} target={} permission={}",
           scope,
           subject.subjectId(),
           target,
           permission.name());
     } else {
       log.info(
-          "[acl-resolve-api] {}判定拒绝 subject=USER:{} target={} permission={}",
+          "[acl-resolve-api] {} resolve denied subject=USER:{} target={} permission={}",
           scope,
           subject.subjectId(),
           target,

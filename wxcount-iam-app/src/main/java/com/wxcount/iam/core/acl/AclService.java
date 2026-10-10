@@ -272,7 +272,7 @@ public class AclService {
     }
     saveRolePerms(saved.getId(), perms);
     log.info(
-        "[acl] createRole caller={}:{} code={} ownerTeamId={} perms={} isSuperRequested={}（强制 false）→ id={}",
+        "[acl] createRole caller={}:{} code={} ownerTeamId={} perms={} isSuperRequested={} (forced false) → id={}",
         caller.subjectType(),
         caller.subjectId(),
         code,
@@ -336,7 +336,7 @@ public class AclService {
     for (PermissionCode adminCode : adminCodes) {
       if (resolved.contains(adminCode.name())) {
         log.debug(
-            "[acl] {} admin 校验通过 caller={}:{} target={} 命中 {}",
+            "[acl] {} admin check passed caller={}:{} target={} matched {}",
             operation,
             caller.subjectType(),
             caller.subjectId(),
@@ -346,7 +346,7 @@ public class AclService {
       }
     }
     log.info(
-        "[acl] {} admin 校验拒绝 caller={}:{} target={}（无 {}）",
+        "[acl] {} admin check denied caller={}:{} target={} (no {})",
         operation,
         caller.subjectType(),
         caller.subjectId(),
@@ -391,7 +391,8 @@ public class AclService {
     if (builder == null) {
 
       throw new SystemException(
-          SystemErrorCode.INTERNAL_ERROR, "无 ACL 链构造器（装配缺失）resourceType=" + type);
+          SystemErrorCode.INTERNAL_ERROR,
+          "no ACL chain builder (missing wiring) resourceType=" + type);
     }
     return builder.buildChain(type, target.resourceId());
   }

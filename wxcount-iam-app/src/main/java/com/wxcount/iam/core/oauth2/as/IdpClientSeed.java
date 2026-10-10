@@ -100,7 +100,7 @@ public class IdpClientSeed {
       }
     }
     if (seeded > 0) {
-      log.info("[idp-client-seed] 补插第一方 client {} 个", seeded);
+      log.info("[idp-client-seed] inserted {} first-party client(s)", seeded);
     }
     return seeded;
   }

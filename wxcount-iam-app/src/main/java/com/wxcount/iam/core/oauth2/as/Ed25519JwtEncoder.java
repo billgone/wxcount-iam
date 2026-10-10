@@ -30,7 +30,7 @@ public final class Ed25519JwtEncoder implements JwtEncoder {
     if (!signingKey.isPrivate()) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "Ed25519 签名键必须含私钥 d（kid=" + signingKey.getKeyID() + "）");
+          "Ed25519 signing key must contain private key d (kid=" + signingKey.getKeyID() + ")");
     }
     this.signingKey = signingKey;
   }
@@ -40,7 +40,7 @@ public final class Ed25519JwtEncoder implements JwtEncoder {
     if (parameters.getJwsHeader().getAlgorithm() != null
         && !"EdDSA".equals(parameters.getJwsHeader().getAlgorithm().getName())) {
       throw new JwtEncodingException(
-          "An error occurred while attempting to encode the Jwt: Ed25519JwtEncoder 仅支持 EdDSA，收到 "
+          "An error occurred while attempting to encode the Jwt: Ed25519JwtEncoder only supports EdDSA, got "
               + parameters.getJwsHeader().getAlgorithm().getName());
     }
     try {

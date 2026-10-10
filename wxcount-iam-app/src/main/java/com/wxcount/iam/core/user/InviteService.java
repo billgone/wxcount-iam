@@ -85,7 +85,8 @@ public class InviteService {
         teamRepo
             .findById(teamId)
             .filter(t -> tenantContext.getCurrentTenantCode().equals(t.getTenantId()))
-            .orElseThrow(() -> new NotFoundException(TeamErrorCode.NOT_FOUND, "团队未找到: " + teamId));
+            .orElseThrow(
+                () -> new NotFoundException(TeamErrorCode.NOT_FOUND, "team not found: " + teamId));
 
     IamUser inviter = inviterId == null ? null : userRepo.findById(inviterId).orElse(null);
     String token = UUID.randomUUID().toString().replace("-", "");
@@ -122,13 +123,16 @@ public class InviteService {
         invitationRepo
             .findByTenantIdAndTokenHash(tenantId, tokenHash)
             .orElseThrow(
-                () -> new UnauthorizedException(IamErrorCode.INVITE_TOKEN_INVALID, "邀请 token 无效"));
+                () ->
+                    new UnauthorizedException(
+                        IamErrorCode.INVITE_TOKEN_INVALID, "invite token invalid"));
     OffsetDateTime now = OffsetDateTime.now();
     if (inv.getAcceptedAt() != null) {
-      throw new UnauthorizedException(IamErrorCode.INVITE_TOKEN_INVALID, "邀请 token 已使用");
+      throw new UnauthorizedException(
+          IamErrorCode.INVITE_TOKEN_INVALID, "invite token already used");
     }
     if (inv.getExpiresAt().isBefore(now)) {
-      throw new UnauthorizedException(IamErrorCode.INVITE_TOKEN_INVALID, "邀请 token 已过期");
+      throw new UnauthorizedException(IamErrorCode.INVITE_TOKEN_INVALID, "invite token expired");
     }
     String email = inv.getEmail();
     if (accountRepo.existsByTenantIdAndAccountTypeAndIdentifier(
@@ -170,7 +174,7 @@ public class InviteService {
     inv.setAcceptedAt(now);
     invitationRepo.save(inv);
     log.info(
-        "invite.accepted userId={} email={} ownerTeamId={} (主团队=邀请团队)",
+        "invite.accepted userId={} email={} ownerTeamId={} (primary team=inviting team)",
         user.getId(),
         email,
         inv.getTeam().getId());

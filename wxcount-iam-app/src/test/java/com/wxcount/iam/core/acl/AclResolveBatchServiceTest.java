@@ -281,7 +281,8 @@ class AclResolveBatchServiceTest {
 
     @Override
     public List<IamAclEntry> findEntriesByNodes(Collection<ChainNode> nodes) {
-      throw new UnsupportedOperationException("批量判定路径不按节点取条目（一把捞主体维）");
+      throw new UnsupportedOperationException(
+          "batch resolution path does not fetch entries by node (fetches subject dimension in one sweep)");
     }
 
     @Override

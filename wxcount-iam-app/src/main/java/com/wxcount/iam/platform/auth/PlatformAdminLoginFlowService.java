@@ -28,7 +28,9 @@ public class PlatformAdminLoginFlowService implements PlatformLoginFlowService {
     PltAdmin admin = pltAdminRepository.findByUsername(adminUsername).orElse(null);
     if (admin == null) {
 
-      log.warn("[platform-2fa] plt_admin 缺席却进入二步判定（并发删除窗口？）username={}", adminUsername);
+      log.warn(
+          "[platform-2fa] plt_admin missing at second factor decision (concurrent deletion window?) username={}",
+          adminUsername);
       return true;
     }
     return Boolean.TRUE.equals(admin.getMfaEnabled());
@@ -42,13 +44,15 @@ public class PlatformAdminLoginFlowService implements PlatformLoginFlowService {
     PltAdmin admin = pltAdminRepository.findByUsername(adminUsername).orElse(null);
     if (admin == null || !ACTIVE_STATUS.equals(admin.getStatus())) {
       if (log.isDebugEnabled()) {
-        log.debug("[platform-2fa] admin 缺席或停用，二步拒绝 username={}", adminUsername);
+        log.debug(
+            "[platform-2fa] admin missing or disabled, second factor rejected username={}",
+            adminUsername);
       }
       return false;
     }
     if (authService.validateTotpCode(admin, code)) {
       if (log.isDebugEnabled()) {
-        log.debug("[platform-2fa] TOTP 校验通过 username={}", adminUsername);
+        log.debug("[platform-2fa] TOTP verification passed username={}", adminUsername);
       }
       return true;
     }
@@ -57,14 +61,15 @@ public class PlatformAdminLoginFlowService implements PlatformLoginFlowService {
     } catch (UnauthorizedException ex) {
 
       if (log.isDebugEnabled()) {
-        log.debug("[platform-2fa] 非 TOTP 且恢复码无效 username={}", adminUsername);
+        log.debug(
+            "[platform-2fa] not a TOTP code and recovery code invalid username={}", adminUsername);
       }
       return false;
     }
     authService.removeRecoveryCode(admin, code);
     pltAdminRepository.save(admin);
     if (log.isDebugEnabled()) {
-      log.debug("[platform-2fa] 恢复码校验通过并消费 username={}", adminUsername);
+      log.debug("[platform-2fa] recovery code verified and consumed username={}", adminUsername);
     }
     return true;
   }
@@ -86,7 +91,7 @@ public class PlatformAdminLoginFlowService implements PlatformLoginFlowService {
             () -> {
 
               log.warn(
-                  "[platform-2fa] markLoginSuccess 时 plt_admin 缺席（并发删除窗口？）username={}",
+                  "[platform-2fa] plt_admin missing at markLoginSuccess (concurrent deletion window?) username={}",
                   adminUsername);
             });
   }

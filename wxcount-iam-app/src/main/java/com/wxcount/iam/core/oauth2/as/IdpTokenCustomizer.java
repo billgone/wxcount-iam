@@ -69,9 +69,9 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
       if (tenant == null) {
         throw new SystemException(
             SystemErrorCode.CONFIGURATION_ERROR,
-            "client_credentials client 必须注册 "
+            "client_credentials client must register "
                 + IdpClientSeed.SETTING_TENANT
-                + " 设置（tenant claim 源）: "
+                + " setting (tenant claim source): "
                 + ctx.getRegisteredClient().getClientId());
       }
       ctx.getClaims().claim(TENANT_CLAIM, tenant);

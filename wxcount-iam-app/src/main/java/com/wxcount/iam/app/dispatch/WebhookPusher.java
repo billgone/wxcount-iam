@@ -69,7 +69,7 @@ public class WebhookPusher implements DisposableBean {
               .retrieve()
               .toBodilessEntity();
       log.debug(
-          "[event-dispatch] webhook 推送成功: eventId={}, url={}, status={}",
+          "[event-dispatch] webhook push succeeded: eventId={}, url={}, status={}",
           envelope.eventId(),
           subscription.getCallbackUrl(),
           response.getStatusCode().value());
@@ -99,9 +99,10 @@ public class WebhookPusher implements DisposableBean {
       if (iat instanceof Number number) {
         return String.valueOf(number.longValue());
       }
-      throw new IllegalStateException("事件 JWS header 缺少 iat 私有参数（签名契约违约）");
+      throw new IllegalStateException(
+          "event JWS header is missing the iat private parameter (signing contract violation)");
     } catch (ParseException e) {
-      throw new IllegalStateException("事件 JWS 解析失败（签名契约违约）", e);
+      throw new IllegalStateException("event JWS parse failed (signing contract violation)", e);
     }
   }
 

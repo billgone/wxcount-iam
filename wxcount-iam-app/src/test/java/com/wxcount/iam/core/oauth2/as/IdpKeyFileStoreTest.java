@@ -92,7 +92,7 @@ class IdpKeyFileStoreTest {
     SystemException ex = assertThrows(SystemException.class, () -> IdpKeyFileStore.read(missing));
 
     assertEquals(SystemErrorCode.CONFIGURATION_ERROR, ex.getErrorCode());
-    assertTrue(ex.getMessage().contains("不可读"));
+    assertTrue(ex.getMessage().contains("not readable"));
   }
 
   @Test
@@ -110,7 +110,7 @@ class IdpKeyFileStoreTest {
     SystemException ex = assertThrows(SystemException.class, () -> IdpKeyFileStore.read(file));
 
     assertEquals(SystemErrorCode.CONFIGURATION_ERROR, ex.getErrorCode());
-    assertTrue(ex.getMessage().contains("缺"));
+    assertTrue(ex.getMessage().contains("missing"));
   }
 
   @Test
@@ -130,7 +130,7 @@ class IdpKeyFileStoreTest {
     SystemException ex = assertThrows(SystemException.class, () -> IdpKeyFileStore.read(file));
 
     assertEquals(SystemErrorCode.CONFIGURATION_ERROR, ex.getErrorCode());
-    assertTrue(ex.getMessage().contains("解析失败"));
+    assertTrue(ex.getMessage().contains("parse failed"));
   }
 
   @Test
@@ -143,7 +143,7 @@ class IdpKeyFileStoreTest {
         assertThrows(SystemException.class, () -> IdpKeyFileStore.privateSeed(noSeed));
 
     assertEquals(SystemErrorCode.CONFIGURATION_ERROR, ex.getErrorCode());
-    assertTrue(ex.getMessage().contains("不可得"));
+    assertTrue(ex.getMessage().contains("unavailable"));
   }
 
   @Test
@@ -182,7 +182,7 @@ class IdpKeyFileStoreTest {
           assertThrows(SystemException.class, () -> IdpKeyFileStore.write(target, keyPair));
 
       assertEquals(SystemErrorCode.INTERNAL_ERROR, ex.getErrorCode(), "主失败必须原样抛出");
-      assertTrue(ex.getMessage().contains("写入失败"), "主失败信息保留: " + ex.getMessage());
+      assertTrue(ex.getMessage().contains("write failed"), "主失败信息保留: " + ex.getMessage());
       files.verify(() -> Files.delete(tempFile));
     }
   }
@@ -191,7 +191,7 @@ class IdpKeyFileStoreTest {
     try {
       return KeyPairGenerator.getInstance(IdpKeyFileStore.ED25519).generateKeyPair();
     } catch (java.security.GeneralSecurityException e) {
-      throw new IllegalStateException("测试 Ed25519 键对生成失败", e);
+      throw new IllegalStateException("test Ed25519 key pair generation failed", e);
     }
   }
 }

@@ -32,7 +32,7 @@ public class AclAllowedCategoriesFinder {
   public Set<Long> findAllowedCategories(AclSubject currentUser) {
     if (batchService.isSuper(currentUser)) {
       log.info(
-          "[acl-find-allowed] is_super 短路 subject={}:{} → 不过滤（全量可见集不物化）",
+          "[acl-find-allowed] is_super short-circuit subject={}:{} → no filtering (full visible set not materialized)",
           currentUser.subjectType(),
           currentUser.subjectId());
       return null;
@@ -50,7 +50,7 @@ public class AclAllowedCategoriesFinder {
         cacheService.getCategoryAclView(categoryViewApi::listAllForAcl);
     Set<Long> allowed = Set.copyOf(batchService.visibleCategoryIds(currentUser, categories));
     log.debug(
-        "[acl-find-allowed] 反查完成 subject={}:{} 候选={} 可见={}",
+        "[acl-find-allowed] reverse lookup completed subject={}:{} candidates={} visible={}",
         currentUser.subjectType(),
         currentUser.subjectId(),
         categories.size(),

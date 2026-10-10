@@ -37,7 +37,7 @@ public class CurrentUserArgumentResolver
     if (!(ctx instanceof IamUserContext)) {
       throw new InternalErrorException(
           IamErrorCode.USER_CONTEXT_TYPE_MISMATCH,
-          "UserContext 类型不匹配：期望 IamUserContext，实际为 " + ctx.getClass().getName());
+          "UserContext type mismatch: expected IamUserContext, got " + ctx.getClass().getName());
     }
     return ctx;
   }

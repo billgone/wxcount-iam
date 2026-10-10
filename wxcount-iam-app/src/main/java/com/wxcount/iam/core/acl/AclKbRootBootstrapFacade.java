@@ -36,7 +36,7 @@ public class AclKbRootBootstrapFacade {
     aclService.requireSuperCaller(caller());
     bootstrapService.grantCreatorManager(request.creatorUserId(), request.kbRootCategoryId());
     log.info(
-        "[kb-bootstrap-api] grantCreatorManager 完成（super caller 门禁通过）creatorUserId={}"
+        "[kb-bootstrap-api] grantCreatorManager completed (super caller gate passed) creatorUserId={}"
             + " kbRootCategoryId={}",
         request.creatorUserId(),
         request.kbRootCategoryId());
@@ -55,7 +55,7 @@ public class AclKbRootBootstrapFacade {
   private void requireTenantMatch(String tenantCode) {
     if (!tenantContext.getCurrentTenantCode().equals(tenantCode)) {
       log.info(
-          "[kb-bootstrap-api] 租户不一致拒绝：请求 tenantCode={} 认证租户={}",
+          "[kb-bootstrap-api] tenant mismatch rejected: request tenantCode={} authenticated tenant={}",
           tenantCode,
           tenantContext.getCurrentTenantCode());
       throw new BadRequestException(IamErrorCode.TENANT_CODE_MISMATCH);

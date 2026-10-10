@@ -65,7 +65,7 @@ public class ClientAdminService {
             .orElseThrow(
                 () ->
                     new NotFoundException(
-                        IamErrorCode.OAUTH2_CLIENT_NOT_FOUND, "client 未找到: " + id));
+                        IamErrorCode.OAUTH2_CLIENT_NOT_FOUND, "client not found: " + id));
     OffsetDateTime now = OffsetDateTime.now();
     client.setDeletedAt(now);
     clientRepo.save(client);

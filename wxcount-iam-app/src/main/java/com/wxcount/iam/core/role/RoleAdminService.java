@@ -33,7 +33,8 @@ public class RoleAdminService {
         roleRepo
             .findById(id)
             .filter(r -> tenantContext.getCurrentTenantCode().equals(r.getTenantId()))
-            .orElseThrow(() -> new NotFoundException(IamErrorCode.ROLE_NOT_FOUND, "角色未找到: " + id));
+            .orElseThrow(
+                () -> new NotFoundException(IamErrorCode.ROLE_NOT_FOUND, "role not found: " + id));
     long referenced = aclEntryRepo.countActiveByRoleId(role.getTenantId(), id);
     if (referenced > 0) {
       throw new ConflictException(IamErrorCode.ROLE_REFERENCED, new Object[] {id, referenced});

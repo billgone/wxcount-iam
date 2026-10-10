@@ -29,7 +29,8 @@ public class SysConfigProvisioningService {
     List<PltConfig> platformConfigs = pltConfigRepository.findAll();
     if (platformConfigs.isEmpty()) {
       throw new SystemException(
-          SysConfigErrorCode.PROVISIONING_PLT_CONFIG_EMPTY, "plt_config 为空，平台默认配置未 seed");
+          SysConfigErrorCode.PROVISIONING_PLT_CONFIG_EMPTY,
+          "plt_config is empty, platform default config not seeded");
     }
 
     for (PltConfig pltConfig : platformConfigs) {

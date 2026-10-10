@@ -276,7 +276,7 @@ public class AclCacheService {
       return hit;
     }
     missCounter.increment();
-    log.info("[acl-cache] categoryAclView miss → 回源 pkey={}", pkey);
+    log.info("[acl-cache] categoryAclView miss → loading from source pkey={}", pkey);
     List<KbCategoryAclView> immutable = List.copyOf(loader.get());
     l1CategoryAclView.put(pkey, immutable);
     return immutable;

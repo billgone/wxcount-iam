@@ -26,7 +26,7 @@ public class EventDispatchProperties implements InitializingBean {
   public void afterPropertiesSet() {
     if (retryBackoff == null || retryBackoff.isEmpty()) {
       throw new IllegalStateException(
-          "wxcount.iam.event.dispatch.retry-backoff 不能为空——退避序列即重试上限（缺省 1s/5s/30s/5min/30min），压缩时钟场景配毫秒级短序列");
+          "wxcount.iam.event.dispatch.retry-backoff must not be empty - the backoff sequence is the retry limit (default 1s/5s/30s/5min/30min); configure a millisecond-level short sequence for compressed-clock scenarios");
     }
   }
 

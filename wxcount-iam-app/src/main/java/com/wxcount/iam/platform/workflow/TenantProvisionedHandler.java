@@ -25,14 +25,14 @@ public class TenantProvisionedHandler {
     Long requestId = provisioningService.findOpenRequestIdByTenantCode(event.tenantCode());
     if (requestId == null) {
       log.info(
-          "[tenant-provisioned] 无 open request（终态重放/非开通路径），跳过业务段触发: tenantCode={}",
+          "[tenant-provisioned] no open request (terminal-state replay or non-provisioning path), skipping business stage trigger: tenantCode={}",
           event.tenantCode());
       return;
     }
     BusinessProvisionInput input =
         new BusinessProvisionInput(event.tenantCode(), requestId, event.quotaDefaults());
     log.info(
-        "[tenant-provisioned] 触发业务段 workflow: tenantCode={}, requestId={}",
+        "[tenant-provisioned] triggering business stage workflow: tenantCode={}, requestId={}",
         event.tenantCode(),
         requestId);
     provisioningService.triggerBusinessWorkflow(input);

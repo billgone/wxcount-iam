@@ -49,7 +49,7 @@ public class PersonalSpaceTakeoverTrigger {
     if (hatchetClient == null) {
       if (log.isDebugEnabled()) {
         log.debug(
-            "HatchetClient 不可用，跳过 {} workflow 触发: tenantCode={} userId={} direction={}",
+            "HatchetClient unavailable, skipping {} workflow trigger: tenantCode={} userId={} direction={}",
             WORKFLOW_NAME,
             tenantCode,
             userId,

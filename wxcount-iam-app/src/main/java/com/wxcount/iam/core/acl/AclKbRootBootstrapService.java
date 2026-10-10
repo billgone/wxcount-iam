@@ -37,7 +37,8 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
     if (primaryTeamId == null) {
 
       throw new InternalErrorException(
-          SystemErrorCode.INTERNAL_ERROR, "用户 owner_team_id 为 NULL（违反 D7 NOT NULL 不变式）: " + userId);
+          SystemErrorCode.INTERNAL_ERROR,
+          "user owner_team_id is NULL (violates D7 NOT NULL invariant): " + userId);
     }
     log.debug(
         "[kb-bootstrap] resolvePrimaryTeamId userId={} → primaryTeamId={}", userId, primaryTeamId);
@@ -51,7 +52,7 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
     ChainNode target = ChainNode.instance(ResourceType.KB_CATEGORY.name(), kbRootCategoryId);
     aclService.grantSystemInternal(target, SubjectType.USER, creatorUserId, MANAGER_ROLE_CODE);
     log.info(
-        "[kb-bootstrap] grantCreatorManager（系统内部通道）creatorUserId={} kbRootCategoryId={} role={}",
+        "[kb-bootstrap] grantCreatorManager (system internal channel) creatorUserId={} kbRootCategoryId={} role={}",
         creatorUserId,
         kbRootCategoryId,
         MANAGER_ROLE_CODE);
@@ -61,6 +62,7 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
     return userRepository
         .findById(userId)
         .filter(u -> tenantContext.getCurrentTenantCode().equals(u.getTenantId()))
-        .orElseThrow(() -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "用户不存在: " + userId));
+        .orElseThrow(
+            () -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "user not found: " + userId));
   }
 }

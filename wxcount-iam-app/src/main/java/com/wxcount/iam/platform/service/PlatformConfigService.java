@@ -37,7 +37,8 @@ public class PlatformConfigService {
             .orElseThrow(
                 () ->
                     new BusinessException(
-                        SysConfigErrorCode.CONFIG_KEY_NOT_FOUND, "配置项不存在: " + configKey));
+                        SysConfigErrorCode.CONFIG_KEY_NOT_FOUND,
+                        "config key not found: " + configKey));
     JsonNode jsonNode = parseConfigValue(request.configValue());
     config.setConfigValue(jsonNode);
     if (request.description() != null) {
@@ -53,7 +54,9 @@ public class PlatformConfigService {
       return jackson.objectMapper().readTree(configValue);
     } catch (JacksonException e) {
       throw new BusinessException(
-          SysConfigErrorCode.INVALID_CONFIG_VALUE, "config_value 不是有效的 JSON: " + configValue, e);
+          SysConfigErrorCode.INVALID_CONFIG_VALUE,
+          "config_value is not valid JSON: " + configValue,
+          e);
     }
   }
 

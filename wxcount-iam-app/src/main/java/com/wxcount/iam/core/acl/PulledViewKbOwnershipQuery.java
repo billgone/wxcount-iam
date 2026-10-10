@@ -23,8 +23,8 @@ public class PulledViewKbOwnershipQuery implements KbOwnershipQueryApi {
 
       throw new SystemException(
           SystemErrorCode.INTERNAL_ERROR,
-          "KB_CATEGORY 视图通道缺席（wxcount.iam.acl.kb-category-view.enabled=false？）——"
-              + "删团队 KB 占有校验不可用，fail-closed 拒绝放行 teamId="
+          "KB_CATEGORY view channel missing (wxcount.iam.acl.kb-category-view.enabled=false?) — "
+              + "team-delete KB ownership check unavailable, fail-closed refuse to release teamId="
               + teamId);
     }
     return remoteViews.listAllForAcl().stream()

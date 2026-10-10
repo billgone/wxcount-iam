@@ -37,7 +37,7 @@ class PasswordPolicyValidatorTest {
   void testTooShort() {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> validator.validate("Abc123!@#", null));
-    assertTrue(ex.getMessage().contains("长度"));
+    assertTrue(ex.getMessage().contains("length"));
   }
 
   @Test
@@ -45,7 +45,7 @@ class PasswordPolicyValidatorTest {
   void testMissingUppercase() {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> validator.validate("abcdefgh123!@#", null));
-    assertTrue(ex.getMessage().contains("大写字母"));
+    assertTrue(ex.getMessage().contains("uppercase"));
   }
 
   @Test
@@ -53,7 +53,7 @@ class PasswordPolicyValidatorTest {
   void testMissingLowercase() {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> validator.validate("ABCDEFGH123!@#", null));
-    assertTrue(ex.getMessage().contains("小写字母"));
+    assertTrue(ex.getMessage().contains("lowercase"));
   }
 
   @Test
@@ -61,7 +61,7 @@ class PasswordPolicyValidatorTest {
   void testMissingDigit() {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> validator.validate("Abcdefgh!@#$%^", null));
-    assertTrue(ex.getMessage().contains("数字"));
+    assertTrue(ex.getMessage().contains("digit"));
   }
 
   @Test
@@ -69,7 +69,7 @@ class PasswordPolicyValidatorTest {
   void testMissingSpecialChar() {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> validator.validate("Abcdefgh123456", null));
-    assertTrue(ex.getMessage().contains("特殊符号"));
+    assertTrue(ex.getMessage().contains("special character"));
   }
 
   @Test
@@ -80,7 +80,7 @@ class PasswordPolicyValidatorTest {
     BadRequestException ex =
         assertThrows(
             BadRequestException.class, () -> validator.validate("OldPassword123!", historyJson));
-    assertTrue(ex.getMessage().contains("历史密码"));
+    assertTrue(ex.getMessage().contains("historical password"));
   }
 
   @Test

@@ -46,7 +46,8 @@ public class IamTeamChainService implements IamTeamChainApi {
     if (path == null || path.isBlank()) {
 
       throw new SystemException(
-          SystemErrorCode.INTERNAL_ERROR, "iam_team.path 为空（teamId=" + teamId + "，数据异常）");
+          SystemErrorCode.INTERNAL_ERROR,
+          "iam_team.path is empty (teamId=" + teamId + ", data anomaly)");
     }
 
     String[] labels = path.split("\\.");
@@ -78,7 +79,7 @@ public class IamTeamChainService implements IamTeamChainApi {
                         SystemErrorCode.INTERNAL_ERROR,
                         "Root team "
                             + ROOT_TEAM_CODE
-                            + " not found (内置 seed；原 V001.011 seed error)"));
+                            + " not found (built-in seed; original V001.011 seed error)"));
     log.debug("[iam-team-chain] getRootTeamId → {}", rootTeam.getId());
     return rootTeam.getId();
   }

@@ -153,9 +153,20 @@ public final class AlgDispatchJwtDecoder implements JwtDecoder {
           }
         }
       } catch (JOSEException e) {
-        throw new BadJwtException("Ed25519 verification failure", e);
+        throw new BadJwtException(
+            failureMessage("Ed25519 verification failure", kid, candidates), e);
       }
-      throw new BadJwtException("Ed25519 signature verification failed");
+      throw new BadJwtException(
+          failureMessage("Ed25519 signature verification failed", kid, candidates));
+    }
+
+    private static String failureMessage(String prefix, String kid, List<JWK> candidates) {
+      List<String> keysetKids =
+          candidates.stream()
+              .filter(k -> k.getKeyType() == KeyType.OKP)
+              .map(JWK::getKeyID)
+              .toList();
+      return prefix + ": token kid=" + kid + ", keyset kids=" + keysetKids;
     }
 
     private static Jwt toSpringJwt(String token, SignedJWT parsed) {

@@ -54,7 +54,7 @@ public class PltTenantDirectoryReader {
             code);
     if (rows.isEmpty()) {
       if (log.isDebugEnabled()) {
-        log.debug("[directory] 查无 active 租户（code 长度 {}）", code.length());
+        log.debug("[directory] no active tenant found (code length {})", code.length());
       }
       return Optional.empty();
     }

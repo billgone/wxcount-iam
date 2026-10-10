@@ -12,7 +12,7 @@ public record ResolveBatchRequest(
     @NotBlank
         @Pattern(regexp = "[A-Za-z0-9_-]{21}", message = "subjectUserId must be a 21-char nanoID")
         String subjectUserId,
-    @NotEmpty @Size(max = MAX_CHECKS, message = "checks 上限 " + MAX_CHECKS + " 条/请求")
+    @NotEmpty @Size(max = MAX_CHECKS, message = "checks limit " + MAX_CHECKS + " per request")
         List<@Valid ResolveCheck> checks) {
 
   public static final int MAX_CHECKS = 500;

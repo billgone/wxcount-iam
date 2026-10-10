@@ -29,7 +29,9 @@ public class KbEsIndexProperties {
     if (pattern == null || !pattern.contains("%s")) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          propertyKey + " 必须含 %s 占位（如 tenant_%s_knowledge），收到: " + pattern);
+          propertyKey
+              + " must contain a %s placeholder (e.g. tenant_%s_knowledge), got: "
+              + pattern);
     }
     return String.format(java.util.Locale.ROOT, pattern, tenantCode);
   }

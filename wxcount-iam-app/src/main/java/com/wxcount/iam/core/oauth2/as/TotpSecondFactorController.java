@@ -37,13 +37,14 @@ public class TotpSecondFactorController {
       HttpServletResponse servletResponse) {
     TotpSecondFactorPending pending = sessionManager.readTotpPending(servletRequest);
     if (pending == null) {
-      log.info("[idp-totp] 二步提交无待验标记（未过密码步/已清除），拒绝");
+      log.info(
+          "[idp-totp] second factor submitted without pending marker (password step not passed or already cleared), rejected");
       throw new UnauthorizedException(IamErrorCode.INVALID_CREDENTIALS);
     }
     if (pending.isExpired(Instant.now())) {
       sessionManager.clearTotpPending(servletRequest);
       log.info(
-          "[idp-totp] 中间态已过期（TTL={}），清除标记要求重走密码步 username={}",
+          "[idp-totp] pending state expired (TTL={}), marker cleared, password step required again username={}",
           TotpSecondFactorPending.TTL,
           pending.platformAdminUsername());
       throw new UnauthorizedException(IamErrorCode.INVALID_CREDENTIALS);
@@ -52,7 +53,7 @@ public class TotpSecondFactorController {
     if (loginFlow == null) {
       sessionManager.clearTotpPending(servletRequest);
       log.warn(
-          "[idp-totp] 平台登录面 SPI 缺席（装配不完整）——fail-closed 拒绝 username={}",
+          "[idp-totp] platform login flow SPI absent (incomplete wiring) - fail-closed rejected username={}",
           pending.platformAdminUsername());
       throw new UnauthorizedException(IamErrorCode.INVALID_CREDENTIALS);
     }
@@ -62,13 +63,13 @@ public class TotpSecondFactorController {
       if (updated.attempts() >= idpProperties.getLoginThrottle().getTotpMaxAttempts()) {
         sessionManager.clearTotpPending(servletRequest);
         log.info(
-            "[idp-totp] 二步错误尝试达上限（{} 次），中间态作废（须重走密码步）username={}",
+            "[idp-totp] second factor attempts reached the limit ({}), pending state invalidated (password step required) username={}",
             updated.attempts(),
             pending.platformAdminUsername());
       } else {
         sessionManager.replaceTotpPending(updated, servletRequest);
         log.info(
-            "[idp-totp] 二步校验未通过（第 {} 次），停在二步（标记保留可重试，TTL 封顶）username={}",
+            "[idp-totp] second factor verification failed (attempt {}), staying at second step (marker kept for retry, TTL capped) username={}",
             updated.attempts(),
             pending.platformAdminUsername());
       }
@@ -78,7 +79,9 @@ public class TotpSecondFactorController {
     loginFlow.markLoginSuccess(pending.platformAdminUsername());
     sessionManager.clearTotpPending(servletRequest);
     if (log.isDebugEnabled()) {
-      log.debug("[idp-totp] 二步通过，会话建立 username={}", pending.platformAdminUsername());
+      log.debug(
+          "[idp-totp] second factor passed, session established username={}",
+          pending.platformAdminUsername());
     }
     return ResponseEntity.noContent().build();
   }

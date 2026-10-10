@@ -23,13 +23,13 @@ public class JwtKeyService {
     if (secret == null || secret.isBlank()) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "JWT secret 未配置（wxcount.iam.security.jwt.secret-key 缺失，release 需经 env JWT_SECRET 注入）");
+          "JWT secret not configured (wxcount.iam.security.jwt.secret-key missing, release must inject via env JWT_SECRET)");
     }
     byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
     if (keyBytes.length < 32) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "JWT secret 长度不足（需 ≥32 bytes，实际 " + keyBytes.length + " bytes）");
+          "JWT secret too short (must be ≥32 bytes, got " + keyBytes.length + " bytes)");
     }
     this.secretKey = new SecretKeySpec(keyBytes, "HmacSHA256");
     log.info("jwt.key.loaded keyLength={}", keyBytes.length);

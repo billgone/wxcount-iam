@@ -26,11 +26,11 @@ public class SyncRequestService {
     String scope = request.scope();
     if (!SyncRequestRequest.SCOPE_ALL.equals(scope)
         && !SyncRequestRequest.SCOPE_TENANT.equals(scope)) {
-      throw new IllegalArgumentException("scope 必须为 all 或 tenant");
+      throw new IllegalArgumentException("scope must be all or tenant");
     }
     boolean tenantScoped = SyncRequestRequest.SCOPE_TENANT.equals(scope);
     if (tenantScoped && !StringUtils.hasText(request.tenantCode())) {
-      throw new IllegalArgumentException("scope=tenant 时 tenantCode 必填");
+      throw new IllegalArgumentException("tenantCode is required when scope=tenant");
     }
     String tenantCode = tenantScoped ? request.tenantCode() : null;
 

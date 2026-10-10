@@ -51,7 +51,7 @@ public class AclChangedPublisher {
       case CLIENT -> {
 
         log.debug(
-            "[acl-changed] CLIENT 主体条目变更不发布（无用户面缓存）: tenant={}, subjectId={}",
+            "[acl-changed] CLIENT subject entry change not published (no user-facing cache): tenant={}, subjectId={}",
             tenantCode,
             subjectId);
         yield List.of();

@@ -57,7 +57,7 @@ public class IdpLoginController {
     if (encoder == null) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "PasswordEncoder getIfUnique() 落空（多候选且无 @Primary）——IdP 登录链密码校验语义无法装配，拒启动");
+          "PasswordEncoder getIfUnique() returned empty (multiple candidates without @Primary) — IdP login chain password-check semantics cannot be wired, refuse to start");
     }
     DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
     provider.setPasswordEncoder(encoder);
@@ -71,7 +71,7 @@ public class IdpLoginController {
   public ResponseEntity<String> loginPage(CsrfToken csrfToken) {
     int csrfLength = csrfToken.getToken().length();
     if (log.isDebugEnabled()) {
-      log.debug("[idp-login] 登录页渲染，CSRF 已发放（{} 字符）", csrfLength);
+      log.debug("[idp-login] login page rendered, CSRF token issued ({} chars)", csrfLength);
     }
     return ResponseEntity.ok().contentType(TEXT_HTML_UTF8).body(loginPageHtml);
   }
@@ -85,7 +85,7 @@ public class IdpLoginController {
     if (loginThrottle.isLocked(throttleKey)) {
 
       log.info(
-          "[idp-login] 账号锁定中，拒绝（统一 401 话术）tenant={} identifier={}",
+          "[idp-login] account locked, rejected (unified 401 response) tenant={} identifier={}",
           request.tenantCode(),
           request.identifier());
       throw new UnauthorizedException(IamErrorCode.INVALID_CREDENTIALS);
@@ -100,7 +100,7 @@ public class IdpLoginController {
       loginThrottle.onFailure(throttleKey);
 
       log.info(
-          "[idp-login] 登录失败（统一 401 防枚举）tenant={} identifier={} reason={}",
+          "[idp-login] login failed (unified 401 anti-enumeration) tenant={} identifier={} reason={}",
           request.tenantCode(),
           request.identifier(),
           ex.getClass().getSimpleName());
@@ -123,19 +123,24 @@ public class IdpLoginController {
     PlatformLoginFlowService loginFlow = platformLoginFlows.getIfAvailable();
     if (loginFlow == null) {
       log.warn(
-          "[idp-login] 平台域认证成功但平台登录面 SPI 缺席（装配不完整）——fail-closed 拒绝 username={}", adminUsername);
+          "[idp-login] platform domain authentication succeeded but platform login flow SPI absent (incomplete wiring) - fail-closed rejected username={}",
+          adminUsername);
       throw new UnauthorizedException(IamErrorCode.INVALID_CREDENTIALS);
     }
     boolean totpRequired = loginFlow.isSecondFactorRequired(adminUsername);
     boolean passwordExpired = loginFlow.isPasswordExpired(adminUsername);
     if (totpRequired) {
       if (log.isDebugEnabled()) {
-        log.debug("[idp-login] 平台域 MFA 开启，进入 TOTP 二步中间态 username={}", adminUsername);
+        log.debug(
+            "[idp-login] platform domain MFA enabled, entering TOTP second factor pending state username={}",
+            adminUsername);
       }
       sessionManager.saveTotpPending(toPending(authentication), servletRequest, servletResponse);
     } else {
       if (log.isDebugEnabled()) {
-        log.debug("[idp-login] 平台域 MFA 未开启，密码步即完整认证 username={}", adminUsername);
+        log.debug(
+            "[idp-login] platform domain MFA not enabled, password step completes authentication username={}",
+            adminUsername);
       }
       sessionManager.establish(authentication, servletRequest, servletResponse);
       loginFlow.markLoginSuccess(adminUsername);
@@ -148,7 +153,7 @@ public class IdpLoginController {
     if (!(authentication instanceof UsernamePasswordAuthenticationToken token)) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "平台域认证产物非 UsernamePasswordAuthenticationToken——登录链装配漂移，拒处理");
+          "platform domain authentication result is not UsernamePasswordAuthenticationToken — login chain wiring drift, refuse to process");
     }
     return new TotpSecondFactorPending(token, java.time.Instant.now());
   }
@@ -171,7 +176,7 @@ public class IdpLoginController {
     } catch (IOException ex) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "登录页资源 classpath:static/idp/login.html 缺失（应随 jar 打包），拒启动",
+          "login page resource classpath:static/idp/login.html missing (should be packaged in the jar), refuse to start",
           ex);
     }
   }

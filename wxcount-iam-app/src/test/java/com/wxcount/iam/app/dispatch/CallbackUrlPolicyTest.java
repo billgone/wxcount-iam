@@ -65,13 +65,13 @@ class CallbackUrlPolicyTest {
   void rejectsMalformedUrls() {
     assertThatThrownBy(() -> basePolicy.validate(null))
         .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("callbackUrl 不能为空");
+        .hasMessageContaining("callbackUrl must not be blank");
     assertThatThrownBy(() -> basePolicy.validate("   "))
         .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("callbackUrl 不能为空");
+        .hasMessageContaining("callbackUrl must not be blank");
     assertThatThrownBy(() -> basePolicy.validate("http://exa mple.com/cb"))
         .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("合法 URL");
+        .hasMessageContaining("valid URL");
     assertThatThrownBy(() -> basePolicy.validate("ftp://consumer.example.com/cb"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("http");
@@ -101,7 +101,7 @@ class CallbackUrlPolicyTest {
       assertThatThrownBy(() -> basePolicy.validate(url))
           .as("应拒裸 IP：%s", url)
           .isInstanceOf(IllegalArgumentException.class)
-          .hasMessageContaining("裸 IP");
+          .hasMessageContaining("bare IP");
     }
   }
 

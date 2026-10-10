@@ -13,7 +13,7 @@ public record ResolveViewsRequest(
     @NotBlank
         @Pattern(regexp = "[A-Za-z0-9_-]{21}", message = "subjectUserId must be a 21-char nanoID")
         String subjectUserId,
-    @NotEmpty @Size(max = MAX_VIEWS, message = "views 上限 " + MAX_VIEWS + " 条/请求")
+    @NotEmpty @Size(max = MAX_VIEWS, message = "views limit " + MAX_VIEWS + " per request")
         List<@Valid KbCategoryAclView> views) {
 
   public static final int MAX_VIEWS = 500;

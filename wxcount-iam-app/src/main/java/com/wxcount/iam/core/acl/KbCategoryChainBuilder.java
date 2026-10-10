@@ -44,7 +44,7 @@ public class KbCategoryChainBuilder implements AclChainBuilderApi {
     KbCategoryAclView view = viewOf(resourceId);
     List<ChainNode> chain = KbCategoryChainAssembler.build(view, teamChainApi);
     log.debug(
-        "[kb-acl-chain] 拉模式链构造 id={} path={} → chainSize={}",
+        "[kb-acl-chain] pull-mode chain built id={} path={} → chainSize={}",
         resourceId,
         view.path(),
         chain.size());
@@ -65,7 +65,7 @@ public class KbCategoryChainBuilder implements AclChainBuilderApi {
         .orElseThrow(
             () ->
                 new NotFoundException(
-                    AclErrorCode.ACL_RESOURCE_NOT_FOUND, "KB_CATEGORY 不存在: " + resourceId));
+                    AclErrorCode.ACL_RESOURCE_NOT_FOUND, "KB_CATEGORY not found: " + resourceId));
   }
 
   private static long parseId(String resourceId) {
@@ -73,7 +73,7 @@ public class KbCategoryChainBuilder implements AclChainBuilderApi {
       return Long.parseLong(resourceId);
     } catch (NumberFormatException e) {
       throw new NotFoundException(
-          AclErrorCode.ACL_RESOURCE_NOT_FOUND, "KB_CATEGORY id 非数值: " + resourceId);
+          AclErrorCode.ACL_RESOURCE_NOT_FOUND, "KB_CATEGORY id not numeric: " + resourceId);
     }
   }
 }

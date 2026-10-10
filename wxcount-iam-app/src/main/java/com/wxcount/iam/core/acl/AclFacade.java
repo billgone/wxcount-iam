@@ -139,7 +139,7 @@ public class AclFacade implements AclApi {
     List<IamAclEntry> entries = entryLookup.findEntriesByNodes(new HashSet<>(chain));
     List<AclEntryResponse> result = assembleEntries(chain, entries);
     log.info(
-        "[acl] listEntries caller={}:{} target={} → {} 条",
+        "[acl] listEntries caller={}:{} target={} → {} entries",
         caller.subjectType(),
         caller.subjectId(),
         target,
@@ -248,7 +248,7 @@ public class AclFacade implements AclApi {
     String ownerUserId = aclService.ownerUserIdOf(resourceType, resourceId);
     Set<String> permissions = aclResolver.resolve(queried, chain, ownerUserId);
     log.info(
-        "[acl] resolve caller={}:{} 查 {}:{} target={} → {} 码",
+        "[acl] resolve caller={}:{} queried {}:{} target={} → {} codes",
         caller.subjectType(),
         caller.subjectId(),
         subjectType,
@@ -271,7 +271,7 @@ public class AclFacade implements AclApi {
         case "grant" -> {
           if (op.roleId() == null) {
             throw new BadRequestException(
-                SystemErrorCode.INVALID_ARGUMENT, "batch grant 操作缺 roleId");
+                SystemErrorCode.INVALID_ARGUMENT, "batch grant missing roleId");
           }
           aclService.grant(caller, target, subjectType, op.subjectId(), op.roleId());
         }
@@ -279,12 +279,12 @@ public class AclFacade implements AclApi {
         case "clear" -> aclService.clear(caller, target, subjectType, op.subjectId());
         default ->
             throw new BadRequestException(
-                SystemErrorCode.INVALID_ARGUMENT, "batch 非法 operation: " + op.operation());
+                SystemErrorCode.INVALID_ARGUMENT, "batch invalid operation: " + op.operation());
       }
       publishAclChanged(subjectType, op.subjectId());
     }
     log.info(
-        "[acl] batch caller={}:{} {} 个操作全部成功",
+        "[acl] batch caller={}:{} all {} operations succeeded",
         caller.subjectType(),
         caller.subjectId(),
         request.operations().size());
@@ -372,7 +372,8 @@ public class AclFacade implements AclApi {
         return c;
       }
     }
-    throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "非法权限码: " + code);
+    throw new BadRequestException(
+        SystemErrorCode.INVALID_ARGUMENT, "invalid permission code: " + code);
   }
 
   private static SubjectType parseClientSubjectType(String subjectType) {
@@ -386,7 +387,7 @@ public class AclFacade implements AclApi {
       return SubjectType.CLIENT;
     }
     throw new BadRequestException(
-        SystemErrorCode.INVALID_ARGUMENT, "非法 subjectType: " + subjectType);
+        SystemErrorCode.INVALID_ARGUMENT, "invalid subjectType: " + subjectType);
   }
 
   private static ChainNode nodeOf(
@@ -403,7 +404,9 @@ public class AclFacade implements AclApi {
     }
     throw new BadRequestException(
         SystemErrorCode.INVALID_ARGUMENT,
-        "resolve 暂不支持 subjectType=" + subjectType + "（TEAM 沿链单 TEAM 交集语义未定义）");
+        "resolve not supported for subjectType="
+            + subjectType
+            + " (single TEAM intersection semantics along the chain undefined)");
   }
 
   private Set<String> currentPermsOfRole(String tenantId, String roleId) {

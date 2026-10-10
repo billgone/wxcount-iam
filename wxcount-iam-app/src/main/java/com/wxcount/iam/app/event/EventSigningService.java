@@ -46,7 +46,7 @@ public class EventSigningService {
 
   public EventSigningService(EventSigningKeyRepository repository) {
     this.signingKey = loadOrGenerate(repository);
-    log.info("[event-signing] 事件签名密钥就绪 kid={}", signingKey.getKeyID());
+    log.info("[event-signing] event signing key ready kid={}", signingKey.getKeyID());
   }
 
   public String getKid() {
@@ -71,7 +71,8 @@ public class EventSigningService {
     try {
       jwsObject.sign(new Ed25519Signer(signingKey));
     } catch (JOSEException e) {
-      throw new IllegalStateException("事件 JWS 签名失败（kid=" + signingKey.getKeyID() + "）", e);
+      throw new IllegalStateException(
+          "event JWS signing failed (kid=" + signingKey.getKeyID() + ")", e);
     }
     return jwsObject.serialize();
   }
@@ -84,11 +85,11 @@ public class EventSigningService {
     if (active.size() > 1) {
       String[] kids = active.stream().map(EventSigningKey::getKid).toArray(String[]::new);
       throw new IllegalStateException(
-          "event_signing_key 存在 "
+          "event_signing_key has "
               + active.size()
-              + " 条 enabled 行（kid="
+              + " enabled rows (kid="
               + Arrays.toString(kids)
-              + "）——本服务只会持有一把活跃键，多行属数据被手工改动，拒绝启动（no fallback）");
+              + ") - this service holds exactly one active key; multiple rows mean the data was manually modified, fail-fast on startup (no fallback)");
     }
     return load(active.get(0));
   }
@@ -105,15 +106,16 @@ public class EventSigningService {
     try {
       thumbprint = ThumbprintUtils.compute("SHA-256", key).toString();
     } catch (JOSEException e) {
-      throw new IllegalStateException("event_signing_key 行指纹校验失败（kid=" + row.getKid() + "）", e);
+      throw new IllegalStateException(
+          "event_signing_key row fingerprint verification failed (kid=" + row.getKid() + ")", e);
     }
     if (!thumbprint.equals(row.getKid())) {
       throw new IllegalStateException(
-          "event_signing_key 行 kid="
+          "event_signing_key row kid="
               + row.getKid()
-              + " 与其公钥材料指纹 "
+              + " does not match its public key material fingerprint "
               + thumbprint
-              + " 不一致——库数据被手工改动，拒绝启动（no fallback）");
+              + " - data was manually modified, fail-fast on startup (no fallback)");
     }
     return key;
   }
@@ -129,7 +131,9 @@ public class EventSigningService {
     row.setAlg(key.getAlgorithm().getName());
     row.setEnabled(true);
     repository.save(row);
-    log.info("[event-signing] 生成新 Ed25519 事件签名密钥并入库 kid={}", key.getKeyID());
+    log.info(
+        "[event-signing] generated new Ed25519 event signing key and persisted kid={}",
+        key.getKeyID());
     return key;
   }
 
@@ -137,7 +141,8 @@ public class EventSigningService {
     try {
       return KeyPairGenerator.getInstance(ED25519).generateKeyPair();
     } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("Ed25519 密钥对生成失败（JDK 15+ 内置算法不可用）", e);
+      throw new IllegalStateException(
+          "Ed25519 key pair generation failed (JDK 15+ built-in algorithm unavailable)", e);
     }
   }
 
@@ -147,7 +152,7 @@ public class EventSigningService {
       builder.keyIDFromThumbprint("SHA-256");
       return builder.build();
     } catch (JOSEException e) {
-      throw new IllegalStateException("JWK 指纹（kid）计算失败", e);
+      throw new IllegalStateException("JWK fingerprint (kid) computation failed", e);
     }
   }
 
@@ -181,6 +186,9 @@ public class EventSigningService {
   private static byte[] privateSeed(EdECPrivateKey privateKey) {
     return privateKey
         .getBytes()
-        .orElseThrow(() -> new IllegalStateException("Ed25519 私钥标量不可得（provider 不支持）"));
+        .orElseThrow(
+            () ->
+                new IllegalStateException(
+                    "Ed25519 private key scalar not available (provider does not support it)"));
   }
 }

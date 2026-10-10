@@ -43,7 +43,7 @@ public class EsIndexProvisioner {
     if (client == null) {
       throw new SystemException(
           PlatformErrorCode.ES_INDEX_CREATE_FAILED,
-          "ElasticsearchClient 未装配（wxcount.infra.es 未启用）");
+          "ElasticsearchClient not wired (wxcount.infra.es not enabled)");
     }
     ElasticsearchIndicesClient indices = client.indices();
     return physicalIndexNames(tenantCode).stream()
@@ -67,12 +67,14 @@ public class EsIndexProvisioner {
 
   private static void validateTenantCode(String tenantCode) {
     if (tenantCode == null || tenantCode.isBlank()) {
-      throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "tenantCode 必填");
+      throw new BadRequestException(SystemErrorCode.INVALID_ARGUMENT, "tenantCode is required");
     }
     if (!tenantCode.matches("^[a-zA-Z][a-zA-Z0-9_]*$")) {
       throw new BadRequestException(
           SystemErrorCode.INVALID_ARGUMENT,
-          "tenantCode 格式非法：仅允许字母/数字/下划线，且首字符必须为字母。收到: " + tenantCode);
+          "tenantCode invalid format: only letters/digits/underscores allowed, and the first"
+              + " character must be a letter. got: "
+              + tenantCode);
     }
   }
 

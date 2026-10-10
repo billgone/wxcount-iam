@@ -38,7 +38,8 @@ class NoDomainExceptionSubclassTest {
         break;
       }
     }
-    throw new IllegalStateException("无法定位 wxcount-iam-app src/main/java/com/wxcount/iam/core");
+    throw new IllegalStateException(
+        "cannot locate wxcount-iam-app src/main/java/com/wxcount/iam/core");
   }
 
   @Test

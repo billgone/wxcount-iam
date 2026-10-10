@@ -107,7 +107,9 @@ public class TeamTreeService {
                 .findById(parentId)
                 .filter(p -> tenantId.equals(p.getTenantId()))
                 .orElseThrow(
-                    () -> new NotFoundException(TeamErrorCode.NOT_FOUND, "父节点未找到: " + parentId));
+                    () ->
+                        new NotFoundException(
+                            TeamErrorCode.NOT_FOUND, "parent node not found: " + parentId));
         String parentPath = parent.getPath();
         node.setParent(parent);
         node.setPath(null);
@@ -121,7 +123,10 @@ public class TeamTreeService {
       }
     } catch (DataIntegrityViolationException e) {
 
-      throw new ConflictException(TeamErrorCode.NAME_CONFLICT, "同父团队下名称已存在: " + name, e);
+      throw new ConflictException(
+          TeamErrorCode.NAME_CONFLICT,
+          "name already exists under the same parent team: " + name,
+          e);
     }
     if (debug) {
       log.debug("team.created id={} code={} parentId={}", saved.getId(), code, parentId);
@@ -155,7 +160,10 @@ public class TeamTreeService {
       saved = teamRepo.save(node);
     } catch (DataIntegrityViolationException e) {
 
-      throw new ConflictException(TeamErrorCode.NAME_CONFLICT, "同父团队下名称已存在: " + name, e);
+      throw new ConflictException(
+          TeamErrorCode.NAME_CONFLICT,
+          "name already exists under the same parent team: " + name,
+          e);
     }
     return toResponse(saved);
   }
@@ -360,7 +368,7 @@ public class TeamTreeService {
     return teamRepo
         .findById(id)
         .filter(n -> tenantContext.getCurrentTenantCode().equals(n.getTenantId()))
-        .orElseThrow(() -> new NotFoundException(TeamErrorCode.NOT_FOUND, "节点未找到: " + id));
+        .orElseThrow(() -> new NotFoundException(TeamErrorCode.NOT_FOUND, "node not found: " + id));
   }
 
   private static TeamResponse toResponse(IamTeam t) {

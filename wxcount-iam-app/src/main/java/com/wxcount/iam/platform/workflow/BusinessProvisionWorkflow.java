@@ -202,7 +202,9 @@ public class BusinessProvisionWorkflow {
           if (initializer == null) {
             throw new SystemException(
                 PlatformErrorCode.MINIO_BUCKET_CREATE_FAILED,
-                "MinIO 未配置（wxcount.infra.minio.endpoint 缺失），无法创建 tenant bucket: " + bucket);
+                "MinIO not configured (wxcount.infra.minio.endpoint missing), cannot create"
+                    + " tenant bucket: "
+                    + bucket);
           }
           initializer.createBucket(bucket);
           log.info(
@@ -240,8 +242,8 @@ public class BusinessProvisionWorkflow {
           if (managementClient == null) {
             throw new SystemException(
                 PlatformErrorCode.HATCHET_TENANT_CREATE_FAILED,
-                "business Step 5 需要 hatchet 管理面（wxcount.hatchet.rest-api-url"
-                    + " + admin-email/admin-password 未配置）——无法创建 tenant");
+                "business Step 5 requires the hatchet admin plane (wxcount.hatchet.rest-api-url"
+                    + " + admin-email/admin-password not configured), cannot create tenant");
           }
 
           String tenantKey = platformDbProperties.resolveTenantSchema(input.tenantCode());
@@ -283,16 +285,16 @@ public class BusinessProvisionWorkflow {
           if (managementClient == null) {
             throw new SystemException(
                 PlatformErrorCode.HATCHET_TENANT_CREATE_FAILED,
-                "business Step 6 需要 hatchet 管理面（wxcount.hatchet.rest-api-url"
-                    + " + admin-email/admin-password 未配置）——无法 mint token");
+                "business Step 6 requires the hatchet admin plane (wxcount.hatchet.rest-api-url"
+                    + " + admin-email/admin-password not configured), cannot mint token");
           }
           HatchetTenantWorkerManager workerManager =
               hatchetTenantWorkerManagerProvider.getIfAvailable();
           if (workerManager == null) {
             throw new SystemException(
                 PlatformErrorCode.HATCHET_TENANT_CREATE_FAILED,
-                "business Step 6 需要 HatchetTenantWorkerManager bean（依赖 TenantAccessor +"
-                    + " 管理面配置）——无法 attach worker");
+                "business Step 6 requires the HatchetTenantWorkerManager bean (depends on"
+                    + " TenantAccessor + admin plane config), cannot attach worker");
           }
 
           String workerName = WORKER_NAME_PREFIX + input.tenantCode();

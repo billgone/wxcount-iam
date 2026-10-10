@@ -31,7 +31,8 @@ public class IdpTenantBrandingReader {
             tenantCode);
     if (rows.isEmpty()) {
       if (log.isDebugEnabled()) {
-        log.debug("[idp-branding] 查无 active 租户（tenantCode 长度 {}）", tenantCode.length());
+        log.debug(
+            "[idp-branding] no active tenant found (tenantCode length {})", tenantCode.length());
       }
       return Optional.empty();
     }

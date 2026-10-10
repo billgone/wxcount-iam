@@ -53,7 +53,7 @@ public class AclInternalFacade {
             request.resourceType(), request.resourceId());
     publishSubjectsAffected(cascaded.entries());
     log.info(
-        "[acl-internal-api] softDeleteCascade 完成（super caller 门禁通过）resourceType={} resourceId={}"
+        "[acl-internal-api] softDeleteCascade completed (super caller gate passed) resourceType={} resourceId={}"
             + " count={} publishedSubjects={}",
         request.resourceType(),
         request.resourceId(),
@@ -71,7 +71,7 @@ public class AclInternalFacade {
             request.resourceType(), request.resourceId());
     publishSubjectsAffected(cascaded.entries());
     log.info(
-        "[acl-internal-api] restoreCascade 完成（super caller 门禁通过）resourceType={} resourceId={}"
+        "[acl-internal-api] restoreCascade completed (super caller gate passed) resourceType={} resourceId={}"
             + " count={} publishedSubjects={}",
         request.resourceType(),
         request.resourceId(),
@@ -86,7 +86,7 @@ public class AclInternalFacade {
     aclService.requireSuperCaller(caller());
     invalidateService.onResourceDeleted(request.resourceType(), request.resourceId());
     log.info(
-        "[acl-internal-api] invalidateResourceDeleted 完成（super caller 门禁通过）resourceType={}"
+        "[acl-internal-api] invalidateResourceDeleted completed (super caller gate passed) resourceType={}"
             + " resourceId={}",
         request.resourceType(),
         request.resourceId());
@@ -98,7 +98,7 @@ public class AclInternalFacade {
     aclService.requireSuperCaller(caller());
     invalidateService.onResourceRestored(request.resourceType(), request.resourceId());
     log.info(
-        "[acl-internal-api] invalidateResourceRestored 完成（super caller 门禁通过）resourceType={}"
+        "[acl-internal-api] invalidateResourceRestored completed (super caller gate passed) resourceType={}"
             + " resourceId={}",
         request.resourceType(),
         request.resourceId());
@@ -116,7 +116,7 @@ public class AclInternalFacade {
             request.newEffectiveTeamId());
     aclChangedPublisher.publishAffectedUsers(tenantContext.getCurrentTenantCode(), affectedUsers);
     log.info(
-        "[acl-internal-api] invalidateOwnerChain 完成（super caller 门禁通过）resourceType={}"
+        "[acl-internal-api] invalidateOwnerChain completed (super caller gate passed) resourceType={}"
             + " resourceId={} affectedUsers={}",
         request.resourceType(),
         request.resourceId(),
@@ -132,7 +132,7 @@ public class AclInternalFacade {
             request.resourceType(), request.oldAncestorIds(), request.newAncestorIds());
     aclChangedPublisher.publishAffectedUsers(tenantContext.getCurrentTenantCode(), affectedUsers);
     log.info(
-        "[acl-internal-api] invalidateInstanceChain 完成（super caller 门禁通过）resourceType={}"
+        "[acl-internal-api] invalidateInstanceChain completed (super caller gate passed) resourceType={}"
             + " affectedUsers={}",
         request.resourceType(),
         affectedUsers.size());
@@ -143,7 +143,7 @@ public class AclInternalFacade {
     requireTenantMatch(request.tenantCode());
     aclService.requireSuperCaller(caller());
     invalidateService.onCategoryAclViewChanged();
-    log.info("[acl-internal-api] invalidateCategoryAclView 完成（super caller 门禁通过）");
+    log.info("[acl-internal-api] invalidateCategoryAclView completed (super caller gate passed)");
   }
 
   @Transactional(value = "iamTransactionManager", readOnly = true)
@@ -167,7 +167,7 @@ public class AclInternalFacade {
   private void requireTenantMatch(String tenantCode) {
     if (!tenantContext.getCurrentTenantCode().equals(tenantCode)) {
       log.info(
-          "[acl-internal-api] 租户不一致拒绝：请求 tenantCode={} 认证租户={}",
+          "[acl-internal-api] tenant mismatch rejected: request tenantCode={} authenticated tenant={}",
           tenantCode,
           tenantContext.getCurrentTenantCode());
       throw new BadRequestException(IamErrorCode.TENANT_CODE_MISMATCH);

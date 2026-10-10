@@ -30,7 +30,10 @@ public class SysQuotaProvisioningService {
       } catch (NumberFormatException e) {
         throw new SystemException(
             SystemErrorCode.INVALID_ARGUMENT,
-            "sys_quota 默认值非法（须整数）: key=" + entry.getKey() + ", value=" + entry.getValue());
+            "sys_quota default value invalid (must be an integer): key="
+                + entry.getKey()
+                + ", value="
+                + entry.getValue());
       }
 
       tenantJdbc.update(

@@ -47,7 +47,8 @@ final class IdpKeyFileStore {
     try {
       pem = Files.readString(file, StandardCharsets.UTF_8);
     } catch (IOException e) {
-      throw new SystemException(SystemErrorCode.CONFIGURATION_ERROR, "IdP 私钥文件不可读: " + file, e);
+      throw new SystemException(
+          SystemErrorCode.CONFIGURATION_ERROR, "IdP private key file not readable: " + file, e);
     }
     byte[] pkcs8 = block(pem, PRIVATE_HEADER, PRIVATE_FOOTER, file);
     byte[] x509 = block(pem, PUBLIC_HEADER, PUBLIC_FOOTER, file);
@@ -59,7 +60,9 @@ final class IdpKeyFileStore {
     } catch (GeneralSecurityException e) {
 
       throw new SystemException(
-          SystemErrorCode.CONFIGURATION_ERROR, "IdP 私钥文件解析失败（需 Ed25519 双块 PEM）: " + file, e);
+          SystemErrorCode.CONFIGURATION_ERROR,
+          "IdP private key file parse failed (Ed25519 two-block PEM required): " + file,
+          e);
     }
   }
 
@@ -82,7 +85,8 @@ final class IdpKeyFileStore {
     if (dir == null || name == null) {
 
       throw new SystemException(
-          SystemErrorCode.CONFIGURATION_ERROR, "IdP 私钥文件路径非法（无父目录或文件名）: " + file);
+          SystemErrorCode.CONFIGURATION_ERROR,
+          "IdP private key file path invalid (no parent directory or file name): " + file);
     }
     Path temp = null;
     try {
@@ -99,14 +103,16 @@ final class IdpKeyFileStore {
       Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     } catch (IOException e) {
       throw new SystemException(
-          SystemErrorCode.INTERNAL_ERROR, "IdP 私钥文件写入失败（0600 原子落盘）: " + file, e);
+          SystemErrorCode.INTERNAL_ERROR,
+          "IdP private key file write failed (0600 atomic persist): " + file,
+          e);
     } finally {
       if (temp != null && Files.exists(temp)) {
         try {
           Files.delete(temp);
         } catch (IOException cleanupFailure) {
 
-          log.warn("私钥临时文件清理失败: {}", temp, cleanupFailure);
+          log.warn("failed to clean up private key temp file: {}", temp, cleanupFailure);
         }
       }
     }
@@ -135,7 +141,8 @@ final class IdpKeyFileStore {
         .orElseThrow(
             () ->
                 new SystemException(
-                    SystemErrorCode.CONFIGURATION_ERROR, "Ed25519 私钥标量不可得（provider 不支持）"));
+                    SystemErrorCode.CONFIGURATION_ERROR,
+                    "Ed25519 private key scalar unavailable (provider not supported)"));
   }
 
   private static byte[] block(String pem, String header, String footer, Path file) {
@@ -143,7 +150,11 @@ final class IdpKeyFileStore {
     int end = pem.indexOf(footer);
     if (start < 0 || end < 0 || end < start) {
       throw new SystemException(
-          SystemErrorCode.CONFIGURATION_ERROR, "IdP 私钥文件缺 " + header + " 块（需私钥+公钥双块 PEM）: " + file);
+          SystemErrorCode.CONFIGURATION_ERROR,
+          "IdP private key file missing "
+              + header
+              + " block (private+public two-block PEM required): "
+              + file);
     }
     String base64 = pem.substring(start + header.length(), end).replaceAll("\\s", "");
     return Base64.getDecoder().decode(base64);

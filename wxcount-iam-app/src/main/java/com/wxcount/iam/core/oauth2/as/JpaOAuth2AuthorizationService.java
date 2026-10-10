@@ -185,7 +185,8 @@ public class JpaOAuth2AuthorizationService implements OAuth2AuthorizationService
     RegisteredClient registeredClient =
         registeredClientRepository.findById(e.getRegisteredClientId());
     if (registeredClient == null) {
-      throw new DataRetrievalFailureException("注册 client 不存在: " + e.getRegisteredClientId());
+      throw new DataRetrievalFailureException(
+          "registered client not found: " + e.getRegisteredClientId());
     }
 
     OAuth2Authorization.Builder builder =
@@ -268,7 +269,7 @@ public class JpaOAuth2AuthorizationService implements OAuth2AuthorizationService
     }
 
     throw new SystemException(
-        SystemErrorCode.ILLEGAL_STATE, "access_token_type 必须是 BEARER 或 DPOP: " + value);
+        SystemErrorCode.ILLEGAL_STATE, "access_token_type must be BEARER or DPOP: " + value);
   }
 
   @SuppressWarnings("unchecked")

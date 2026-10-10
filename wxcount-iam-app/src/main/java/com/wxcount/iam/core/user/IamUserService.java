@@ -87,7 +87,7 @@ public class IamUserService {
                 () ->
                     new SystemException(
                         SystemErrorCode.INTERNAL_ERROR,
-                        "根团队 " + ROOT_TEAM_CODE + " 未找到（内置 seed 异常）"));
+                        "root team " + ROOT_TEAM_CODE + " not found (built-in seed issue)"));
     IamUser user = new IamUser();
     user.setTenantId(tenantId);
     user.setUsername(username);
@@ -100,9 +100,11 @@ public class IamUserService {
     } catch (DataIntegrityViolationException e) {
 
       if (isConstraintViolation(e, "uk_iam_user_primary_email")) {
-        throw new ConflictException(IamErrorCode.EMAIL_CONFLICT, "邮箱已注册: " + email, e);
+        throw new ConflictException(
+            IamErrorCode.EMAIL_CONFLICT, "email already registered: " + email, e);
       }
-      throw new ConflictException(IamErrorCode.USERNAME_CONFLICT, "用户名已存在: " + username, e);
+      throw new ConflictException(
+          IamErrorCode.USERNAME_CONFLICT, "username already exists: " + username, e);
     }
 
     IamAccount account = new IamAccount();
@@ -117,7 +119,8 @@ public class IamUserService {
       accountRepo.save(account);
     } catch (DataIntegrityViolationException e) {
 
-      throw new ConflictException(IamErrorCode.EMAIL_CONFLICT, "邮箱已注册: " + email, e);
+      throw new ConflictException(
+          IamErrorCode.EMAIL_CONFLICT, "email already registered: " + email, e);
     }
 
     IamUserTeam primaryBinding = new IamUserTeam();
@@ -128,7 +131,7 @@ public class IamUserService {
     primaryBinding.setJoinedAt(OffsetDateTime.now());
     userTeamRepo.save(primaryBinding);
     log.info(
-        "user.registered userId={} email={} ownerTeamId={} (主团队=根团队)",
+        "user.registered userId={} email={} ownerTeamId={} (primary team=root team)",
         user.getId(),
         email,
         rootTeam.getId());
@@ -149,7 +152,9 @@ public class IamUserService {
             .findById(userId)
             .filter(u -> tenantContext.getCurrentTenantCode().equals(u.getTenantId()))
             .orElseThrow(
-                () -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "用户未找到: " + userId));
+                () ->
+                    new NotFoundException(
+                        IamErrorCode.USER_NOT_FOUND, "user not found: " + userId));
     return new UserInfoResponse(
         user.getId(),
         user.getUsername(),

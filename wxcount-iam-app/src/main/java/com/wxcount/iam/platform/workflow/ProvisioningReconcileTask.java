@@ -39,7 +39,9 @@ public class ProvisioningReconcileTask {
     if (stuck.isEmpty()) {
       return;
     }
-    log.info("[provision-reconcile] 发现卡 step 3 的开通单 {} 条，逐条重触发业务段", stuck.size());
+    log.info(
+        "[provision-reconcile] found {} provisioning requests stuck at step 3, re-triggering business stage one by one",
+        stuck.size());
     for (PltProvisioningRequest request : stuck) {
       try {
         provisioningService.triggerBusinessWorkflow(
@@ -48,13 +50,13 @@ public class ProvisioningReconcileTask {
                 request.getId(),
                 IdentityProvisionWorkflow.DEFAULT_QUOTA_DEFAULTS));
         log.info(
-            "[provision-reconcile] 卡死单业务段重触发完成: requestId={}, tenantCode={}",
+            "[provision-reconcile] stuck request business stage re-trigger completed: requestId={}, tenantCode={}",
             request.getId(),
             request.getTenantCode());
       } catch (RuntimeException e) {
 
         log.warn(
-            "[provision-reconcile] 卡死单业务段重触发失败（下轮重试）: requestId={}, tenantCode={}, error={}",
+            "[provision-reconcile] stuck request business stage re-trigger failed (will retry next round): requestId={}, tenantCode={}, error={}",
             request.getId(),
             request.getTenantCode(),
             e.getMessage(),

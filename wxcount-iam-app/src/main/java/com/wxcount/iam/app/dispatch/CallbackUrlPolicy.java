@@ -32,21 +32,21 @@ public class CallbackUrlPolicy {
 
   public void validate(String rawUrl) {
     if (!StringUtils.hasText(rawUrl)) {
-      throw new IllegalArgumentException("callbackUrl 不能为空");
+      throw new IllegalArgumentException("callbackUrl must not be blank");
     }
     URI uri;
     try {
       uri = new URI(rawUrl.trim());
     } catch (URISyntaxException e) {
-      throw new IllegalArgumentException("callbackUrl 不是合法 URL: " + rawUrl, e);
+      throw new IllegalArgumentException("callbackUrl is not a valid URL: " + rawUrl, e);
     }
     String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
     if (!"http".equals(scheme) && !"https".equals(scheme)) {
-      throw new IllegalArgumentException("callbackUrl 仅允许 http/https scheme: " + rawUrl);
+      throw new IllegalArgumentException("callbackUrl only allows http/https scheme: " + rawUrl);
     }
     String host = uri.getHost();
     if (!StringUtils.hasText(host)) {
-      throw new IllegalArgumentException("callbackUrl 缺少 host: " + rawUrl);
+      throw new IllegalArgumentException("callbackUrl is missing host: " + rawUrl);
     }
     host = host.toLowerCase(Locale.ROOT);
     if (host.endsWith(".")) {
@@ -57,18 +57,21 @@ public class CallbackUrlPolicy {
     }
     if ("localhost".equals(host) || host.endsWith(".localhost")) {
       throw new IllegalArgumentException(
-          "callbackUrl 拒绝回环名 host（localhost）——如需放开加入 callback-allowlist: " + rawUrl);
+          "callbackUrl rejects loopback name host (localhost) - add to callback-allowlist to allow: "
+              + rawUrl);
     }
     if (host.endsWith(".local")) {
       throw new IllegalArgumentException(
-          "callbackUrl 拒绝 mDNS 本地链路名 host（.local）——如需放开加入 callback-allowlist: " + rawUrl);
+          "callbackUrl rejects mDNS link-local name host (.local) - add to callback-allowlist to allow: "
+              + rawUrl);
     }
     String lastLabel = host.substring(host.lastIndexOf('.') + 1);
     if (host.contains(":")
         || lastLabel.matches(DECIMAL_LABEL)
         || lastLabel.matches(HEX_PREFIX_LABEL)) {
       throw new IllegalArgumentException(
-          "callbackUrl 拒绝裸 IP / IP 编码形态 host（SSRF 外探面）——如需放开加入 callback-allowlist: " + rawUrl);
+          "callbackUrl rejects bare IP / IP-encoded form host (SSRF probe surface) - add to callback-allowlist to allow: "
+              + rawUrl);
     }
   }
 

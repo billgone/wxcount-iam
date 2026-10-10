@@ -83,7 +83,7 @@ class Ed25519JwtEncoderTest {
     try {
       keyPair = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
     } catch (GeneralSecurityException e) {
-      throw new IllegalStateException("测试 Ed25519 键生成失败", e);
+      throw new IllegalStateException("test Ed25519 key generation failed", e);
     }
     return new OctetKeyPair.Builder(
             Curve.Ed25519, IdpKeyFileStore.publicX((EdECPublicKey) keyPair.getPublic()))

@@ -50,7 +50,11 @@ public class IdpLoginThrottle {
                       : new FailureState(count, null);
                 });
     if (updated != null && updated.lockedUntil() != null && updated.failures() == maxFailures) {
-      log.info("[idp-login] 连续失败 {} 次，锁定 {} key={}", updated.failures(), lockDuration, key);
+      log.info(
+          "[idp-login] {} consecutive failures, locked for {} key={}",
+          updated.failures(),
+          lockDuration,
+          key);
     }
   }
 

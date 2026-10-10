@@ -52,7 +52,7 @@ public class AclAuthorization {
     boolean allowed = aclResolver.resolve(caller, chain, null).contains(permission);
     if (!allowed) {
       log.info(
-          "[acl-authz] 功能权限拒绝 caller={}:{} target={} code={}",
+          "[acl-authz] functional permission denied caller={}:{} target={} code={}",
           caller.subjectType(),
           caller.subjectId(),
           target,
@@ -60,7 +60,7 @@ public class AclAuthorization {
       throw new ForbiddenException(IamErrorCode.ACCESS_DENIED);
     }
     log.debug(
-        "[acl-authz] 功能权限通过 caller={}:{} target={} code={}",
+        "[acl-authz] functional permission granted caller={}:{} target={} code={}",
         caller.subjectType(),
         caller.subjectId(),
         target,

@@ -35,17 +35,19 @@ public class PlatformAdminUserDetailsService implements PlatformDomainUserDetail
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     if (!username.startsWith(PLATFORM_USERNAME_PREFIX)) {
       if (log.isDebugEnabled()) {
-        log.debug("[platform-uds] 非平台域复合 username（需 {}<username>），拒绝", PLATFORM_USERNAME_PREFIX);
+        log.debug(
+            "[platform-uds] non-platform composite username (need {}<username>), rejected",
+            PLATFORM_USERNAME_PREFIX);
       }
       throw new UsernameNotFoundException(
-          "username 必须为 " + PLATFORM_USERNAME_PREFIX + "<username> 复合形态");
+          "username must be " + PLATFORM_USERNAME_PREFIX + "<username> composite form");
     }
     String adminUsername = username.substring(PLATFORM_USERNAME_PREFIX.length());
     if (adminUsername.isEmpty()) {
       if (log.isDebugEnabled()) {
-        log.debug("[platform-uds] 平台域复合 username 缺账号名，拒绝");
+        log.debug("[platform-uds] platform composite username missing account name, rejected");
       }
-      throw new UsernameNotFoundException("平台域 username 缺账号名");
+      throw new UsernameNotFoundException("platform domain username missing account name");
     }
     PltAdmin admin =
         pltAdminRepository
@@ -53,14 +55,15 @@ public class PlatformAdminUserDetailsService implements PlatformDomainUserDetail
             .orElseThrow(
                 () -> {
                   if (log.isDebugEnabled()) {
-                    log.debug("[platform-uds] plt_admin 不存在 username={}", adminUsername);
+                    log.debug("[platform-uds] plt_admin not found username={}", adminUsername);
                   }
                   return new UsernameNotFoundException(
                       "platform admin not found: " + adminUsername);
                 });
     boolean active = ACTIVE_STATUS.equals(admin.getStatus());
     if (!active && log.isDebugEnabled()) {
-      log.debug("[platform-uds] platform admin 停用，登录拒绝 username={}", adminUsername);
+      log.debug(
+          "[platform-uds] platform admin disabled, login rejected username={}", adminUsername);
     }
     return User.withUsername(PLATFORM_PRINCIPAL_PREFIX + adminUsername)
         .password(BCRYPT_ID_PREFIX + admin.getPasswordHash())

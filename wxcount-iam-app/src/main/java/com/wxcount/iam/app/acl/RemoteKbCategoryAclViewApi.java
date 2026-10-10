@@ -56,7 +56,7 @@ public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, Disposa
 
       throw new SystemException(
           SystemErrorCode.INTERNAL_ERROR,
-          "wxcount.iam.acl.kb-category-view.tangka-base-url must not be blank: 拉模式回源 tangka-app 需要服务地址");
+          "wxcount.iam.acl.kb-category-view.tangka-base-url must not be blank: pull mode falls back to origin tangka-app and requires a service address");
     }
     this.tenantContext = tenantContext;
     this.signingService = signingService;
@@ -65,7 +65,7 @@ public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, Disposa
     JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
     requestFactory.setReadTimeout(READ_TIMEOUT);
     this.restClient = RestClient.builder().requestFactory(requestFactory).build();
-    log.info("[kb-category-view] 拉模式视图客户端就绪 uri={}", viewsUri);
+    log.info("[kb-category-view] pull-mode view client ready uri={}", viewsUri);
   }
 
   @Override
@@ -89,7 +89,7 @@ public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, Disposa
                     byte[] errorBody = res.getBody().readAllBytes();
                     throw new SystemException(
                         SystemErrorCode.INTERNAL_ERROR,
-                        "KB_CATEGORY 视图拉取非 2xx status="
+                        "KB_CATEGORY view fetch returned non-2xx status="
                             + res.getStatusCode()
                             + " tenant="
                             + tenantCode
@@ -102,17 +102,21 @@ public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, Disposa
 
       throw new SystemException(
           SystemErrorCode.INTERNAL_ERROR,
-          "KB_CATEGORY 视图拉取失败（tangka-app 不可达或 IO 异常）uri=" + viewsUri + " tenant=" + tenantCode,
+          "KB_CATEGORY view fetch failed (tangka-app unreachable or IO error) uri="
+              + viewsUri
+              + " tenant="
+              + tenantCode,
           e);
     }
     if (response == null) {
 
       throw new SystemException(
           SystemErrorCode.INTERNAL_ERROR,
-          "KB_CATEGORY 视图拉取返回空 body uri=" + viewsUri + " tenant=" + tenantCode);
+          "KB_CATEGORY view fetch returned empty body uri=" + viewsUri + " tenant=" + tenantCode);
     }
     List<KbCategoryAclView> views = JacksonHelper.DEFAULT.from(response, VIEW_LIST);
-    log.debug("[kb-category-view] 视图拉取完成 tenant={} count={}", tenantCode, views.size());
+    log.debug(
+        "[kb-category-view] view fetch completed tenant={} count={}", tenantCode, views.size());
     return views;
   }
 

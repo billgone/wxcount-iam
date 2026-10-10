@@ -71,7 +71,7 @@ public class JpaTenantAccessor implements TenantAccessor {
                             + code
                             + " (plt_tenant.code="
                             + tenant.getCode()
-                            + "，业务段未完成？)"));
+                            + ", business stage incomplete?)"));
     infra.setHatchetTenantId(hatchetTenantId);
     infra.setHatchetToken(hatchetToken);
     infraLocationRepository.save(infra);

@@ -31,9 +31,9 @@ public class SysAdminDirectoryService implements SysAdminDirectoryApi {
                 () ->
                     new NotFoundException(
                         IamErrorCode.USER_NOT_FOUND,
-                        "sys_admin 系统恢复账号不存在（is_builtin=TRUE 且 username="
+                        "sys_admin system recovery account not found (is_builtin=TRUE and username="
                             + SYS_ADMIN_USERNAME
-                            + "；13.3 才 seed，durable 重试直至到位）"));
+                            + "; seeded only at 13.3, durable retry until present)"));
     if (log.isDebugEnabled()) {
       log.debug("[sys-admin] resolved sysAdminUserId={}", sysAdmin.getId());
     }

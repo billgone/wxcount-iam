@@ -22,7 +22,7 @@ public class IdpClientSeedRunner implements ApplicationRunner {
     int seeded = idpClientSeed.ensureSeeded();
     if (seeded == 0) {
       log.info(
-          "[idp-client-seed] 第一方 client 已就绪（{} 个），无需补插",
+          "[idp-client-seed] first-party clients already in place ({}), nothing to insert",
           idpClientSeed.firstPartyClients().size() + 1);
     }
   }

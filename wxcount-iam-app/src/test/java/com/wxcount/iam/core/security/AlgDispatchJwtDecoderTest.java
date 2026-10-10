@@ -142,10 +142,47 @@ class AlgDispatchJwtDecoderTest {
     assertEquals(2, loads.get(), "TTL 过期后必须重新查 JWKSource（缓存刷新）");
   }
 
+  @Test
+  @DisplayName("EdDSA 验签失败：异常消息带 token kid 与键集 kids（kid 轮换判读证据）")
+  void eddsaVerifyFailure_messageCarriesTokenKidAndKeysetKids() throws Exception {
+    OctetKeyPair signer = generateEd25519("ut-token-kid");
+    OctetKeyPair keysetKey = generateEd25519("ut-keyset-kid");
+    JwtDecoder decoder =
+        AlgDispatchJwtDecoder.ed25519Decoder(
+            new ImmutableJWKSet<>(new JWKSet(List.of(keysetKey.toPublicJWK()))), null);
+
+    BadJwtException ex =
+        assertThrows(BadJwtException.class, () -> decoder.decode(signEd25519(signer, "user-1")));
+    String message = ex.getMessage();
+    assertTrue(message.contains("token kid=ut-token-kid"), "消息须带 token kid: " + message);
+    assertTrue(message.contains("keyset kids=[ut-keyset-kid]"), "消息须带键集 kids: " + message);
+  }
+
+  @Test
+  @DisplayName("EdDSA 验签失败 + token 无 kid：消息显式记 kid=null、键集 kids 照实")
+  void eddsaVerifyFailure_nullKidRecordedExplicitly() throws Exception {
+    OctetKeyPair signer = generateEd25519("ut-no-kid-signer");
+    OctetKeyPair keysetKey = generateEd25519("ut-only-key");
+    JwtDecoder decoder =
+        AlgDispatchJwtDecoder.ed25519Decoder(
+            new ImmutableJWKSet<>(new JWKSet(List.of(keysetKey.toPublicJWK()))), null);
+
+    BadJwtException ex =
+        assertThrows(
+            BadJwtException.class, () -> decoder.decode(signEd25519(signer, "user-1", null)));
+    String message = ex.getMessage();
+    assertTrue(message.contains("token kid=null"), "kid 缺失须显式记 kid=null: " + message);
+    assertTrue(message.contains("keyset kids=[ut-only-key]"), "消息须带键集 kids: " + message);
+  }
+
   private static OctetKeyPair generateEd25519() {
+    return generateEd25519("ut-ed-key");
+  }
+
+  private static OctetKeyPair generateEd25519(String kid) {
     try {
       return new com.nimbusds.jose.jwk.gen.OctetKeyPairGenerator(Curve.Ed25519)
-          .keyID("ut-ed-key")
+          .keyID(kid)
           .keyUse(KeyUse.SIGNATURE)
           .generate();
     } catch (com.nimbusds.jose.JOSEException e) {
@@ -154,6 +191,10 @@ class AlgDispatchJwtDecoderTest {
   }
 
   private static String signEd25519(OctetKeyPair key, String subject) throws Exception {
+    return signEd25519(key, subject, key.getKeyID());
+  }
+
+  private static String signEd25519(OctetKeyPair key, String subject, String kid) throws Exception {
     Instant now = Instant.now();
     JWTClaimsSet claims =
         new JWTClaimsSet.Builder()
@@ -163,8 +204,7 @@ class AlgDispatchJwtDecoderTest {
             .expirationTime(Date.from(now.plusSeconds(900)))
             .build();
     SignedJWT jwt =
-        new SignedJWT(
-            new JWSHeader.Builder(JWSAlgorithm.EdDSA).keyID(key.getKeyID()).build(), claims);
+        new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.EdDSA).keyID(kid).build(), claims);
     jwt.sign(new Ed25519Signer(key));
     return jwt.serialize();
   }

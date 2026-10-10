@@ -50,9 +50,9 @@ public final class IdpJwkSource implements JWKSource<SecurityContext> {
     if (properties.getAlg() != IdpProperties.SigningAlg.EDDSA) {
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
-          "wxcount.iam.idp.alg 仅支持 EDDSA（Ed25519，契约 v1.1）；配置了 "
+          "wxcount.iam.idp.alg only supports EDDSA (Ed25519, contract v1.1); configured "
               + properties.getAlg()
-              + "——ES256 备选项未实现，如需请先立项");
+              + " — ES256 fallback not implemented, open a change first if needed");
     }
     this.properties = properties;
     this.repository = repository;
@@ -149,7 +149,8 @@ public final class IdpJwkSource implements JWKSource<SecurityContext> {
     try {
       return KeyPairGenerator.getInstance(IdpKeyFileStore.ED25519).generateKeyPair();
     } catch (Exception e) {
-      throw new SystemException(SystemErrorCode.INTERNAL_ERROR, "Ed25519 密钥对生成失败", e);
+      throw new SystemException(
+          SystemErrorCode.INTERNAL_ERROR, "Ed25519 key pair generation failed", e);
     }
   }
 
@@ -159,7 +160,8 @@ public final class IdpJwkSource implements JWKSource<SecurityContext> {
       builder.keyIDFromThumbprint("SHA-256");
       return builder.build();
     } catch (JOSEException e) {
-      throw new SystemException(SystemErrorCode.INTERNAL_ERROR, "JWK 指纹（kid）计算失败", e);
+      throw new SystemException(
+          SystemErrorCode.INTERNAL_ERROR, "JWK thumbprint (kid) computation failed", e);
     }
   }
 
