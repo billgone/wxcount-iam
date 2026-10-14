@@ -21,3 +21,8 @@ deploy/logs/
 /venv/
 /tools/*
 !/tools/openapi-templates/
+
+/.classpath
+/.project
+/.settings/
+/.factorypath
