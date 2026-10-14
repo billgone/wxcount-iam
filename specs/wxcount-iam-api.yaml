@@ -1,0 +1,2670 @@
+---
+components:
+  schemas:
+    AclBatchOperation:
+      properties:
+        operation:
+          pattern: "grant|deny|clear"
+          type: "string"
+        resourceId:
+          pattern: "[A-Za-z0-9_-]{1,21}"
+          type: "string"
+        resourceType:
+          pattern: "IAM_USER|IAM_TEAM|IAM_POSITION|IAM_ROLE|KB_CATEGORY|SYS_CONFIG|OAUTH2_CLIENT"
+          type: "string"
+        roleId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceId:
+          pattern: "0|[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceType:
+          pattern: "NONE|IAM_TEAM"
+          type: "string"
+        subjectId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        subjectType:
+          pattern: "USER|TEAM|CLIENT"
+          type: "string"
+      required:
+      - "operation"
+      - "resourceId"
+      - "resourceType"
+      - "scopeResourceId"
+      - "scopeResourceType"
+      - "subjectId"
+      - "subjectType"
+      type: "object"
+    AclBatchRequest:
+      properties:
+        operations:
+          items:
+            $ref: "#/components/schemas/AclBatchOperation"
+          minItems: 1
+          type: "array"
+      required:
+      - "operations"
+      type: "object"
+    AclCascadeResponse:
+      properties:
+        count:
+          format: "int32"
+          type: "integer"
+      type: "object"
+    AclDenyRequest:
+      properties:
+        resourceId:
+          pattern: "[A-Za-z0-9_-]{1,21}"
+          type: "string"
+        resourceType:
+          pattern: "IAM_USER|IAM_TEAM|IAM_POSITION|IAM_ROLE|KB_CATEGORY|SYS_CONFIG|OAUTH2_CLIENT"
+          type: "string"
+        scopeResourceId:
+          pattern: "0|[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceType:
+          pattern: "NONE|IAM_TEAM"
+          type: "string"
+        subjectId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        subjectType:
+          pattern: "USER|TEAM|CLIENT"
+          type: "string"
+      required:
+      - "resourceId"
+      - "resourceType"
+      - "scopeResourceId"
+      - "scopeResourceType"
+      - "subjectId"
+      - "subjectType"
+      type: "object"
+    AclEntryResponse:
+      properties:
+        isDenied:
+          type: "boolean"
+        resourceId:
+          type: "string"
+        resourceType:
+          type: "string"
+        roleCode:
+          type: "string"
+        roleId:
+          type: "string"
+        roleName:
+          type: "string"
+        scopeResourceId:
+          type: "string"
+        scopeResourceType:
+          type: "string"
+        source:
+          enum:
+          - "DIRECT"
+          - "INHERITED"
+          - "SCOPE"
+          type: "string"
+        sourceTeamId:
+          type: "string"
+        subjectId:
+          type: "string"
+        subjectType:
+          type: "string"
+      type: "object"
+    AclGrantRequest:
+      properties:
+        resourceId:
+          pattern: "[A-Za-z0-9_-]{1,21}"
+          type: "string"
+        resourceType:
+          pattern: "IAM_USER|IAM_TEAM|IAM_POSITION|IAM_ROLE|KB_CATEGORY|SYS_CONFIG|OAUTH2_CLIENT"
+          type: "string"
+        roleId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceId:
+          pattern: "0|[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceType:
+          pattern: "NONE|IAM_TEAM"
+          type: "string"
+        subjectId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        subjectType:
+          pattern: "USER|TEAM|CLIENT"
+          type: "string"
+      required:
+      - "resourceId"
+      - "resourceType"
+      - "roleId"
+      - "scopeResourceId"
+      - "scopeResourceType"
+      - "subjectId"
+      - "subjectType"
+      type: "object"
+    AclInternalResourceRequest:
+      properties:
+        resourceId:
+          minLength: 1
+          type: "string"
+        resourceType:
+          minLength: 1
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "resourceId"
+      - "resourceType"
+      - "tenantCode"
+      type: "object"
+    AclInvalidateInstanceChainRequest:
+      properties:
+        newAncestorIds:
+          items:
+            type: "string"
+          type: "array"
+          uniqueItems: true
+        oldAncestorIds:
+          items:
+            type: "string"
+          type: "array"
+          uniqueItems: true
+        resourceType:
+          minLength: 1
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "resourceType"
+      - "tenantCode"
+      type: "object"
+    AclInvalidateOwnerChainRequest:
+      properties:
+        newEffectiveTeamId:
+          type: "string"
+        oldEffectiveTeamId:
+          type: "string"
+        resourceId:
+          minLength: 1
+          type: "string"
+        resourceType:
+          minLength: 1
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "resourceId"
+      - "resourceType"
+      - "tenantCode"
+      type: "object"
+    AclInvalidateViewRequest:
+      properties:
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "tenantCode"
+      type: "object"
+    AclResolveResponse:
+      properties:
+        permissions:
+          items:
+            type: "string"
+          type: "array"
+          uniqueItems: true
+        resourceId:
+          type: "string"
+        resourceType:
+          type: "string"
+        subjectId:
+          type: "string"
+        subjectType:
+          type: "string"
+      type: "object"
+    ApproveRequest:
+      properties:
+        processedByAdminId:
+          format: "int64"
+          type: "integer"
+      type: "object"
+    BindTotpRequest:
+      properties:
+        secret:
+          minLength: 1
+          type: "string"
+        totpCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "secret"
+      - "totpCode"
+      type: "object"
+    BindTotpResponse:
+      properties:
+        recoveryCodes:
+          items:
+            type: "string"
+          type: "array"
+      type: "object"
+    ChangePasswordRequest:
+      properties:
+        currentPassword:
+          minLength: 1
+          type: "string"
+        newPassword:
+          minLength: 1
+          type: "string"
+      required:
+      - "currentPassword"
+      - "newPassword"
+      type: "object"
+    ClientListResponse:
+      properties:
+        clientId:
+          type: "string"
+        id:
+          type: "string"
+        name:
+          type: "string"
+        status:
+          enum:
+          - "ACTIVE"
+          - "INACTIVE"
+          type: "string"
+      type: "object"
+    CreateDevtoolsTenantRequest:
+      properties:
+        brandConfig:
+          $ref: "#/components/schemas/JsonNode"
+        tenantCode:
+          minLength: 1
+          pattern: "^[a-z][a-z0-9_]{0,63}$"
+          type: "string"
+        tenantName:
+          minLength: 1
+          type: "string"
+      required:
+      - "tenantCode"
+      - "tenantName"
+      type: "object"
+    CreateProvisioningRequest:
+      properties:
+        payload:
+          $ref: "#/components/schemas/JsonNode"
+        requestType:
+          enum:
+          - "create_tenant"
+          - "resize_storage"
+          - "change_plan"
+          - "purge_data"
+          - "toggle_status"
+          type: "string"
+        requestedByAdminId:
+          format: "int64"
+          type: "integer"
+        tenantCode:
+          minLength: 1
+          pattern: "^[a-z][a-z0-9_]{0,63}$"
+          type: "string"
+        tenantName:
+          minLength: 1
+          type: "string"
+      required:
+      - "requestType"
+      - "requestedByAdminId"
+      - "tenantCode"
+      - "tenantName"
+      type: "object"
+    CsrfToken:
+      properties:
+        headerName:
+          type: "string"
+        parameterName:
+          type: "string"
+        token:
+          type: "string"
+      type: "object"
+    DevtoolsProvisionTenantResponse:
+      properties:
+        quotaDefaults:
+          additionalProperties:
+            type: "string"
+          type: "object"
+        requestId:
+          format: "int64"
+          type: "integer"
+        tenantCode:
+          type: "string"
+      type: "object"
+    ErrorResponse:
+      properties:
+        args:
+          items: {}
+          type: "array"
+        code:
+          type: "string"
+        message:
+          type: "string"
+        messageKey:
+          type: "string"
+      type: "object"
+    EventSubscriptionRequest:
+      properties:
+        callbackUrl:
+          type: "string"
+        eventTypes:
+          items:
+            type: "string"
+          type: "array"
+      type: "object"
+    EventSubscriptionResponse:
+      properties:
+        callbackUrl:
+          type: "string"
+        eventTypes:
+          items:
+            type: "string"
+          type: "array"
+        id:
+          type: "string"
+        status:
+          type: "string"
+      type: "object"
+    IdpLoginRequest:
+      properties:
+        identifier:
+          type: "string"
+        password:
+          type: "string"
+        tenantCode:
+          type: "string"
+      type: "object"
+    InviteAcceptRequest:
+      properties:
+        password:
+          maxLength: 2147483647
+          minLength: 8
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+        token:
+          minLength: 1
+          type: "string"
+        username:
+          type: "string"
+      required:
+      - "password"
+      - "tenantCode"
+      - "token"
+      type: "object"
+    InviteRequest:
+      properties:
+        email:
+          format: "email"
+          minLength: 1
+          type: "string"
+        teamId:
+          type: "string"
+      required:
+      - "email"
+      - "teamId"
+      type: "object"
+    JsonNode:
+      properties:
+        array:
+          type: "boolean"
+        bigDecimal:
+          type: "boolean"
+        bigInteger:
+          type: "boolean"
+        binary:
+          type: "boolean"
+        boolean:
+          type: "boolean"
+        container:
+          type: "boolean"
+        double:
+          type: "boolean"
+        embeddedValue:
+          type: "boolean"
+        empty:
+          type: "boolean"
+        float:
+          type: "boolean"
+        floatingPointNumber:
+          type: "boolean"
+        int:
+          type: "boolean"
+        integralNumber:
+          type: "boolean"
+        long:
+          type: "boolean"
+        missingNode:
+          type: "boolean"
+        nodeType:
+          enum:
+          - "ARRAY"
+          - "BINARY"
+          - "BOOLEAN"
+          - "MISSING"
+          - "NULL"
+          - "NUMBER"
+          - "OBJECT"
+          - "POJO"
+          - "STRING"
+          type: "string"
+        "null":
+          type: "boolean"
+        number:
+          type: "boolean"
+        object:
+          type: "boolean"
+        pojo:
+          type: "boolean"
+        short:
+          type: "boolean"
+        string:
+          type: "boolean"
+        textual:
+          deprecated: true
+          type: "boolean"
+        valueNode:
+          type: "boolean"
+      type: "object"
+    KbCategoryAclView:
+      properties:
+        effectiveOwnerTeamId:
+          type: "string"
+        id:
+          format: "int64"
+          type: "integer"
+        ownerTeamId:
+          type: "string"
+        ownerUserId:
+          type: "string"
+        path:
+          minLength: 1
+          pattern: "[0-9]+(\\.[0-9]+)*"
+          type: "string"
+      required:
+      - "id"
+      - "path"
+      type: "object"
+    KbRootBootstrapGrantRequest:
+      properties:
+        creatorUserId:
+          minLength: 1
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        kbRootCategoryId:
+          minLength: 1
+          pattern: "\\d+"
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "creatorUserId"
+      - "kbRootCategoryId"
+      - "tenantCode"
+      type: "object"
+    KbRootBootstrapPrimaryTeamResponse:
+      properties:
+        primaryTeamId:
+          minLength: 1
+          type: "string"
+      required:
+      - "primaryTeamId"
+      type: "object"
+    MemberBindRequest:
+      properties:
+        isPrimary:
+          type: "boolean"
+        positionId:
+          type: "string"
+        userId:
+          type: "string"
+      required:
+      - "userId"
+      type: "object"
+    MemberResponse:
+      properties:
+        displayName:
+          type: "string"
+        isPrimary:
+          type: "boolean"
+        positionCode:
+          type: "string"
+        positionId:
+          type: "string"
+        teamCode:
+          type: "string"
+        teamId:
+          type: "string"
+        userId:
+          type: "string"
+        username:
+          type: "string"
+      type: "object"
+    MyPermissionsResponse:
+      properties:
+        permissions:
+          items:
+            type: "string"
+          type: "array"
+        rootTeamId:
+          type: "string"
+      type: "object"
+    PageResultPositionResponse:
+      properties:
+        content:
+          items:
+            $ref: "#/components/schemas/PositionResponse"
+          type: "array"
+        hasNext:
+          type: "boolean"
+        hasPrevious:
+          type: "boolean"
+        page:
+          format: "int32"
+          type: "integer"
+        size:
+          format: "int32"
+          type: "integer"
+        totalElements:
+          format: "int64"
+          type: "integer"
+        totalPages:
+          format: "int32"
+          type: "integer"
+      type: "object"
+    PageResultUserDirectoryResponse:
+      properties:
+        content:
+          items:
+            $ref: "#/components/schemas/UserDirectoryResponse"
+          type: "array"
+        hasNext:
+          type: "boolean"
+        hasPrevious:
+          type: "boolean"
+        page:
+          format: "int32"
+          type: "integer"
+        size:
+          format: "int32"
+          type: "integer"
+        totalElements:
+          format: "int64"
+          type: "integer"
+        totalPages:
+          format: "int32"
+          type: "integer"
+      type: "object"
+    PingResponse:
+      properties:
+        pong:
+          type: "boolean"
+        revision:
+          type: "string"
+      type: "object"
+    PlatformConfigResponse:
+      properties:
+        configKey:
+          type: "string"
+        configValue:
+          $ref: "#/components/schemas/JsonNode"
+        description:
+          type: "string"
+        id:
+          format: "int64"
+          type: "integer"
+        updatedAt:
+          type: "string"
+      type: "object"
+    PlatformConfigUpdateRequest:
+      properties:
+        configValue:
+          minLength: 1
+          type: "string"
+        description:
+          type: "string"
+      required:
+      - "configValue"
+      type: "object"
+    PositionCreateRequest:
+      properties:
+        code:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+        description:
+          maxLength: 65535
+          minLength: 0
+          type: "string"
+        name:
+          maxLength: 255
+          minLength: 0
+          type: "string"
+      required:
+      - "code"
+      - "name"
+      type: "object"
+    PositionResponse:
+      properties:
+        code:
+          type: "string"
+        description:
+          type: "string"
+        id:
+          type: "string"
+        name:
+          type: "string"
+      type: "object"
+    PositionUpdateRequest:
+      properties:
+        code:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+        description:
+          maxLength: 65535
+          minLength: 0
+          type: "string"
+        name:
+          maxLength: 255
+          minLength: 0
+          type: "string"
+      required:
+      - "code"
+      - "name"
+      type: "object"
+    ProvisioningResponse:
+      properties:
+        currentStep:
+          format: "int32"
+          type: "integer"
+        errorMessage:
+          type: "string"
+        id:
+          format: "int64"
+          type: "integer"
+        payload:
+          $ref: "#/components/schemas/JsonNode"
+        processedAt:
+          format: "date-time"
+          type: "string"
+        processedByAdminId:
+          format: "int64"
+          type: "integer"
+        requestType:
+          enum:
+          - "create_tenant"
+          - "resize_storage"
+          - "change_plan"
+          - "purge_data"
+          - "toggle_status"
+          type: "string"
+        requestedByAdminId:
+          format: "int64"
+          type: "integer"
+        status:
+          enum:
+          - "pending"
+          - "approved"
+          - "rejected"
+          - "in_progress"
+          - "completed"
+          - "failed"
+          type: "string"
+        tenantCode:
+          type: "string"
+        tenantName:
+          type: "string"
+        totalSteps:
+          format: "int32"
+          type: "integer"
+      type: "object"
+    RegisterRequest:
+      properties:
+        email:
+          format: "email"
+          minLength: 1
+          type: "string"
+        password:
+          minLength: 1
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+        username:
+          type: "string"
+      required:
+      - "email"
+      - "password"
+      - "tenantCode"
+      type: "object"
+    RegisterResponse:
+      properties:
+        email:
+          type: "string"
+        roles:
+          items:
+            type: "string"
+          type: "array"
+        tenantCode:
+          type: "string"
+        userId:
+          type: "string"
+        username:
+          type: "string"
+      type: "object"
+    RejectRequest:
+      properties:
+        processedByAdminId:
+          format: "int64"
+          type: "integer"
+        reason:
+          type: "string"
+      type: "object"
+    ResetPasswordResponse:
+      properties:
+        tempPassword:
+          type: "string"
+      type: "object"
+    ResolveBatchRequest:
+      properties:
+        checks:
+          items:
+            $ref: "#/components/schemas/ResolveCheck"
+          maxItems: 500
+          minItems: 0
+          type: "array"
+        subjectUserId:
+          minLength: 1
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "checks"
+      - "subjectUserId"
+      - "tenantCode"
+      type: "object"
+    ResolveCheck:
+      properties:
+        permission:
+          minLength: 1
+          pattern: "[A-Z][A-Z0-9_]*"
+          type: "string"
+        resourceId:
+          pattern: "[A-Za-z0-9_-]{1,21}"
+          type: "string"
+        resourceType:
+          pattern: "IAM_USER|IAM_TEAM|IAM_POSITION|IAM_ROLE|KB_CATEGORY|SYS_CONFIG|OAUTH2_CLIENT"
+          type: "string"
+        scopeResourceId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceType:
+          pattern: "IAM_TEAM"
+          type: "string"
+      required:
+      - "permission"
+      - "resourceId"
+      - "resourceType"
+      type: "object"
+    ResolveRequest:
+      properties:
+        permission:
+          minLength: 1
+          pattern: "[A-Z][A-Z0-9_]*"
+          type: "string"
+        resourceId:
+          pattern: "[A-Za-z0-9_-]{1,21}"
+          type: "string"
+        resourceType:
+          pattern: "IAM_USER|IAM_TEAM|IAM_POSITION|IAM_ROLE|KB_CATEGORY|SYS_CONFIG|OAUTH2_CLIENT"
+          type: "string"
+        scopeResourceId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        scopeResourceType:
+          pattern: "IAM_TEAM"
+          type: "string"
+        subjectUserId:
+          minLength: 1
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+      required:
+      - "permission"
+      - "resourceId"
+      - "resourceType"
+      - "subjectUserId"
+      - "tenantCode"
+      type: "object"
+    ResolveResponse:
+      properties:
+        allowed:
+          type: "boolean"
+      type: "object"
+    ResolveViewsRequest:
+      properties:
+        subjectUserId:
+          minLength: 1
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+        views:
+          items:
+            $ref: "#/components/schemas/KbCategoryAclView"
+          maxItems: 500
+          minItems: 0
+          type: "array"
+      required:
+      - "subjectUserId"
+      - "tenantCode"
+      - "views"
+      type: "object"
+    ResolveViewsResponse:
+      properties:
+        codesPerView:
+          items:
+            items:
+              type: "string"
+            type: "array"
+            uniqueItems: true
+          type: "array"
+      type: "object"
+    RoleCreateRequest:
+      properties:
+        code:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+        description:
+          maxLength: 2000
+          minLength: 0
+          type: "string"
+        isSuper:
+          type: "boolean"
+        name:
+          maxLength: 255
+          minLength: 0
+          type: "string"
+        ownerTeamId:
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        permissionCodes:
+          items:
+            pattern: "[A-Z][A-Z0-9_]*"
+            type: "string"
+          type: "array"
+          uniqueItems: true
+      required:
+      - "code"
+      - "name"
+      - "ownerTeamId"
+      type: "object"
+    RoleResponse:
+      properties:
+        code:
+          type: "string"
+        description:
+          type: "string"
+        id:
+          type: "string"
+        isBuiltin:
+          type: "boolean"
+        isSuper:
+          type: "boolean"
+        name:
+          type: "string"
+        ownerTeamId:
+          type: "string"
+        permissionCodes:
+          items:
+            type: "string"
+          type: "array"
+          uniqueItems: true
+      type: "object"
+    RoleUpdatePermissionsRequest:
+      properties:
+        permissionCodes:
+          items:
+            pattern: "[A-Z][A-Z0-9_]*"
+            type: "string"
+          type: "array"
+          uniqueItems: true
+      type: "object"
+    SyncRequestRequest:
+      properties:
+        scope:
+          type: "string"
+        tenantCode:
+          type: "string"
+      type: "object"
+    SysAdminResolveResponse:
+      properties:
+        userId:
+          type: "string"
+      type: "object"
+    TeamBrief:
+      properties:
+        isPrimary:
+          type: "boolean"
+        positionCode:
+          type: "string"
+        teamCode:
+          type: "string"
+        teamId:
+          type: "string"
+      type: "object"
+    TeamCreateRequest:
+      properties:
+        code:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+        name:
+          maxLength: 255
+          minLength: 0
+          type: "string"
+        parentId:
+          type: "string"
+      required:
+      - "code"
+      - "name"
+      type: "object"
+    TeamMoveRequest:
+      properties:
+        targetParentId:
+          type: "string"
+      required:
+      - "targetParentId"
+      type: "object"
+    TeamResponse:
+      properties:
+        code:
+          type: "string"
+        id:
+          type: "string"
+        isBuiltin:
+          type: "boolean"
+        name:
+          type: "string"
+        parentId:
+          type: "string"
+        path:
+          type: "string"
+      type: "object"
+    TeamTreeNodeResponse:
+      properties:
+        children:
+          items:
+            $ref: "#/components/schemas/TeamTreeNodeResponse"
+          type: "array"
+        code:
+          type: "string"
+        id:
+          type: "string"
+        isBuiltin:
+          type: "boolean"
+        name:
+          type: "string"
+        parentId:
+          type: "string"
+        path:
+          type: "string"
+      type: "object"
+    TeamUpdateRequest:
+      properties:
+        code:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+        name:
+          maxLength: 255
+          minLength: 0
+          type: "string"
+      required:
+      - "code"
+      - "name"
+      type: "object"
+    TenantView:
+      properties:
+        code:
+          type: "string"
+        id:
+          type: "string"
+        name:
+          type: "string"
+        status:
+          type: "string"
+      type: "object"
+    TotpSecondFactorRequest:
+      properties:
+        code:
+          type: "string"
+      type: "object"
+    TotpSetupResponse:
+      properties:
+        otpAuthUri:
+          type: "string"
+        secret:
+          type: "string"
+      type: "object"
+    UpdateUserStatusRequest:
+      properties:
+        status:
+          enum:
+          - "active"
+          - "inactive"
+          type: "string"
+      type: "object"
+    UserDirectoryResponse:
+      properties:
+        displayName:
+          type: "string"
+        id:
+          type: "string"
+        primaryEmail:
+          type: "string"
+        roles:
+          items:
+            type: "string"
+          type: "array"
+        status:
+          enum:
+          - "active"
+          - "inactive"
+          type: "string"
+        teams:
+          items:
+            $ref: "#/components/schemas/TeamBrief"
+          type: "array"
+        username:
+          type: "string"
+      type: "object"
+    UserInfoResponse:
+      properties:
+        avatarUrl:
+          type: "string"
+        displayName:
+          type: "string"
+        ownerTeamId:
+          type: "string"
+        primaryEmail:
+          type: "string"
+        roles:
+          items:
+            type: "string"
+          type: "array"
+        status:
+          enum:
+          - "active"
+          - "inactive"
+          type: "string"
+        userId:
+          type: "string"
+        username:
+          type: "string"
+      type: "object"
+    VisibleCategoriesRequest:
+      properties:
+        subjectUserId:
+          minLength: 1
+          pattern: "[A-Za-z0-9_-]{21}"
+          type: "string"
+        tenantCode:
+          minLength: 1
+          type: "string"
+        views:
+          items:
+            $ref: "#/components/schemas/KbCategoryAclView"
+          maxItems: 500
+          minItems: 0
+          type: "array"
+      required:
+      - "subjectUserId"
+      - "tenantCode"
+      - "views"
+      type: "object"
+    VisibleCategoriesResponse:
+      properties:
+        unfiltered:
+          type: "boolean"
+        visibleCategoryIds:
+          items:
+            format: "int64"
+            type: "integer"
+          type: "array"
+      type: "object"
+info:
+  title: "OpenAPI definition"
+  version: "v0"
+openapi: "3.1.0"
+paths:
+  /api/acl:
+    get:
+      operationId: "aclListEntries"
+      parameters:
+      - in: "query"
+        name: "scopeResourceType"
+        required: false
+        schema:
+          default: "NONE"
+          type: "string"
+      - in: "query"
+        name: "scopeResourceId"
+        required: false
+        schema:
+          default: "0"
+          type: "string"
+      - in: "query"
+        name: "resourceType"
+        required: true
+        schema:
+          enum:
+          - "IAM_USER"
+          - "IAM_TEAM"
+          - "IAM_POSITION"
+          - "IAM_ROLE"
+          - "KB_CATEGORY"
+          - "SYS_CONFIG"
+          - "OAUTH2_CLIENT"
+          type: "string"
+      - in: "query"
+        name: "resourceId"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/AclEntryResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "acl-controller"
+  /api/acl/batch:
+    post:
+      operationId: "aclBatch"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclBatchRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "acl-controller"
+  /api/acl/clear:
+    delete:
+      operationId: "aclClear"
+      parameters:
+      - in: "query"
+        name: "scopeResourceType"
+        required: true
+        schema:
+          type: "string"
+      - in: "query"
+        name: "scopeResourceId"
+        required: true
+        schema:
+          type: "string"
+      - in: "query"
+        name: "resourceType"
+        required: true
+        schema:
+          enum:
+          - "IAM_USER"
+          - "IAM_TEAM"
+          - "IAM_POSITION"
+          - "IAM_ROLE"
+          - "KB_CATEGORY"
+          - "SYS_CONFIG"
+          - "OAUTH2_CLIENT"
+          type: "string"
+      - in: "query"
+        name: "resourceId"
+        required: true
+        schema:
+          type: "string"
+      - in: "query"
+        name: "subjectType"
+        required: true
+        schema:
+          enum:
+          - "USER"
+          - "TEAM"
+          - "CLIENT"
+          type: "string"
+      - in: "query"
+        name: "subjectId"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "acl-controller"
+  /api/acl/deny:
+    post:
+      operationId: "aclDeny"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclDenyRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "acl-controller"
+  /api/acl/grant:
+    post:
+      operationId: "aclGrant"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclGrantRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "acl-controller"
+  /api/acl/internal/cascade/restore:
+    post:
+      operationId: "aclInternalCascadeRestore"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInternalResourceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AclCascadeResponse"
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/cascade/soft-delete:
+    post:
+      operationId: "aclInternalCascadeSoftDelete"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInternalResourceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AclCascadeResponse"
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/invalidate/category-acl-view-changed:
+    post:
+      operationId: "aclInternalInvalidateCategoryAclViewChanged"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInvalidateViewRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/invalidate/resource-deleted:
+    post:
+      operationId: "aclInternalInvalidateResourceDeleted"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInternalResourceRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/invalidate/resource-instance-chain-changed:
+    post:
+      operationId: "aclInternalInvalidateInstanceChainChanged"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInvalidateInstanceChainRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/invalidate/resource-owner-chain-changed:
+    post:
+      operationId: "aclInternalInvalidateOwnerChainChanged"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInvalidateOwnerChainRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/invalidate/resource-restored:
+    post:
+      operationId: "aclInternalInvalidateResourceRestored"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AclInternalResourceRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/internal/sys-admin:
+    get:
+      operationId: "aclInternalSysAdminResolve"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SysAdminResolveResponse"
+          description: "OK"
+      tags:
+      - "acl-internal-controller"
+  /api/acl/kb-root-bootstrap/grant-manager:
+    post:
+      operationId: "aclKbRootBootstrapGrantManager"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KbRootBootstrapGrantRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "acl-kb-root-bootstrap-controller"
+  /api/acl/kb-root-bootstrap/primary-team:
+    get:
+      operationId: "aclKbRootBootstrapPrimaryTeam"
+      parameters:
+      - in: "query"
+        name: "userId"
+        required: true
+        schema:
+          minLength: 1
+          type: "string"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/KbRootBootstrapPrimaryTeamResponse"
+          description: "OK"
+      tags:
+      - "acl-kb-root-bootstrap-controller"
+  /api/acl/resolve:
+    get:
+      operationId: "aclResolve"
+      parameters:
+      - in: "query"
+        name: "resourceType"
+        required: true
+        schema:
+          enum:
+          - "IAM_USER"
+          - "IAM_TEAM"
+          - "IAM_POSITION"
+          - "IAM_ROLE"
+          - "KB_CATEGORY"
+          - "SYS_CONFIG"
+          - "OAUTH2_CLIENT"
+          type: "string"
+      - in: "query"
+        name: "resourceId"
+        required: true
+        schema:
+          type: "string"
+      - in: "query"
+        name: "subjectType"
+        required: true
+        schema:
+          enum:
+          - "USER"
+          - "TEAM"
+          - "CLIENT"
+          type: "string"
+      - in: "query"
+        name: "subjectId"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AclResolveResponse"
+          description: "OK"
+      tags:
+      - "acl-controller"
+    post:
+      operationId: "aclResolveCheck"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResolveResponse"
+          description: "OK"
+      tags:
+      - "acl-resolve-controller"
+  /api/acl/resolve-batch:
+    post:
+      operationId: "aclResolveBatchCheck"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveBatchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                items:
+                  $ref: "#/components/schemas/ResolveResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "acl-resolve-controller"
+  /api/acl/resolve-views:
+    post:
+      operationId: "aclResolveViews"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveViewsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResolveViewsResponse"
+          description: "OK"
+      tags:
+      - "acl-resolve-controller"
+  /api/acl/visible-categories:
+    post:
+      operationId: "aclResolveVisibleCategories"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisibleCategoriesRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VisibleCategoriesResponse"
+          description: "OK"
+      tags:
+      - "acl-resolve-controller"
+  /api/admin/events/sync:
+    post:
+      operationId: "requestSync"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequestRequest"
+        required: true
+      responses:
+        "202":
+          description: "Accepted"
+      tags:
+      - "sync-request-controller"
+  /api/event-subscriptions:
+    delete:
+      operationId: "unregister"
+      parameters:
+      - in: "query"
+        name: "callbackUrl"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "event-subscription-controller"
+    post:
+      operationId: "register"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventSubscriptionRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EventSubscriptionResponse"
+          description: "OK"
+      tags:
+      - "event-subscription-controller"
+  /api/iam/oauth2-clients:
+    get:
+      operationId: "listOauth2Clients"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ClientListResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "client-controller"
+  /api/iam/positions:
+    get:
+      operationId: "list1"
+      parameters:
+      - in: "query"
+        name: "keyword"
+        required: false
+        schema:
+          type: "string"
+      - in: "query"
+        name: "page"
+        required: false
+        schema:
+          default: 1
+          format: "int32"
+          type: "integer"
+      - in: "query"
+        name: "size"
+        required: false
+        schema:
+          default: 20
+          format: "int32"
+          type: "integer"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResultPositionResponse"
+          description: "OK"
+      tags:
+      - "position-controller"
+    post:
+      operationId: "createEndpoint"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PositionCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionResponse"
+          description: "Created"
+      tags:
+      - "position-controller"
+  /api/iam/positions/{id}:
+    delete:
+      operationId: "deleteEndpoint"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "position-controller"
+    get:
+      operationId: "getById"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionResponse"
+          description: "OK"
+      tags:
+      - "position-controller"
+    put:
+      operationId: "updateEndpoint1"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PositionUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionResponse"
+          description: "OK"
+      tags:
+      - "position-controller"
+  /api/iam/register:
+    post:
+      operationId: "registerEndpoint"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+          description: "Created"
+      tags:
+      - "user-controller"
+  /api/iam/roles:
+    get:
+      operationId: "aclListRoles"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/RoleResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "acl-controller"
+    post:
+      operationId: "aclCreateRole"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResponse"
+          description: "Created"
+      tags:
+      - "acl-controller"
+  /api/iam/roles/{id}:
+    delete:
+      operationId: "aclDeleteRole"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "acl-controller"
+  /api/iam/roles/{id}/permissions:
+    put:
+      operationId: "aclUpdateRolePermissions"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleUpdatePermissionsRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "acl-controller"
+  /api/iam/teams:
+    post:
+      operationId: "create1"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamResponse"
+          description: "Created"
+      tags:
+      - "team-controller"
+  /api/iam/teams/tree:
+    get:
+      operationId: "tree"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/TeamTreeNodeResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}:
+    delete:
+      operationId: "delete"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "team-controller"
+    get:
+      operationId: "get"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamResponse"
+          description: "OK"
+      tags:
+      - "team-controller"
+    put:
+      operationId: "update"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamResponse"
+          description: "OK"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}/children:
+    get:
+      operationId: "children"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/TeamResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}/descendants:
+    get:
+      operationId: "descendants"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/TeamResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}/members:
+    get:
+      operationId: "members"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/MemberResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "team-controller"
+    post:
+      operationId: "addMemberEndpoint"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberBindRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberResponse"
+          description: "Created"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}/members/{userId}:
+    delete:
+      operationId: "removeMemberEndpoint"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      - in: "path"
+        name: "userId"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}/members/{userId}/primary:
+    put:
+      operationId: "setPrimaryEndpoint"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      - in: "path"
+        name: "userId"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "team-controller"
+  /api/iam/teams/{id}/move:
+    put:
+      operationId: "move"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamMoveRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "team-controller"
+  /api/iam/tenants:
+    get:
+      operationId: "listTenants"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/TenantView"
+                type: "array"
+          description: "OK"
+      tags:
+      - "directory-lookup-controller"
+  /api/iam/tenants/{code}:
+    get:
+      operationId: "findTenant"
+      parameters:
+      - in: "path"
+        name: "code"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantView"
+          description: "OK"
+      tags:
+      - "directory-lookup-controller"
+  /api/iam/tenants/{tenantCode}/users:
+    get:
+      operationId: "listTenantUsers"
+      parameters:
+      - in: "path"
+        name: "tenantCode"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UserDirectoryResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "directory-lookup-controller"
+  /api/iam/userinfo:
+    get:
+      operationId: "userinfo"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfoResponse"
+          description: "OK"
+      tags:
+      - "user-controller"
+  /api/iam/users:
+    get:
+      operationId: "list2"
+      parameters:
+      - in: "query"
+        name: "keyword"
+        required: false
+        schema:
+          type: "string"
+      - in: "query"
+        name: "status"
+        required: false
+        schema:
+          enum:
+          - "active"
+          - "inactive"
+          type: "string"
+      - in: "query"
+        name: "page"
+        required: false
+        schema:
+          default: 1
+          format: "int32"
+          type: "integer"
+      - in: "query"
+        name: "size"
+        required: false
+        schema:
+          default: 20
+          format: "int32"
+          type: "integer"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResultUserDirectoryResponse"
+          description: "OK"
+      tags:
+      - "user-controller"
+  /api/iam/users/by-ids:
+    get:
+      operationId: "findUsersByIds"
+      parameters:
+      - in: "query"
+        name: "tenantCode"
+        required: true
+        schema:
+          type: "string"
+      - in: "query"
+        name: "ids"
+        required: true
+        schema:
+          items:
+            type: "string"
+          type: "array"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UserDirectoryResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "directory-lookup-controller"
+  /api/iam/users/invite:
+    post:
+      operationId: "inviteEndpoint"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: "string"
+                type: "object"
+          description: "OK"
+      tags:
+      - "user-controller"
+  /api/iam/users/invite/accept:
+    post:
+      operationId: "inviteAccept"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteAcceptRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+          description: "Created"
+      tags:
+      - "user-controller"
+  /api/iam/users/me/permissions:
+    get:
+      operationId: "myPermissions"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyPermissionsResponse"
+          description: "OK"
+      tags:
+      - "user-controller"
+  /api/iam/users/{id}:
+    delete:
+      operationId: "deleteUser"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "user-controller"
+    get:
+      operationId: "get2"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDirectoryResponse"
+          description: "OK"
+      tags:
+      - "user-controller"
+  /api/iam/users/{id}/reset-password:
+    post:
+      operationId: "resetPasswordEndpoint"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResetPasswordResponse"
+          description: "OK"
+      tags:
+      - "user-controller"
+  /api/iam/users/{id}/status:
+    put:
+      operationId: "updateStatus"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserStatusRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "user-controller"
+  /api/ping:
+    get:
+      operationId: "ping"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PingResponse"
+          description: "OK"
+      tags:
+      - "ping-controller"
+  /api/platform/password/change:
+    post:
+      operationId: "changePassword"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "platform-admin-login-controller"
+  /api/platform/provisioning/requests:
+    get:
+      operationId: "list"
+      parameters:
+      - in: "query"
+        name: "status"
+        required: false
+        schema:
+          enum:
+          - "pending"
+          - "approved"
+          - "rejected"
+          - "in_progress"
+          - "completed"
+          - "failed"
+          type: "string"
+      - in: "query"
+        name: "requestType"
+        required: false
+        schema:
+          enum:
+          - "create_tenant"
+          - "resize_storage"
+          - "change_plan"
+          - "purge_data"
+          - "toggle_status"
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ProvisioningResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "provisioning-controller"
+    post:
+      operationId: "create"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProvisioningRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProvisioningResponse"
+          description: "Created"
+      tags:
+      - "provisioning-controller"
+  /api/platform/provisioning/requests/{id}:
+    get:
+      operationId: "get_1"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProvisioningResponse"
+          description: "OK"
+      tags:
+      - "provisioning-controller"
+  /api/platform/provisioning/requests/{id}/approve:
+    put:
+      operationId: "approve"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProvisioningResponse"
+          description: "OK"
+      tags:
+      - "provisioning-controller"
+  /api/platform/provisioning/requests/{id}/reject:
+    put:
+      operationId: "reject"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProvisioningResponse"
+          description: "OK"
+      tags:
+      - "provisioning-controller"
+  /api/platform/totp/bind:
+    post:
+      operationId: "bindTotp"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BindTotpRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BindTotpResponse"
+          description: "OK"
+      tags:
+      - "platform-admin-login-controller"
+  /api/platform/totp/setup:
+    get:
+      operationId: "setupTotp"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TotpSetupResponse"
+          description: "OK"
+      tags:
+      - "platform-admin-login-controller"
+  /api/system/config/platform:
+    get:
+      operationId: "listEndpoint1"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PlatformConfigResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "platform-config-controller"
+  /api/system/config/platform/{configKey}:
+    put:
+      operationId: "updateEndpoint"
+      parameters:
+      - in: "path"
+        name: "configKey"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlatformConfigUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformConfigResponse"
+          description: "OK"
+      tags:
+      - "platform-config-controller"
+  /devtools/provisioning/tenant:
+    post:
+      operationId: "provisionTenant"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDevtoolsTenantRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevtoolsProvisionTenantResponse"
+          description: "Created"
+      tags:
+      - "devtools-identity-provision-controller"
+  /error:
+    delete:
+      operationId: "handleError_3"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+    get:
+      operationId: "handleError"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+    head:
+      operationId: "handleError_5"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+    options:
+      operationId: "handleError_6"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+    patch:
+      operationId: "handleError_4"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+    post:
+      operationId: "handleError_1"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+    put:
+      operationId: "handleError_2"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "OK"
+      tags:
+      - "global-error-controller"
+  /idp/api/branding:
+    get:
+      operationId: "branding"
+      parameters:
+      - in: "query"
+        name: "tenantCode"
+        required: false
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: "string"
+          description: "OK"
+      tags:
+      - "idp-branding-controller"
+  /idp/api/login:
+    post:
+      operationId: "login"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdpLoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: "object"
+          description: "OK"
+      tags:
+      - "idp-login-controller"
+  /idp/api/login/totp:
+    post:
+      operationId: "verify"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TotpSecondFactorRequest"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+      tags:
+      - "totp-second-factor-controller"
+  /idp/login:
+    get:
+      operationId: "loginPage"
+      parameters:
+      - in: "query"
+        name: "csrfToken"
+        required: true
+        schema:
+          $ref: "#/components/schemas/CsrfToken"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: "string"
+          description: "OK"
+      tags:
+      - "idp-login-controller"
+servers:
+- description: "Generated server url"
+  url: "http://localhost:8080"

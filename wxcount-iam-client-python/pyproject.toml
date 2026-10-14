@@ -1,0 +1,20 @@
+[project]
+name = "wxcount-iam-client"
+version = "0.2.16"
+description = "wxcount-iam management-plane Python client (openapi-generator full codegen)"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Yiting Qiang" }]
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.7",
+    "python-dateutil>=2.8",
+    "typing-extensions>=4.8",
+    "urllib3>=2.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["wxcount_iam_client*"]
+
+[tool.ruff]
+extend-exclude = ["wxcount_iam_client"]   # 生成的代码不做 lint

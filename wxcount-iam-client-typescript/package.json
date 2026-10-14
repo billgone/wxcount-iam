@@ -1,0 +1,20 @@
+{
+  "name": "@wxcount/iam-client",
+  "version": "0.2.16",
+  "private": false,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "publishConfig": {
+    "registry": "https://gitea2.wxcount.com/api/packages/public/npm/"
+  }
+}

@@ -13,7 +13,11 @@ replay_pid*
 __pycache__/
 .mypy_cache/
 
+*.egg-info/
+dist/
+
 deploy/logs/
 
 /venv/
 /tools/*
+!/tools/openapi-templates/
