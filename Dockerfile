@@ -7,7 +7,7 @@ FROM bellsoft/liberica-openjdk-debian:25
 
 WORKDIR /app
 
-COPY wxcount-iam-app/target/*-exec.jar /app/app.jar
+COPY wxcount-iam-app/target/docker/app.jar /app/app.jar
 
 RUN groupadd --gid 1000 wxcount-iam \
     && useradd --uid 1000 --gid wxcount-iam --create-home --shell /usr/sbin/nologin wxcount-iam
