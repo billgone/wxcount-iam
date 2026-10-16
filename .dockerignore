@@ -1,13 +1,18 @@
-# 构建上下文收窄（Dockerfile 薄形态只消费宿主构建的 exec jar）：排除构建产物、日志、
-# 部署资产等一切无关内容——上下文越小构建越快。唯一例外 wxcount-iam-app 的
-# *-exec.jar（COPY 进镜像的构建前置，见 Dockerfile 头注释；否定重包含要求父目录
-# 本身未被排除，故用 `**/target/*` 而非 `**/target`）。
+# 构建上下文收窄（Dockerfile 薄形态只消费宿主构建并 staging 的 app.jar）：排除构建产物、
+# 日志、部署资产等一切无关内容——上下文越小构建越快。唯一例外 wxcount-iam-app staging
+# 出的固定名 app.jar（build-image.py 先把当前版本 exec jar 复制到 target/docker/app.jar，
+# Dockerfile COPY 它——见 Dockerfile 头注释）。否定重包含要求父目录本身未被排除，故先
+# 否定 `docker` 目录再否定其中文件，且用 `**/target/*` 而非 `**/target`。
+# ⚠️ 此清单必须与 Dockerfile 的 COPY 源保持一致——改 COPY 源时同步这里
+# （2026-10-16 教训：COPY 改 target/docker/app.jar 后本文件仍只放行 *-exec.jar，
+# 上下文缺文件 → docker build "not found"，发布 job Images 阶段失败）。
 .git
 .mypy_cache
 logs
 deploy
 **/target/*
-!wxcount-iam-app/target/*-exec.jar
+!wxcount-iam-app/target/docker
+!wxcount-iam-app/target/docker/app.jar
 **/.flattened-pom.xml
 *.log
 LICENSE
