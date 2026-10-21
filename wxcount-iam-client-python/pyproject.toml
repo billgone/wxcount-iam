@@ -1,6 +1,6 @@
 [project]
 name = "wxcount-iam-client"
-version = "0.2.18"
+version = "0.2.19"
 description = "wxcount-iam management-plane Python client (openapi-generator full codegen)"
 readme = "README.md"
 license = "MIT"
