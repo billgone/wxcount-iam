@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Yiting Qiang
+ * SPDX-License-Identifier: MIT
+ */
 package com.wxcount.iam.core.framework.condition;
 
 import java.lang.annotation.Documented;

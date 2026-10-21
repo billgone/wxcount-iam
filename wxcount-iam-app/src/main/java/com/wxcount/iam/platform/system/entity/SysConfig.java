@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Yiting Qiang
+ * SPDX-License-Identifier: MIT
+ */
 package com.wxcount.iam.platform.system.entity;
 
 import com.wxcount.iam.core.framework.data.BaseEntity;

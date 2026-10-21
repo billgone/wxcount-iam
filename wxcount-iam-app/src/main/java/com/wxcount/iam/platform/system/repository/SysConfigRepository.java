@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Yiting Qiang
+ * SPDX-License-Identifier: MIT
+ */
 package com.wxcount.iam.platform.system.repository;
 
 import com.wxcount.iam.platform.system.entity.SysConfig;

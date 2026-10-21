@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Yiting Qiang
+ * SPDX-License-Identifier: MIT
+ */
 package com.wxcount.iam.platform.workflow;
 
 import com.wxcount.iam.core.framework.condition.ConditionalOnTenantRouting;
