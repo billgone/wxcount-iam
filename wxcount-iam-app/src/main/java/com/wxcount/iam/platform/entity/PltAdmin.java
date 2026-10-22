@@ -46,6 +46,9 @@ public class PltAdmin extends BaseEntity {
   @Column(name = "status", nullable = false, length = 32)
   private String status = "active";
 
+  @Column(name = "role", nullable = false, length = 32)
+  private String role = PltAdminRole.SUPER_ADMIN.name();
+
   @Column(name = "last_login_at")
   private OffsetDateTime lastLoginAt;
 
@@ -121,6 +124,14 @@ public class PltAdmin extends BaseEntity {
 
   public void setStatus(String status) {
     this.status = status;
+  }
+
+  public PltAdminRole getPltAdminRole() {
+    return PltAdminRole.parse(role);
+  }
+
+  public void setPltAdminRole(PltAdminRole r) {
+    this.role = r == null ? PltAdminRole.ADMIN.name() : r.name();
   }
 
   public OffsetDateTime getLastLoginAt() {

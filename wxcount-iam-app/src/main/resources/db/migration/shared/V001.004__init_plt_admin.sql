@@ -13,6 +13,7 @@ CREATE TABLE plt_admin (
     totp_recovery_codes   JSONB,       -- 一次性恢复码数组
 
     status                VARCHAR(32)  NOT NULL DEFAULT 'active',
+    role                  VARCHAR(32)  NOT NULL DEFAULT 'SUPER_ADMIN',
     last_login_at         TIMESTAMP,
 
     created_at            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

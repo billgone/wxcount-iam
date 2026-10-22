@@ -108,6 +108,29 @@ class PltAdminTest {
   }
 
   @Test
+  @DisplayName("getPltAdminRole: 默认 SUPER_ADMIN")
+  void testGetPltAdminRoleDefault() {
+    PltAdmin admin = new PltAdmin();
+    assertEquals(PltAdminRole.SUPER_ADMIN, admin.getPltAdminRole());
+  }
+
+  @Test
+  @DisplayName("setPltAdminRole/getPltAdminRole: 正确设置和获取")
+  void testSetGetPltAdminRole() {
+    PltAdmin admin = new PltAdmin();
+    admin.setPltAdminRole(PltAdminRole.OPERATOR);
+    assertEquals(PltAdminRole.OPERATOR, admin.getPltAdminRole());
+  }
+
+  @Test
+  @DisplayName("setPltAdminRole(null): 回落 ADMIN")
+  void testSetPltAdminRoleNull() {
+    PltAdmin admin = new PltAdmin();
+    admin.setPltAdminRole(null);
+    assertEquals(PltAdminRole.ADMIN, admin.getPltAdminRole());
+  }
+
+  @Test
   @DisplayName("getLastLoginAt/setLastLoginAt: 正确设置和获取")
   void testGetSetLastLoginAt() {
     PltAdmin admin = new PltAdmin();
