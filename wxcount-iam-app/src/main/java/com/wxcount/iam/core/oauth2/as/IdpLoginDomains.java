@@ -15,6 +15,8 @@ public final class IdpLoginDomains {
 
   public static final String PLATFORM_ADMIN_ROLE = "PLATFORM_ADMIN";
 
+  public static final String ADMIN_ID_CLAIM = "admin_id";
+
   public static boolean isPlatformPrincipal(String principalName) {
     return principalName != null && principalName.startsWith(PLATFORM_PRINCIPAL_PREFIX);
   }

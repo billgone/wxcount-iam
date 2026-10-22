@@ -9,12 +9,14 @@ import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.exception.SystemException;
 import com.wxcount.framework.tenant.TenantContext;
 import com.wxcount.framework.tenant.TenantContextNotSetException;
+import com.wxcount.iam.core.acl.MyPermissionsService;
 import com.wxcount.iam.core.acl.PermissionCode;
 import com.wxcount.iam.core.entity.IamUser;
 import com.wxcount.iam.core.repository.IamUserRepository;
 import com.wxcount.iam.sdk.error.IamErrorCode;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.jose.jws.JwsAlgorithm;
@@ -44,17 +46,21 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
 
   private final IamUserRepository userRepository;
 
-  private final com.wxcount.iam.core.acl.MyPermissionsService myPermissionsService;
+  private final MyPermissionsService myPermissionsService;
 
   private final TenantContext tenantContext;
 
+  private final ObjectProvider<PlatformAdminClaimsSource> platformClaimsSources;
+
   public IdpTokenCustomizer(
       IamUserRepository userRepository,
-      com.wxcount.iam.core.acl.MyPermissionsService myPermissionsService,
-      TenantContext tenantContext) {
+      MyPermissionsService myPermissionsService,
+      TenantContext tenantContext,
+      ObjectProvider<PlatformAdminClaimsSource> platformClaimsSources) {
     this.userRepository = userRepository;
     this.myPermissionsService = myPermissionsService;
     this.tenantContext = tenantContext;
+    this.platformClaimsSources = platformClaimsSources;
   }
 
   @Override
@@ -91,13 +97,7 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
     if (IdpLoginDomains.isPlatformPrincipal(ctx.getPrincipal().getName())) {
       JwtClaimsSet.Builder claims = ctx.getClaims();
       claims.claim(TENANT_CLAIM, "");
-      claims.claim(ROLES_CLAIM, List.of(PLATFORM_ADMIN_ROLE));
-      if (log.isDebugEnabled()) {
-        log.debug(
-            "[idp-token-customizer] platform token principal={} client={}",
-            ctx.getPrincipal().getName(),
-            ctx.getRegisteredClient().getClientId());
-      }
+      applyPlatformAdminClaims(ctx, claims);
       return;
     }
 
@@ -109,6 +109,34 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
         ctx.getRegisteredClient().getClientSettings().getSetting(IdpClientSeed.SETTING_AUDIENCE);
     if (audience != null) {
       ctx.getClaims().audience(List.of(audience));
+    }
+  }
+
+  private void applyPlatformAdminClaims(JwtEncodingContext ctx, JwtClaimsSet.Builder claims) {
+    String principal = ctx.getPrincipal().getName();
+    String adminUsername = IdpLoginDomains.platformAdminUsername(principal);
+    PlatformAdminClaimsSource source = platformClaimsSources.getIfAvailable();
+    PlatformAdminClaimsSource.PlatformAdminClaimValues values =
+        source == null ? null : source.claimValues(adminUsername);
+    if (values == null) {
+      log.warn(
+          "[idp-token-customizer] platform claims unavailable (source not wired or row not found),"
+              + " principal={} client={}, falling back to roles=[{}] only",
+          principal,
+          ctx.getRegisteredClient().getClientId(),
+          PLATFORM_ADMIN_ROLE);
+      claims.claim(ROLES_CLAIM, List.of(PLATFORM_ADMIN_ROLE));
+      return;
+    }
+    claims.claim(ROLES_CLAIM, List.of(PLATFORM_ADMIN_ROLE, values.roleName()));
+    claims.claim(IdpLoginDomains.ADMIN_ID_CLAIM, values.adminId());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[idp-token-customizer] platform token principal={} role={} adminId={} client={}",
+          principal,
+          values.roleName(),
+          values.adminId(),
+          ctx.getRegisteredClient().getClientId());
     }
   }
 
