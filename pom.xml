@@ -148,6 +148,8 @@
                                 <exclude>**/build/**</exclude>
                                 <exclude>**/venv/**</exclude>
                                 <exclude>**/__pycache__/**</exclude>
+
+                                <exclude>**/tools/**</exclude>
                                 <exclude>env.py</exclude>
                                 <exclude>wxcount-iam-client-python/wxcount_iam_client/**</exclude>
                                 <exclude>wxcount-iam-client-typescript/src/**</exclude>
