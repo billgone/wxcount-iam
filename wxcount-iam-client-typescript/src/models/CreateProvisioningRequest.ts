@@ -16,8 +16,6 @@ export interface CreateProvisioningRequest {
 
     requestType: CreateProvisioningRequestRequestTypeEnum;
 
-    requestedByAdminId: number;
-
     tenantCode: string;
 
     tenantName: string;
@@ -35,7 +33,6 @@ export type CreateProvisioningRequestRequestTypeEnum = typeof CreateProvisioning
 export function instanceOfCreateProvisioningRequest(value: object): value is CreateProvisioningRequest {
     const v = value as Record<string, unknown>;
     if (!('requestType' in value) || v['requestType'] === undefined) return false;
-    if (!('requestedByAdminId' in value) || v['requestedByAdminId'] === undefined) return false;
     if (!('tenantCode' in value) || v['tenantCode'] === undefined) return false;
     if (!('tenantName' in value) || v['tenantName'] === undefined) return false;
     return true;
@@ -53,7 +50,6 @@ export function CreateProvisioningRequestFromJSONTyped(json: any, ignoreDiscrimi
 
         'payload': json['payload'] == null ? undefined : JsonNodeFromJSON(json['payload']),
         'requestType': json['requestType'],
-        'requestedByAdminId': json['requestedByAdminId'],
         'tenantCode': json['tenantCode'],
         'tenantName': json['tenantName'],
     };
@@ -72,7 +68,6 @@ export function CreateProvisioningRequestToJSONTyped(value?: CreateProvisioningR
 
         'payload': JsonNodeToJSON(value['payload']),
         'requestType': value['requestType'],
-        'requestedByAdminId': value['requestedByAdminId'],
         'tenantCode': value['tenantCode'],
         'tenantName': value['tenantName'],
     };

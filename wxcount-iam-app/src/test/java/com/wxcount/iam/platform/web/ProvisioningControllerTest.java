@@ -8,19 +8,26 @@ import com.wxcount.common.json.JacksonHelper;
 import com.wxcount.framework.tenant.TenantContext;
 import com.wxcount.framework.web.FrameworkExceptionProperties;
 import com.wxcount.framework.web.GlobalExceptionHandler;
+import com.wxcount.iam.platform.auth.PltAdminJwtSupport;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.RequestType;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
 import com.wxcount.iam.platform.service.ProvisioningFacade;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -38,33 +45,47 @@ class ProvisioningControllerTest {
   @Mock private ProvisioningFacade provisioningFacade;
   @Mock private TenantContext tenantContext;
 
-  @InjectMocks private ProvisioningController controller;
+  private ProvisioningController controller;
 
   @BeforeEach
   void setUp() {
 
+    controller = new ProvisioningController(provisioningFacade, new PltAdminJwtSupport());
+
     FrameworkExceptionProperties props = new FrameworkExceptionProperties();
     mockMvc =
         MockMvcBuilders.standaloneSetup(controller)
+
+            .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
             .setControllerAdvice(
                 new GlobalExceptionHandler(JacksonHelper.DEFAULT, props, tenantContext, null))
             .build();
   }
 
-  @Test
-  @DisplayName(
-      "POST /api/platform/provisioning/requests - requestedByAdminId 为空 → 400 (Bean Validation)")
-  void create_nullAdminId_returns400() throws Exception {
-    mockMvc
-        .perform(
-            post("/api/platform/provisioning/requests")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                    {"tenantCode":"guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
-                    """))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
+  private static RequestPostProcessor authentication(
+      org.springframework.security.core.Authentication authentication) {
+    return request -> {
+      SecurityContextHolder.getContext().setAuthentication(authentication);
+      return request;
+    };
+  }
+
+  @org.junit.jupiter.api.AfterEach
+  void clearSecurityContext() {
+    SecurityContextHolder.clearContext();
+  }
+
+  private static JwtAuthenticationToken platformToken(Long adminId, String role) {
+    Jwt.Builder builder =
+        Jwt.withTokenValue("test-token")
+            .header("alg", "RS256")
+            .subject("platform:it-admin")
+            .claim("tenant", "")
+            .claim("roles", List.of("PLATFORM_ADMIN", role));
+    if (adminId != null) {
+      builder.claim("admin_id", adminId);
+    }
+    return new JwtAuthenticationToken(builder.build(), AuthorityUtils.NO_AUTHORITIES);
   }
 
   @Test
@@ -73,10 +94,11 @@ class ProvisioningControllerTest {
     mockMvc
         .perform(
             post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(5L, "ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"requestedByAdminId":1,"tenantCode":"","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"","tenantName":"Guolian","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -88,10 +110,11 @@ class ProvisioningControllerTest {
     mockMvc
         .perform(
             post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(5L, "ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"requestedByAdminId":1,"tenantCode":"Guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"Guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -106,17 +129,18 @@ class ProvisioningControllerTest {
     request.setTenantName("ABC");
     request.setRequestType(RequestType.CREATE_TENANT);
     request.setStatus(Status.PENDING);
-    request.setRequestedByAdminId(1L);
+    request.setRequestedByAdminId(5L);
     when(provisioningFacade.createProvisioningRequest(any(), any(), any(), any(), any()))
         .thenReturn(request);
 
     mockMvc
         .perform(
             post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(5L, "ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"requestedByAdminId":1,"tenantCode":"abc_123","tenantName":"ABC","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"abc_123","tenantName":"ABC","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.tenantCode").value("abc_123"))
@@ -129,10 +153,11 @@ class ProvisioningControllerTest {
     mockMvc
         .perform(
             post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(5L, "ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"requestedByAdminId":1,"tenantCode":"guolian","tenantName":"","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"guolian","tenantName":"","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -144,10 +169,11 @@ class ProvisioningControllerTest {
     mockMvc
         .perform(
             post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(5L, "ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"requestedByAdminId":1,"tenantCode":"guolian","tenantName":"Guolian"}
+                    {"tenantCode":"guolian","tenantName":"Guolian"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -161,7 +187,7 @@ class ProvisioningControllerTest {
     request.setTenantCode("guolian");
     request.setRequestType(RequestType.CREATE_TENANT);
     request.setStatus(Status.PENDING);
-    request.setRequestedByAdminId(1L);
+    request.setRequestedByAdminId(5L);
 
     when(provisioningFacade.createProvisioningRequest(any(), any(), any(), any(), any()))
         .thenReturn(request);
@@ -169,12 +195,55 @@ class ProvisioningControllerTest {
     mockMvc
         .perform(
             post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(5L, "ADMIN")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"requestedByAdminId":1,"tenantCode":"guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.id").value(1));
+  }
+
+  @Test
+  @DisplayName(
+      "POST /api/platform/provisioning/requests - token 缺 admin_id claim（存量 token）→ 401 PLT-5037")
+  void create_adminIdClaimMissing_returns401() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(null, "ADMIN")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"tenantCode":"guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    """))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("PLT-5037"));
+  }
+
+  @Test
+  @DisplayName("POST /api/platform/provisioning/requests - OPERATOR 角色可建单（建单不限角色；审批才限 ADMIN+）")
+  void create_operatorRoleAllowed_returns201() throws Exception {
+    PltProvisioningRequest request = new PltProvisioningRequest();
+    request.setId(3L);
+    request.setTenantCode("ops_created");
+    request.setRequestType(RequestType.CREATE_TENANT);
+    request.setStatus(Status.PENDING);
+    request.setRequestedByAdminId(42L);
+    when(provisioningFacade.createProvisioningRequest(any(), any(), any(), any(), any()))
+        .thenReturn(request);
+
+    mockMvc
+        .perform(
+            post("/api/platform/provisioning/requests")
+                .with(authentication(platformToken(42L, "OPERATOR")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"tenantCode":"ops_created","tenantName":"Ops Created","requestType":"CREATE_TENANT"}
+                    """))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.id").value(3));
   }
 }

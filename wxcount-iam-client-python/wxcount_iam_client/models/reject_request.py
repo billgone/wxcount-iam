@@ -5,7 +5,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -13,9 +13,8 @@ from pydantic_core import to_jsonable_python
 
 class RejectRequest(BaseModel):
      # noqa: E501
-    processed_by_admin_id: Optional[StrictInt] = Field(default=None, alias="processedByAdminId")
     reason: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["processedByAdminId", "reason"]
+    __properties: ClassVar[List[str]] = ["reason"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -59,7 +58,6 @@ class RejectRequest(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "processedByAdminId": obj.get("processedByAdminId"),
             "reason": obj.get("reason")
         })
         return _obj

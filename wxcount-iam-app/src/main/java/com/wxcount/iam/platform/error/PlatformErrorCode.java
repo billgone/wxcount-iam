@@ -47,7 +47,13 @@ public enum PlatformErrorCode implements StandardErrorCode {
 
   CANNOT_DISABLE_SELF("PLT", 5033, "plt.admin.cannot_disable_self", 400),
 
-  ROLE_REQUIRED_SUPER("PLT", 5034, "plt.admin.role_required_super", 403);
+  ROLE_REQUIRED_SUPER("PLT", 5034, "plt.admin.role_required_super", 403),
+
+  APPROVER_SAME_AS_REQUESTER("PLT", 5035, "plt.prov.approver_same_as_requester", 403),
+
+  ROLE_REQUIRED_ADMIN("PLT", 5036, "plt.admin.role_required_admin", 403),
+
+  ADMIN_ID_CLAIM_MISSING("PLT", 5037, "plt.admin.admin_id_claim_missing", 401);
 
   private final String modulePrefix;
   private final int sequence;

@@ -244,12 +244,6 @@ components:
         username:
           type: "string"
       type: "object"
-    ApproveRequest:
-      properties:
-        processedByAdminId:
-          format: "int64"
-          type: "integer"
-      type: "object"
     BindTotpRequest:
       properties:
         secret:
@@ -346,9 +340,6 @@ components:
           - "purge_data"
           - "toggle_status"
           type: "string"
-        requestedByAdminId:
-          format: "int64"
-          type: "integer"
         tenantCode:
           minLength: 1
           pattern: "^[a-z][a-z0-9_]{0,63}$"
@@ -358,7 +349,6 @@ components:
           type: "string"
       required:
       - "requestType"
-      - "requestedByAdminId"
       - "tenantCode"
       - "tenantName"
       type: "object"
@@ -809,9 +799,6 @@ components:
       type: "object"
     RejectRequest:
       properties:
-        processedByAdminId:
-          format: "int64"
-          type: "integer"
         reason:
           type: "string"
       type: "object"
@@ -2529,11 +2516,6 @@ paths:
         schema:
           format: "int64"
           type: "integer"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ApproveRequest"
       responses:
         "200":
           content:

@@ -3,11 +3,6 @@
 
 import * as runtime from '../runtime';
 import {
-    type ApproveRequest,
-    ApproveRequestFromJSON,
-    ApproveRequestToJSON,
-} from '../models/ApproveRequest';
-import {
     type CreateProvisioningRequest,
     CreateProvisioningRequestFromJSON,
     CreateProvisioningRequestToJSON,
@@ -23,9 +18,8 @@ import {
     RejectRequestToJSON,
 } from '../models/RejectRequest';
 
-export interface ProvisioningControllerApiApproveOperationRequest {
+export interface ProvisioningControllerApiApproveRequest {
     id: number;
-    approveRequest?: ApproveRequest;
 }
 
 export interface ProvisioningControllerApiCreateRequest {
@@ -48,7 +42,7 @@ export interface ProvisioningControllerApiRejectOperationRequest {
 
 export class ProvisioningControllerApi extends runtime.BaseAPI {
 
-    async approveRequestOpts(requestParameters: ProvisioningControllerApiApproveOperationRequest): Promise<runtime.RequestOpts> {
+    async approveRequestOpts(requestParameters: ProvisioningControllerApiApproveRequest): Promise<runtime.RequestOpts> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -60,8 +54,6 @@ export class ProvisioningControllerApi extends runtime.BaseAPI {
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        headerParameters['Content-Type'] = 'application/json';
-
         let urlPath = `/api/platform/provisioning/requests/{id}/approve`;
         urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
 
@@ -70,18 +62,17 @@ export class ProvisioningControllerApi extends runtime.BaseAPI {
             method: 'PUT',
             headers: headerParameters,
             query: queryParameters,
-            body: ApproveRequestToJSON(requestParameters['approveRequest']),
         };
     }
 
-    async approveRaw(requestParameters: ProvisioningControllerApiApproveOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProvisioningResponse>> {
+    async approveRaw(requestParameters: ProvisioningControllerApiApproveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProvisioningResponse>> {
         const requestOptions = await this.approveRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => ProvisioningResponseFromJSON(jsonValue));
     }
 
-    async approve(requestParameters: ProvisioningControllerApiApproveOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProvisioningResponse> {
+    async approve(requestParameters: ProvisioningControllerApiApproveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProvisioningResponse> {
         const response = await this.approveRaw(requestParameters, initOverrides);
         return await response.value();
     }

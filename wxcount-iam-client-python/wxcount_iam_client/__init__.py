@@ -45,7 +45,6 @@ __all__ = [
     "AclInvalidateViewRequest",
     "AclResolveResponse",
     "AdminResponse",
-    "ApproveRequest",
     "BindTotpRequest",
     "BindTotpResponse",
     "ChangePasswordRequest",
@@ -153,7 +152,6 @@ from wxcount_iam_client.models.acl_invalidate_owner_chain_request import AclInva
 from wxcount_iam_client.models.acl_invalidate_view_request import AclInvalidateViewRequest as AclInvalidateViewRequest
 from wxcount_iam_client.models.acl_resolve_response import AclResolveResponse as AclResolveResponse
 from wxcount_iam_client.models.admin_response import AdminResponse as AdminResponse
-from wxcount_iam_client.models.approve_request import ApproveRequest as ApproveRequest
 from wxcount_iam_client.models.bind_totp_request import BindTotpRequest as BindTotpRequest
 from wxcount_iam_client.models.bind_totp_response import BindTotpResponse as BindTotpResponse
 from wxcount_iam_client.models.change_password_request import ChangePasswordRequest as ChangePasswordRequest

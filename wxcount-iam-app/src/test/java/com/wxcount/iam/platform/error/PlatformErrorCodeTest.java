@@ -7,6 +7,7 @@ package com.wxcount.iam.platform.error;
 import com.wxcount.common.error.ErrorCodeRegistry;
 import com.wxcount.common.exception.BusinessException;
 import com.wxcount.common.exception.SystemException;
+import com.wxcount.common.exception.UnauthorizedException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -244,13 +245,47 @@ class PlatformErrorCodeTest {
   }
 
   @Test
-  @DisplayName("Task 4 后共 20 个错误码，全部 PLT-\\d{4} 格式")
+  @DisplayName("Task 5 后共 23 个错误码，全部 PLT-\\d{4} 格式")
   void allCodesMatchFormat() {
-    assertEquals(20, PlatformErrorCode.values().length);
+    assertEquals(23, PlatformErrorCode.values().length);
     for (PlatformErrorCode c : PlatformErrorCode.values()) {
       assertTrue(c.code().matches("PLT-\\d{4}"), "code 必须匹配 PLT-\\d{4} 格式：" + c.code());
       assertEquals("PLT", c.modulePrefix(), "modulePrefix 必须为 PLT");
       assertTrue(c.messageKey().startsWith("plt."), "messageKey 必须以 plt. 开头：" + c.messageKey());
     }
+  }
+
+  @Test
+  @DisplayName("PLT-5035 APPROVER_SAME_AS_REQUESTER：403 Forbidden（四眼原则）")
+  void approverSameAsRequester() {
+    assertEquals("PLT-5035", PlatformErrorCode.APPROVER_SAME_AS_REQUESTER.code());
+    assertEquals(403, PlatformErrorCode.APPROVER_SAME_AS_REQUESTER.httpStatus());
+    assertEquals(
+        "plt.prov.approver_same_as_requester",
+        PlatformErrorCode.APPROVER_SAME_AS_REQUESTER.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5035"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.APPROVER_SAME_AS_REQUESTER));
+  }
+
+  @Test
+  @DisplayName("PLT-5036 ROLE_REQUIRED_ADMIN：403 Forbidden")
+  void roleRequiredAdmin() {
+    assertEquals("PLT-5036", PlatformErrorCode.ROLE_REQUIRED_ADMIN.code());
+    assertEquals(403, PlatformErrorCode.ROLE_REQUIRED_ADMIN.httpStatus());
+    assertEquals(
+        "plt.admin.role_required_admin", PlatformErrorCode.ROLE_REQUIRED_ADMIN.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5036"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.ROLE_REQUIRED_ADMIN));
+  }
+
+  @Test
+  @DisplayName("PLT-5037 ADMIN_ID_CLAIM_MISSING：401 Unauthorized")
+  void adminIdClaimMissing() {
+    assertEquals("PLT-5037", PlatformErrorCode.ADMIN_ID_CLAIM_MISSING.code());
+    assertEquals(401, PlatformErrorCode.ADMIN_ID_CLAIM_MISSING.httpStatus());
+    assertEquals(
+        "plt.admin.admin_id_claim_missing", PlatformErrorCode.ADMIN_ID_CLAIM_MISSING.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5037"));
+    assertDoesNotThrow(() -> new UnauthorizedException(PlatformErrorCode.ADMIN_ID_CLAIM_MISSING));
   }
 }

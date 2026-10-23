@@ -12,7 +12,6 @@ from wxcount_iam_client.models.acl_invalidate_owner_chain_request import AclInva
 from wxcount_iam_client.models.acl_invalidate_view_request import AclInvalidateViewRequest
 from wxcount_iam_client.models.acl_resolve_response import AclResolveResponse
 from wxcount_iam_client.models.admin_response import AdminResponse
-from wxcount_iam_client.models.approve_request import ApproveRequest
 from wxcount_iam_client.models.bind_totp_request import BindTotpRequest
 from wxcount_iam_client.models.bind_totp_response import BindTotpResponse
 from wxcount_iam_client.models.change_password_request import ChangePasswordRequest

@@ -5,7 +5,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from wxcount_iam_client.models.json_node import JsonNode
@@ -17,10 +17,9 @@ class CreateProvisioningRequest(BaseModel):
      # noqa: E501
     payload: Optional[JsonNode] = None
     request_type: StrictStr = Field(alias="requestType")
-    requested_by_admin_id: StrictInt = Field(alias="requestedByAdminId")
     tenant_code: Annotated[str, Field(min_length=1, strict=True)] = Field(alias="tenantCode")
     tenant_name: Annotated[str, Field(min_length=1, strict=True)] = Field(alias="tenantName")
-    __properties: ClassVar[List[str]] = ["payload", "requestType", "requestedByAdminId", "tenantCode", "tenantName"]
+    __properties: ClassVar[List[str]] = ["payload", "requestType", "tenantCode", "tenantName"]
 
     @field_validator('request_type')
     def request_type_validate_enum(cls, value):
@@ -86,7 +85,6 @@ class CreateProvisioningRequest(BaseModel):
         _obj = cls.model_validate({
             "payload": JsonNode.from_dict(obj["payload"]) if obj.get("payload") is not None else None,
             "requestType": obj.get("requestType"),
-            "requestedByAdminId": obj.get("requestedByAdminId"),
             "tenantCode": obj.get("tenantCode"),
             "tenantName": obj.get("tenantName")
         })

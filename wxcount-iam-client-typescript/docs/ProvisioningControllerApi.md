@@ -4,7 +4,7 @@ All URIs are relative to *http://localhost:8080*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**approve**](ProvisioningControllerApi.md#approveoperation) | **PUT** /api/platform/provisioning/requests/{id}/approve |  |
+| [**approve**](ProvisioningControllerApi.md#approve) | **PUT** /api/platform/provisioning/requests/{id}/approve |  |
 | [**create**](ProvisioningControllerApi.md#create) | **POST** /api/platform/provisioning/requests |  |
 | [**get1**](ProvisioningControllerApi.md#get1) | **GET** /api/platform/provisioning/requests/{id} |  |
 | [**list**](ProvisioningControllerApi.md#list) | **GET** /api/platform/provisioning/requests |  |
@@ -12,7 +12,7 @@ All URIs are relative to *http://localhost:8080*
 
 ## approve
 
-> ProvisioningResponse approve(id, approveRequest)
+> ProvisioningResponse approve(id)
 
 ### Example
 
@@ -21,7 +21,7 @@ import {
   Configuration,
   ProvisioningControllerApi,
 } from '@wxcount/iam-client';
-import type { ApproveOperationRequest } from '@wxcount/iam-client';
+import type { ApproveRequest } from '@wxcount/iam-client';
 
 async function example() {
   console.log("🚀 Testing @wxcount/iam-client SDK...");
@@ -30,9 +30,7 @@ async function example() {
   const body = {
     // number
     id: 789,
-    // ApproveRequest (optional)
-    approveRequest: ...,
-  } satisfies ApproveOperationRequest;
+  } satisfies ApproveRequest;
 
   try {
     const data = await api.approve(body);
@@ -51,7 +49,6 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `number` |  | [Defaults to `undefined`] |
-| **approveRequest** | [ApproveRequest](ApproveRequest.md) |  | [Optional] |
 
 ### Return type
 
@@ -63,7 +60,7 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: `application/json`
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 ### HTTP response details

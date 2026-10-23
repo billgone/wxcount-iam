@@ -15,7 +15,6 @@ docs/AclKbRootBootstrapControllerApi.md
 docs/AclResolveControllerApi.md
 docs/AclResolveResponse.md
 docs/AdminResponse.md
-docs/ApproveRequest.md
 docs/BindTotpRequest.md
 docs/BindTotpResponse.md
 docs/ChangePasswordRequest.md
@@ -130,7 +129,6 @@ src/models/AclInvalidateOwnerChainRequest.ts
 src/models/AclInvalidateViewRequest.ts
 src/models/AclResolveResponse.ts
 src/models/AdminResponse.ts
-src/models/ApproveRequest.ts
 src/models/BindTotpRequest.ts
 src/models/BindTotpResponse.ts
 src/models/ChangePasswordRequest.ts

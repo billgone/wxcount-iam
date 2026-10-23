@@ -42,7 +42,6 @@ wxcount_iam_client/models/acl_invalidate_owner_chain_request.py
 wxcount_iam_client/models/acl_invalidate_view_request.py
 wxcount_iam_client/models/acl_resolve_response.py
 wxcount_iam_client/models/admin_response.py
-wxcount_iam_client/models/approve_request.py
 wxcount_iam_client/models/bind_totp_request.py
 wxcount_iam_client/models/bind_totp_response.py
 wxcount_iam_client/models/change_password_request.py

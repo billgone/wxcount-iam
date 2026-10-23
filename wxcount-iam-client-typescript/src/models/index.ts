@@ -12,7 +12,6 @@ export * from './AclInvalidateOwnerChainRequest';
 export * from './AclInvalidateViewRequest';
 export * from './AclResolveResponse';
 export * from './AdminResponse';
-export * from './ApproveRequest';
 export * from './BindTotpRequest';
 export * from './BindTotpResponse';
 export * from './ChangePasswordRequest';

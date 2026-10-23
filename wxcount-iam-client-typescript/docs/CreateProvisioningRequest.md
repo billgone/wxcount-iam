@@ -6,7 +6,6 @@ Name | Type
 ------------ | -------------
 `payload` | [JsonNode](JsonNode.md)
 `requestType` | string
-`requestedByAdminId` | number
 `tenantCode` | string
 `tenantName` | string
 
@@ -19,7 +18,6 @@ import type { CreateProvisioningRequest } from '@wxcount/iam-client'
 const example = {
   "payload": null,
   "requestType": null,
-  "requestedByAdminId": null,
   "tenantCode": null,
   "tenantName": null,
 } satisfies CreateProvisioningRequest

@@ -7,7 +7,6 @@ from typing_extensions import Annotated
 
 from pydantic import StrictInt, StrictStr, field_validator
 from typing import List, Optional
-from wxcount_iam_client.models.approve_request import ApproveRequest
 from wxcount_iam_client.models.create_provisioning_request import CreateProvisioningRequest
 from wxcount_iam_client.models.provisioning_response import ProvisioningResponse
 from wxcount_iam_client.models.reject_request import RejectRequest
@@ -27,7 +26,6 @@ class ProvisioningControllerApi:
     def approve(
         self,
         id: StrictInt,
-        approve_request: Optional[ApproveRequest] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -45,7 +43,6 @@ class ProvisioningControllerApi:
 
         _param = self._approve_serialize(
             id=id,
-            approve_request=approve_request,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -69,7 +66,6 @@ class ProvisioningControllerApi:
     def approve_with_http_info(
         self,
         id: StrictInt,
-        approve_request: Optional[ApproveRequest] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -87,7 +83,6 @@ class ProvisioningControllerApi:
 
         _param = self._approve_serialize(
             id=id,
-            approve_request=approve_request,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -111,7 +106,6 @@ class ProvisioningControllerApi:
     def approve_without_preload_content(
         self,
         id: StrictInt,
-        approve_request: Optional[ApproveRequest] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -129,7 +123,6 @@ class ProvisioningControllerApi:
 
         _param = self._approve_serialize(
             id=id,
-            approve_request=approve_request,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -148,7 +141,6 @@ class ProvisioningControllerApi:
     def _approve_serialize(
         self,
         id,
-        approve_request,
         _request_auth,
         _content_type,
         _headers,
@@ -172,28 +164,12 @@ class ProvisioningControllerApi:
         if id is not None:
             _path_params['id'] = id
 
-        if approve_request is not None:
-            _body_params = approve_request
-
         if 'Accept' not in _header_params:
             _header_params['Accept'] = self.api_client.select_header_accept(
                 [
                     'application/json'
                 ]
             )
-
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
 
         _auth_settings: List[str] = [
         ]

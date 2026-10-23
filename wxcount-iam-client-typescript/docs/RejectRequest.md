@@ -4,7 +4,6 @@
 
 Name | Type
 ------------ | -------------
-`processedByAdminId` | number
 `reason` | string
 
 ## Example
@@ -14,7 +13,6 @@ import type { RejectRequest } from '@wxcount/iam-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "processedByAdminId": null,
   "reason": null,
 } satisfies RejectRequest
 

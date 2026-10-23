@@ -5,8 +5,6 @@ import { mapValues } from '../runtime';
 
 export interface RejectRequest {
 
-    processedByAdminId?: number;
-
     reason?: string;
 }
 
@@ -25,7 +23,6 @@ export function RejectRequestFromJSONTyped(json: any, ignoreDiscriminator: boole
     }
     return {
 
-        'processedByAdminId': json['processedByAdminId'] == null ? undefined : json['processedByAdminId'],
         'reason': json['reason'] == null ? undefined : json['reason'],
     };
 }
@@ -41,7 +38,6 @@ export function RejectRequestToJSONTyped(value?: RejectRequest | null, ignoreDis
 
     return {
 
-        'processedByAdminId': value['processedByAdminId'],
         'reason': value['reason'],
     };
 }

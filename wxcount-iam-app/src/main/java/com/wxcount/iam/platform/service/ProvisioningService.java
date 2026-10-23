@@ -108,6 +108,16 @@ public class ProvisioningService {
           "only PENDING status can be approved, current: " + request.getStatus());
     }
 
+    Long requesterId = request.getRequestedByAdminId();
+    if (requesterId != null && requesterId == adminId) {
+      throw new BusinessException(
+          PlatformErrorCode.APPROVER_SAME_AS_REQUESTER,
+          "approver must differ from requester (four-eyes principle): requestId="
+              + requestId
+              + ", adminId="
+              + adminId);
+    }
+
     if (request.getRequestType() != RequestType.CREATE_TENANT) {
       throw new BusinessException(
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,

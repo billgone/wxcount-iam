@@ -214,6 +214,36 @@ class ProvisioningServiceTest {
   }
 
   @Test
+  @DisplayName("approveProvisioningRequest 四眼原则：审批人=申请人 → PLT-5035 403（账号体系统一 Task 5）")
+  void approve_sameRequester_forbidden() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.approveProvisioningRequest(101L, 7L));
+    assertEquals(PlatformErrorCode.APPROVER_SAME_AS_REQUESTER, ex.getErrorCode());
+
+    verify(requestRepository, never()).save(any());
+    verify(hatchetClient, never()).trigger(anyString());
+  }
+
+  @Test
+  @DisplayName("approveProvisioningRequest 四眼原则：审批人≠申请人 → 放行并 APPROVED（账号体系统一 Task 5）")
+  void approve_differentRequester_ok() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+    when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest approved = service.approveProvisioningRequest(101L, 9L);
+
+    assertEquals(Status.APPROVED, approved.getStatus());
+    assertEquals(9L, approved.getProcessedByAdminId());
+    verify(requestRepository, times(1)).save(any());
+  }
+
+  @Test
   @DisplayName(
       "approveProvisioningRequest 并发竞态：OptimisticLockingFailureException → ConflictException")
   void approveProvisioningRequest_concurrentConflict_throws() {
