@@ -53,6 +53,13 @@ public class BusinessSystemApiFacade {
     return tenantDirectoryService.listPlatformConfigs();
   }
 
+  @Transactional(value = "sharedTxManager", readOnly = true)
+  public List<PltProvisioningRequest> listProvisioningRequestsByTenant(
+      String tenantCode, Status status) {
+    requireSuperCaller();
+    return provisioningService.listProvisioningRequestsByTenant(tenantCode, status);
+  }
+
   @Transactional("sharedTxManager")
   public PltProvisioningRequest reportBusinessStatus(
       Long requestId, Status status, Integer currentStep, String detail) {

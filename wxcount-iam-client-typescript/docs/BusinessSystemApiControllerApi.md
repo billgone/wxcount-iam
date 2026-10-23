@@ -6,6 +6,7 @@ All URIs are relative to *http://localhost:8080*
 |------------- | ------------- | -------------|
 | [**internalFindTenant**](BusinessSystemApiControllerApi.md#internalfindtenant) | **GET** /internal/tenants/{code} |  |
 | [**internalListPlatformConfig**](BusinessSystemApiControllerApi.md#internallistplatformconfig) | **GET** /internal/platform-config |  |
+| [**internalListProvisioningRequests**](BusinessSystemApiControllerApi.md#internallistprovisioningrequests) | **GET** /internal/provisioning/requests |  |
 | [**internalListTenants**](BusinessSystemApiControllerApi.md#internallisttenants) | **GET** /internal/tenants |  |
 | [**internalReportBusinessStatus**](BusinessSystemApiControllerApi.md#internalreportbusinessstatus) | **POST** /internal/provisioning/{requestId}/business-status |  |
 
@@ -105,6 +106,69 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**Array&lt;PlatformConfigDto&gt;**](PlatformConfigDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+## internalListProvisioningRequests
+
+> Array&lt;ProvisioningRequestDto&gt; internalListProvisioningRequests(tenantCode, status)
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalListProvisioningRequestsRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  const body = {
+    // string
+    tenantCode: tenantCode_example,
+    // string (optional)
+    status: status_example,
+  } satisfies InternalListProvisioningRequestsRequest;
+
+  try {
+    const data = await api.internalListProvisioningRequests(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **tenantCode** | `string` |  | [Defaults to `undefined`] |
+| **status** | `string` |  | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;ProvisioningRequestDto&gt;**](ProvisioningRequestDto.md)
 
 ### Authorization
 

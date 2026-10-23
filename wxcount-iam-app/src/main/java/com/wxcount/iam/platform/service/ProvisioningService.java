@@ -18,6 +18,7 @@ import com.wxcount.iam.platform.error.PlatformErrorCode;
 import com.wxcount.iam.platform.repository.PltProvisioningRequestRepository;
 import com.wxcount.iam.platform.repository.PltTenantRepository;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -315,6 +316,24 @@ public class ProvisioningService {
       return requestRepository.findByStatus(status);
     }
     return requestRepository.findByRequestType(requestType);
+  }
+
+  public List<PltProvisioningRequest> listProvisioningRequestsByTenant(
+      String tenantCode, Status status) {
+    return requestRepository.findByTenantCode(tenantCode).stream()
+        .filter(request -> status == null || request.getStatus() == status)
+        .sorted(Comparator.comparing(PltProvisioningRequest::getId).reversed())
+        .toList();
+  }
+
+  public static Integer currentStepOf(PltProvisioningRequest request) {
+    JsonNode payload = request.getPayload();
+    if (payload != null
+        && payload.has("currentStep")
+        && payload.get("currentStep").canConvertToInt()) {
+      return payload.get("currentStep").asInt();
+    }
+    return null;
   }
 
   private PltProvisioningRequest requireRequest(Long requestId) {

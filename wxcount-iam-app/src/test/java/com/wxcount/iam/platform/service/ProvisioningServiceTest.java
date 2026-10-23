@@ -35,6 +35,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -541,6 +542,66 @@ class ProvisioningServiceTest {
         1, service.listProvisioningRequests(Status.PENDING, RequestType.CREATE_TENANT).size());
     verify(requestRepository, times(1))
         .findByStatusAndRequestType(Status.PENDING, RequestType.CREATE_TENANT);
+  }
+
+  @Test
+  @DisplayName("listProvisioningRequestsByTenant 按租户查 → id 降序（repository 无序返回也在 service 层排好）")
+  void listProvisioningRequestsByTenant_sortedByIdDesc() {
+    PltProvisioningRequest older = buildPendingRequest();
+    older.setId(101L);
+    PltProvisioningRequest newer = buildPendingRequest();
+    newer.setId(202L);
+
+    when(requestRepository.findByTenantCode("t1")).thenReturn(List.of(older, newer));
+
+    List<PltProvisioningRequest> result = service.listProvisioningRequestsByTenant("t1", null);
+
+    assertEquals(List.of(202L, 101L), result.stream().map(PltProvisioningRequest::getId).toList());
+    verify(requestRepository, times(1)).findByTenantCode("t1");
+  }
+
+  @Test
+  @DisplayName(
+      "listProvisioningRequestsByTenant status 过滤 → 只回该状态单（大小写由 controller 收敛，service 收枚举）")
+  void listProvisioningRequestsByTenant_statusFilter() {
+    PltProvisioningRequest pending = buildPendingRequest();
+    PltProvisioningRequest completed = buildPendingRequest();
+    completed.setId(202L);
+    completed.setStatus(Status.COMPLETED);
+    when(requestRepository.findByTenantCode("t1")).thenReturn(List.of(pending, completed));
+
+    List<PltProvisioningRequest> result =
+        service.listProvisioningRequestsByTenant("t1", Status.COMPLETED);
+
+    assertEquals(List.of(202L), result.stream().map(PltProvisioningRequest::getId).toList());
+  }
+
+  @Test
+  @DisplayName("listProvisioningRequestsByTenant 无单 → 空列表（tanga「无锚点 warn 跳过」语义，非异常）")
+  void listProvisioningRequestsByTenant_noRows_returnsEmptyList() {
+    when(requestRepository.findByTenantCode("absent")).thenReturn(List.of());
+
+    assertTrue(service.listProvisioningRequestsByTenant("absent", null).isEmpty());
+  }
+
+  @Test
+  @DisplayName("currentStepOf：payload 有键取值 / 无键或非数值 → null（可空三态）")
+  void currentStepOf_extractsOrNull() {
+    PltProvisioningRequest withStep = buildPendingRequest();
+    withStep.setPayload(MAPPER.valueToTree(Map.of("currentStep", 3)));
+    assertEquals(3, ProvisioningService.currentStepOf(withStep));
+
+    PltProvisioningRequest withoutStep = buildPendingRequest();
+    withoutStep.setPayload(MAPPER.valueToTree(Map.of("brandConfig", "x")));
+    assertNull(ProvisioningService.currentStepOf(withoutStep));
+
+    PltProvisioningRequest nullPayload = buildPendingRequest();
+    nullPayload.setPayload(null);
+    assertNull(ProvisioningService.currentStepOf(nullPayload));
+
+    PltProvisioningRequest badStep = buildPendingRequest();
+    badStep.setPayload(MAPPER.valueToTree(Map.of("currentStep", "not-a-number")));
+    assertNull(ProvisioningService.currentStepOf(badStep));
   }
 
   @Test

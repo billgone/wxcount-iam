@@ -81,6 +81,7 @@ __all__ = [
     "PositionCreateRequest",
     "PositionResponse",
     "PositionUpdateRequest",
+    "ProvisioningRequestDto",
     "ProvisioningResponse",
     "RegisterRequest",
     "RegisterResponse",
@@ -196,6 +197,7 @@ from wxcount_iam_client.models.platform_config_update_request import PlatformCon
 from wxcount_iam_client.models.position_create_request import PositionCreateRequest as PositionCreateRequest
 from wxcount_iam_client.models.position_response import PositionResponse as PositionResponse
 from wxcount_iam_client.models.position_update_request import PositionUpdateRequest as PositionUpdateRequest
+from wxcount_iam_client.models.provisioning_request_dto import ProvisioningRequestDto as ProvisioningRequestDto
 from wxcount_iam_client.models.provisioning_response import ProvisioningResponse as ProvisioningResponse
 from wxcount_iam_client.models.register_request import RegisterRequest as RegisterRequest
 from wxcount_iam_client.models.register_response import RegisterResponse as RegisterResponse

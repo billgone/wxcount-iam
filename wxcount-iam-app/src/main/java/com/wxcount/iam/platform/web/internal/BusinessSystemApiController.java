@@ -4,18 +4,24 @@
  */
 package com.wxcount.iam.platform.web.internal;
 
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.BadRequestException;
 import com.wxcount.common.exception.BusinessException;
 import com.wxcount.iam.platform.entity.PltConfig;
+import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
 import com.wxcount.iam.platform.entity.PltTenant;
 import com.wxcount.iam.platform.error.PlatformErrorCode;
 import com.wxcount.iam.platform.facade.BusinessSystemApiFacade;
+import com.wxcount.iam.platform.service.ProvisioningService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,6 +67,34 @@ public class BusinessSystemApiController {
         .toList();
   }
 
+  @GetMapping("/provisioning/requests")
+  @Operation(operationId = "internalListProvisioningRequests")
+  public List<ProvisioningRequestDto> listProvisioningRequests(
+      @ParameterObject @Valid ProvisioningRequestsQuery query) {
+    return businessSystemApiFacade
+        .listProvisioningRequestsByTenant(query.tenantCode(), parseStatusFilter(query.status()))
+        .stream()
+        .map(ProvisioningRequestDto::from)
+        .toList();
+  }
+
+  private static Status parseStatusFilter(String raw) {
+    if (raw == null || raw.isBlank()) {
+      return null;
+    }
+    String normalized = raw.trim().toLowerCase(Locale.ROOT);
+    for (Status status : Status.values()) {
+      if (status.getDbValue().equals(normalized)) {
+        return status;
+      }
+    }
+    throw new BadRequestException(
+        SystemErrorCode.INVALID_ARGUMENT,
+        "unknown provisioning request status filter: "
+            + raw
+            + " (expected one of pending/approved/rejected/in_progress/completed/failed)");
+  }
+
   @PostMapping(
       path = "/provisioning/{requestId}/business-status",
       consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -100,6 +134,26 @@ public class BusinessSystemApiController {
     public static PlatformConfigDto from(PltConfig config) {
       return new PlatformConfigDto(
           config.getConfigKey(), config.getConfigValue(), config.getDescription());
+    }
+  }
+
+  public record ProvisioningRequestsQuery(@NotBlank String tenantCode, String status) {}
+
+  public record ProvisioningRequestDto(
+      Long requestId,
+      String tenantCode,
+      String status,
+      String requestType,
+      Integer currentStep,
+      OffsetDateTime updatedAt) {
+    public static ProvisioningRequestDto from(PltProvisioningRequest request) {
+      return new ProvisioningRequestDto(
+          request.getId(),
+          request.getTenantCode(),
+          request.getStatus().getDbValue(),
+          request.getRequestType().getDbValue(),
+          ProvisioningService.currentStepOf(request),
+          request.getUpdatedAt());
     }
   }
 

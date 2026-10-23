@@ -754,6 +754,24 @@ components:
       - "code"
       - "name"
       type: "object"
+    ProvisioningRequestDto:
+      properties:
+        currentStep:
+          format: "int32"
+          type: "integer"
+        requestId:
+          format: "int64"
+          type: "integer"
+        requestType:
+          type: "string"
+        status:
+          type: "string"
+        tenantCode:
+          type: "string"
+        updatedAt:
+          format: "date-time"
+          type: "string"
+      type: "object"
     ProvisioningResponse:
       properties:
         currentStep:
@@ -2920,6 +2938,32 @@ paths:
               schema:
                 items:
                   $ref: "#/components/schemas/PlatformConfigDto"
+                type: "array"
+          description: "OK"
+      tags:
+      - "business-system-api-controller"
+  /internal/provisioning/requests:
+    get:
+      operationId: "internalListProvisioningRequests"
+      parameters:
+      - in: "query"
+        name: "tenantCode"
+        required: true
+        schema:
+          minLength: 1
+          type: "string"
+      - in: "query"
+        name: "status"
+        required: false
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ProvisioningRequestDto"
                 type: "array"
           description: "OK"
       tags:

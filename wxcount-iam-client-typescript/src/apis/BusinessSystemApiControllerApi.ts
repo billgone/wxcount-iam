@@ -13,6 +13,11 @@ import {
     PlatformConfigDtoToJSON,
 } from '../models/PlatformConfigDto';
 import {
+    type ProvisioningRequestDto,
+    ProvisioningRequestDtoFromJSON,
+    ProvisioningRequestDtoToJSON,
+} from '../models/ProvisioningRequestDto';
+import {
     type TenantDto,
     TenantDtoFromJSON,
     TenantDtoToJSON,
@@ -20,6 +25,11 @@ import {
 
 export interface BusinessSystemApiControllerApiInternalFindTenantRequest {
     code: string;
+}
+
+export interface BusinessSystemApiControllerApiInternalListProvisioningRequestsRequest {
+    tenantCode: string;
+    status?: string;
 }
 
 export interface BusinessSystemApiControllerApiInternalListTenantsRequest {
@@ -92,6 +102,48 @@ export class BusinessSystemApiControllerApi extends runtime.BaseAPI {
 
     async internalListPlatformConfig(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<PlatformConfigDto>> {
         const response = await this.internalListPlatformConfigRaw(initOverrides);
+        return await response.value();
+    }
+
+    async internalListProvisioningRequestsRequestOpts(requestParameters: BusinessSystemApiControllerApiInternalListProvisioningRequestsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['tenantCode'] == null) {
+            throw new runtime.RequiredError(
+                'tenantCode',
+                'Required parameter "tenantCode" was null or undefined when calling internalListProvisioningRequests().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['tenantCode'] != null) {
+            queryParameters['tenantCode'] = requestParameters['tenantCode'];
+        }
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        let urlPath = `/internal/provisioning/requests`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    async internalListProvisioningRequestsRaw(requestParameters: BusinessSystemApiControllerApiInternalListProvisioningRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ProvisioningRequestDto>>> {
+        const requestOptions = await this.internalListProvisioningRequestsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ProvisioningRequestDtoFromJSON));
+    }
+
+    async internalListProvisioningRequests(requestParameters: BusinessSystemApiControllerApiInternalListProvisioningRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ProvisioningRequestDto>> {
+        const response = await this.internalListProvisioningRequestsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

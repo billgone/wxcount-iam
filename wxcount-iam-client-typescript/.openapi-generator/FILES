@@ -64,6 +64,7 @@ docs/PositionCreateRequest.md
 docs/PositionResponse.md
 docs/PositionUpdateRequest.md
 docs/ProvisioningControllerApi.md
+docs/ProvisioningRequestDto.md
 docs/ProvisioningResponse.md
 docs/RegisterRequest.md
 docs/RegisterResponse.md
@@ -173,6 +174,7 @@ src/models/PlatformConfigUpdateRequest.ts
 src/models/PositionCreateRequest.ts
 src/models/PositionResponse.ts
 src/models/PositionUpdateRequest.ts
+src/models/ProvisioningRequestDto.ts
 src/models/ProvisioningResponse.ts
 src/models/RegisterRequest.ts
 src/models/RegisterResponse.ts

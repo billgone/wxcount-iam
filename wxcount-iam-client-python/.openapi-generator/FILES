@@ -78,6 +78,7 @@ wxcount_iam_client/models/platform_config_update_request.py
 wxcount_iam_client/models/position_create_request.py
 wxcount_iam_client/models/position_response.py
 wxcount_iam_client/models/position_update_request.py
+wxcount_iam_client/models/provisioning_request_dto.py
 wxcount_iam_client/models/provisioning_response.py
 wxcount_iam_client/models/register_request.py
 wxcount_iam_client/models/register_response.py

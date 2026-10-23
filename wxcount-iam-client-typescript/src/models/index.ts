@@ -45,6 +45,7 @@ export * from './PlatformConfigUpdateRequest';
 export * from './PositionCreateRequest';
 export * from './PositionResponse';
 export * from './PositionUpdateRequest';
+export * from './ProvisioningRequestDto';
 export * from './ProvisioningResponse';
 export * from './RegisterRequest';
 export * from './RegisterResponse';
