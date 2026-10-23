@@ -236,6 +236,7 @@ export type ListStatusEnum = typeof ListStatusEnum[keyof typeof ListStatusEnum];
 
 export const ListRequestTypeEnum = {
     CreateTenant: 'create_tenant',
+    DeleteTenant: 'delete_tenant',
     ResizeStorage: 'resize_storage',
     ChangePlan: 'change_plan',
     PurgeData: 'purge_data',

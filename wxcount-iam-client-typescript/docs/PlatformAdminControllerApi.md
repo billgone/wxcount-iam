@@ -5,8 +5,8 @@ All URIs are relative to *http://localhost:8080*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**create1**](PlatformAdminControllerApi.md#create1) | **POST** /api/platform/admins |  |
-| [**disable**](PlatformAdminControllerApi.md#disable) | **POST** /api/platform/admins/{id}/disable |  |
-| [**enable**](PlatformAdminControllerApi.md#enable) | **POST** /api/platform/admins/{id}/enable |  |
+| [**disable1**](PlatformAdminControllerApi.md#disable1) | **POST** /api/platform/admins/{id}/disable |  |
+| [**enable1**](PlatformAdminControllerApi.md#enable1) | **POST** /api/platform/admins/{id}/enable |  |
 | [**list1**](PlatformAdminControllerApi.md#list1) | **GET** /api/platform/admins |  |
 | [**resetPassword**](PlatformAdminControllerApi.md#resetpasswordoperation) | **POST** /api/platform/admins/{id}/password/reset |  |
 
@@ -70,9 +70,9 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
-## disable
+## disable1
 
-> disable(id)
+> disable1(id)
 
 ### Example
 
@@ -81,7 +81,7 @@ import {
   Configuration,
   PlatformAdminControllerApi,
 } from '@wxcount/iam-client';
-import type { DisableRequest } from '@wxcount/iam-client';
+import type { Disable1Request } from '@wxcount/iam-client';
 
 async function example() {
   console.log("🚀 Testing @wxcount/iam-client SDK...");
@@ -90,10 +90,10 @@ async function example() {
   const body = {
     // number
     id: 789,
-  } satisfies DisableRequest;
+  } satisfies Disable1Request;
 
   try {
-    const data = await api.disable(body);
+    const data = await api.disable1(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -130,9 +130,9 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
-## enable
+## enable1
 
-> enable(id)
+> enable1(id)
 
 ### Example
 
@@ -141,7 +141,7 @@ import {
   Configuration,
   PlatformAdminControllerApi,
 } from '@wxcount/iam-client';
-import type { EnableRequest } from '@wxcount/iam-client';
+import type { Enable1Request } from '@wxcount/iam-client';
 
 async function example() {
   console.log("🚀 Testing @wxcount/iam-client SDK...");
@@ -150,10 +150,10 @@ async function example() {
   const body = {
     // number
     id: 789,
-  } satisfies EnableRequest;
+  } satisfies Enable1Request;
 
   try {
-    const data = await api.enable(body);
+    const data = await api.enable1(body);
     console.log(data);
   } catch (error) {
     console.error(error);

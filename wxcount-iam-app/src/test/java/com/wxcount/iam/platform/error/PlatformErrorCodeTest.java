@@ -6,6 +6,7 @@ package com.wxcount.iam.platform.error;
 
 import com.wxcount.common.error.ErrorCodeRegistry;
 import com.wxcount.common.exception.BusinessException;
+import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.exception.SystemException;
 import com.wxcount.common.exception.UnauthorizedException;
 import org.junit.jupiter.api.DisplayName;
@@ -245,9 +246,9 @@ class PlatformErrorCodeTest {
   }
 
   @Test
-  @DisplayName("Task 5 后共 23 个错误码，全部 PLT-\\d{4} 格式")
+  @DisplayName("Task 6 后共 27 个错误码，全部 PLT-\\d{4} 格式")
   void allCodesMatchFormat() {
-    assertEquals(23, PlatformErrorCode.values().length);
+    assertEquals(27, PlatformErrorCode.values().length);
     for (PlatformErrorCode c : PlatformErrorCode.values()) {
       assertTrue(c.code().matches("PLT-\\d{4}"), "code 必须匹配 PLT-\\d{4} 格式：" + c.code());
       assertEquals("PLT", c.modulePrefix(), "modulePrefix 必须为 PLT");
@@ -287,5 +288,50 @@ class PlatformErrorCodeTest {
         "plt.admin.admin_id_claim_missing", PlatformErrorCode.ADMIN_ID_CLAIM_MISSING.messageKey());
     assertTrue(ErrorCodeRegistry.isRegistered("PLT-5037"));
     assertDoesNotThrow(() -> new UnauthorizedException(PlatformErrorCode.ADMIN_ID_CLAIM_MISSING));
+  }
+
+  @Test
+  @DisplayName("PLT-5038 TENANT_NOT_FOUND：404 Not Found")
+  void tenantNotFound() {
+    assertEquals("PLT-5038", PlatformErrorCode.TENANT_NOT_FOUND.code());
+    assertEquals(404, PlatformErrorCode.TENANT_NOT_FOUND.httpStatus());
+    assertEquals("plt.tenant.not_found", PlatformErrorCode.TENANT_NOT_FOUND.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5038"));
+    assertDoesNotThrow(() -> new NotFoundException(PlatformErrorCode.TENANT_NOT_FOUND));
+  }
+
+  @Test
+  @DisplayName("PLT-5039 TENANT_STATUS_INVALID：409 Conflict")
+  void tenantStatusInvalid() {
+    assertEquals("PLT-5039", PlatformErrorCode.TENANT_STATUS_INVALID.code());
+    assertEquals(409, PlatformErrorCode.TENANT_STATUS_INVALID.httpStatus());
+    assertEquals("plt.tenant.status_invalid", PlatformErrorCode.TENANT_STATUS_INVALID.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5039"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.TENANT_STATUS_INVALID));
+  }
+
+  @Test
+  @DisplayName("PLT-5040 DEPROVISION_REPORT_INVALID：400 Bad Request")
+  void deprovisionReportInvalid() {
+    assertEquals("PLT-5040", PlatformErrorCode.DEPROVISION_REPORT_INVALID.code());
+    assertEquals(400, PlatformErrorCode.DEPROVISION_REPORT_INVALID.httpStatus());
+    assertEquals(
+        "plt.deprovision.report_invalid",
+        PlatformErrorCode.DEPROVISION_REPORT_INVALID.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5040"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.DEPROVISION_REPORT_INVALID));
+  }
+
+  @Test
+  @DisplayName("PLT-5041 DEPROVISION_REQUEST_NOT_FOUND：404 Not Found")
+  void deprovisionRequestNotFound() {
+    assertEquals("PLT-5041", PlatformErrorCode.DEPROVISION_REQUEST_NOT_FOUND.code());
+    assertEquals(404, PlatformErrorCode.DEPROVISION_REQUEST_NOT_FOUND.httpStatus());
+    assertEquals(
+        "plt.deprovision.request_not_found",
+        PlatformErrorCode.DEPROVISION_REQUEST_NOT_FOUND.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5041"));
+    assertDoesNotThrow(
+        () -> new NotFoundException(PlatformErrorCode.DEPROVISION_REQUEST_NOT_FOUND));
   }
 }

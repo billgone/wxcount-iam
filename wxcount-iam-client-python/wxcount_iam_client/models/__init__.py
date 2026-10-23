@@ -20,6 +20,7 @@ from wxcount_iam_client.models.create_admin_request import CreateAdminRequest
 from wxcount_iam_client.models.create_devtools_tenant_request import CreateDevtoolsTenantRequest
 from wxcount_iam_client.models.create_provisioning_request import CreateProvisioningRequest
 from wxcount_iam_client.models.csrf_token import CsrfToken
+from wxcount_iam_client.models.deprovision_report_request import DeprovisionReportRequest
 from wxcount_iam_client.models.devtools_provision_tenant_response import DevtoolsProvisionTenantResponse
 from wxcount_iam_client.models.error_response import ErrorResponse
 from wxcount_iam_client.models.event_subscription_request import EventSubscriptionRequest
@@ -65,6 +66,7 @@ from wxcount_iam_client.models.team_move_request import TeamMoveRequest
 from wxcount_iam_client.models.team_response import TeamResponse
 from wxcount_iam_client.models.team_tree_node_response import TeamTreeNodeResponse
 from wxcount_iam_client.models.team_update_request import TeamUpdateRequest
+from wxcount_iam_client.models.tenant_lifecycle_response import TenantLifecycleResponse
 from wxcount_iam_client.models.tenant_view import TenantView
 from wxcount_iam_client.models.totp_second_factor_request import TotpSecondFactorRequest
 from wxcount_iam_client.models.totp_setup_response import TotpSetupResponse

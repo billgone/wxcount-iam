@@ -24,8 +24,8 @@ class CreateProvisioningRequest(BaseModel):
     @field_validator('request_type')
     def request_type_validate_enum(cls, value):
 
-        if value not in set(['create_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status']):
-            raise ValueError("must be one of enum values ('create_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status')")
+        if value not in set(['create_tenant', 'delete_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status']):
+            raise ValueError("must be one of enum values ('create_tenant', 'delete_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status')")
         return value
 
     @field_validator('tenant_code')

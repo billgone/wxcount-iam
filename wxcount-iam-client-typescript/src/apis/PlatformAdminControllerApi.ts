@@ -22,11 +22,11 @@ export interface PlatformAdminControllerApiCreate1Request {
     createAdminRequest: CreateAdminRequest;
 }
 
-export interface PlatformAdminControllerApiDisableRequest {
+export interface PlatformAdminControllerApiDisable1Request {
     id: number;
 }
 
-export interface PlatformAdminControllerApiEnableRequest {
+export interface PlatformAdminControllerApiEnable1Request {
     id: number;
 }
 
@@ -74,11 +74,11 @@ export class PlatformAdminControllerApi extends runtime.BaseAPI {
         return await response.value();
     }
 
-    async disableRequestOpts(requestParameters: PlatformAdminControllerApiDisableRequest): Promise<runtime.RequestOpts> {
+    async disable1RequestOpts(requestParameters: PlatformAdminControllerApiDisable1Request): Promise<runtime.RequestOpts> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
-                'Required parameter "id" was null or undefined when calling disable().'
+                'Required parameter "id" was null or undefined when calling disable1().'
             );
         }
 
@@ -97,22 +97,22 @@ export class PlatformAdminControllerApi extends runtime.BaseAPI {
         };
     }
 
-    async disableRaw(requestParameters: PlatformAdminControllerApiDisableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        const requestOptions = await this.disableRequestOpts(requestParameters);
+    async disable1Raw(requestParameters: PlatformAdminControllerApiDisable1Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.disable1RequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
 
-    async disable(requestParameters: PlatformAdminControllerApiDisableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.disableRaw(requestParameters, initOverrides);
+    async disable1(requestParameters: PlatformAdminControllerApiDisable1Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.disable1Raw(requestParameters, initOverrides);
     }
 
-    async enableRequestOpts(requestParameters: PlatformAdminControllerApiEnableRequest): Promise<runtime.RequestOpts> {
+    async enable1RequestOpts(requestParameters: PlatformAdminControllerApiEnable1Request): Promise<runtime.RequestOpts> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
-                'Required parameter "id" was null or undefined when calling enable().'
+                'Required parameter "id" was null or undefined when calling enable1().'
             );
         }
 
@@ -131,15 +131,15 @@ export class PlatformAdminControllerApi extends runtime.BaseAPI {
         };
     }
 
-    async enableRaw(requestParameters: PlatformAdminControllerApiEnableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        const requestOptions = await this.enableRequestOpts(requestParameters);
+    async enable1Raw(requestParameters: PlatformAdminControllerApiEnable1Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.enable1RequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
 
-    async enable(requestParameters: PlatformAdminControllerApiEnableRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.enableRaw(requestParameters, initOverrides);
+    async enable1(requestParameters: PlatformAdminControllerApiEnable1Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.enable1Raw(requestParameters, initOverrides);
     }
 
     async list1RequestOpts(): Promise<runtime.RequestOpts> {

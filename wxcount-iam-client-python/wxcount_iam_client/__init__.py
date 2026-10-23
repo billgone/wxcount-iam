@@ -8,6 +8,7 @@ __all__ = [
     "AclKbRootBootstrapControllerApi",
     "AclResolveControllerApi",
     "ClientControllerApi",
+    "DeprovisionReportControllerApi",
     "DevtoolsIdentityProvisionControllerApi",
     "DirectoryLookupControllerApi",
     "EventSubscriptionControllerApi",
@@ -18,6 +19,7 @@ __all__ = [
     "PlatformAdminControllerApi",
     "PlatformAdminLoginControllerApi",
     "PlatformConfigControllerApi",
+    "PlatformTenantLifecycleControllerApi",
     "PositionControllerApi",
     "ProvisioningControllerApi",
     "SyncRequestControllerApi",
@@ -53,6 +55,7 @@ __all__ = [
     "CreateDevtoolsTenantRequest",
     "CreateProvisioningRequest",
     "CsrfToken",
+    "DeprovisionReportRequest",
     "DevtoolsProvisionTenantResponse",
     "ErrorResponse",
     "EventSubscriptionRequest",
@@ -98,6 +101,7 @@ __all__ = [
     "TeamResponse",
     "TeamTreeNodeResponse",
     "TeamUpdateRequest",
+    "TenantLifecycleResponse",
     "TenantView",
     "TotpSecondFactorRequest",
     "TotpSetupResponse",
@@ -113,6 +117,7 @@ from wxcount_iam_client.api.acl_internal_controller_api import AclInternalContro
 from wxcount_iam_client.api.acl_kb_root_bootstrap_controller_api import AclKbRootBootstrapControllerApi as AclKbRootBootstrapControllerApi
 from wxcount_iam_client.api.acl_resolve_controller_api import AclResolveControllerApi as AclResolveControllerApi
 from wxcount_iam_client.api.client_controller_api import ClientControllerApi as ClientControllerApi
+from wxcount_iam_client.api.deprovision_report_controller_api import DeprovisionReportControllerApi as DeprovisionReportControllerApi
 from wxcount_iam_client.api.devtools_identity_provision_controller_api import DevtoolsIdentityProvisionControllerApi as DevtoolsIdentityProvisionControllerApi
 from wxcount_iam_client.api.directory_lookup_controller_api import DirectoryLookupControllerApi as DirectoryLookupControllerApi
 from wxcount_iam_client.api.event_subscription_controller_api import EventSubscriptionControllerApi as EventSubscriptionControllerApi
@@ -123,6 +128,7 @@ from wxcount_iam_client.api.ping_controller_api import PingControllerApi as Ping
 from wxcount_iam_client.api.platform_admin_controller_api import PlatformAdminControllerApi as PlatformAdminControllerApi
 from wxcount_iam_client.api.platform_admin_login_controller_api import PlatformAdminLoginControllerApi as PlatformAdminLoginControllerApi
 from wxcount_iam_client.api.platform_config_controller_api import PlatformConfigControllerApi as PlatformConfigControllerApi
+from wxcount_iam_client.api.platform_tenant_lifecycle_controller_api import PlatformTenantLifecycleControllerApi as PlatformTenantLifecycleControllerApi
 from wxcount_iam_client.api.position_controller_api import PositionControllerApi as PositionControllerApi
 from wxcount_iam_client.api.provisioning_controller_api import ProvisioningControllerApi as ProvisioningControllerApi
 from wxcount_iam_client.api.sync_request_controller_api import SyncRequestControllerApi as SyncRequestControllerApi
@@ -160,6 +166,7 @@ from wxcount_iam_client.models.create_admin_request import CreateAdminRequest as
 from wxcount_iam_client.models.create_devtools_tenant_request import CreateDevtoolsTenantRequest as CreateDevtoolsTenantRequest
 from wxcount_iam_client.models.create_provisioning_request import CreateProvisioningRequest as CreateProvisioningRequest
 from wxcount_iam_client.models.csrf_token import CsrfToken as CsrfToken
+from wxcount_iam_client.models.deprovision_report_request import DeprovisionReportRequest as DeprovisionReportRequest
 from wxcount_iam_client.models.devtools_provision_tenant_response import DevtoolsProvisionTenantResponse as DevtoolsProvisionTenantResponse
 from wxcount_iam_client.models.error_response import ErrorResponse as ErrorResponse
 from wxcount_iam_client.models.event_subscription_request import EventSubscriptionRequest as EventSubscriptionRequest
@@ -205,6 +212,7 @@ from wxcount_iam_client.models.team_move_request import TeamMoveRequest as TeamM
 from wxcount_iam_client.models.team_response import TeamResponse as TeamResponse
 from wxcount_iam_client.models.team_tree_node_response import TeamTreeNodeResponse as TeamTreeNodeResponse
 from wxcount_iam_client.models.team_update_request import TeamUpdateRequest as TeamUpdateRequest
+from wxcount_iam_client.models.tenant_lifecycle_response import TenantLifecycleResponse as TenantLifecycleResponse
 from wxcount_iam_client.models.tenant_view import TenantView as TenantView
 from wxcount_iam_client.models.totp_second_factor_request import TotpSecondFactorRequest as TotpSecondFactorRequest
 from wxcount_iam_client.models.totp_setup_response import TotpSetupResponse as TotpSetupResponse

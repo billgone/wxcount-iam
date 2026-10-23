@@ -152,6 +152,7 @@ public class IamBuiltinDataSeeder {
       "iam_acl_entry",
       "iam_oauth2_client",
       "iam_user_team",
+      "iam_position",
       "iam_role_permission",
       "iam_user",
       "iam_role",

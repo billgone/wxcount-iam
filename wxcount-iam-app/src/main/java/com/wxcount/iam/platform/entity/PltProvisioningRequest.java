@@ -125,6 +125,7 @@ public class PltProvisioningRequest extends BaseEntity {
   @JsonDeserialize(using = RequestType.RequestTypeDbValueDeserializer.class)
   public enum RequestType {
     CREATE_TENANT("create_tenant"),
+    DELETE_TENANT("delete_tenant"),
     RESIZE_STORAGE("resize_storage"),
     CHANGE_PLAN("change_plan"),
     PURGE_DATA("purge_data"),

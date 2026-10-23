@@ -203,7 +203,7 @@ class PlatformAdminControllerApi:
         )
 
     @validate_call
-    def disable(
+    def disable1(
         self,
         id: StrictInt,
         _request_timeout: Union[
@@ -221,7 +221,7 @@ class PlatformAdminControllerApi:
     ) -> None:
          # noqa: E501
 
-        _param = self._disable_serialize(
+        _param = self._disable1_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -243,7 +243,7 @@ class PlatformAdminControllerApi:
         ).data
 
     @validate_call
-    def disable_with_http_info(
+    def disable1_with_http_info(
         self,
         id: StrictInt,
         _request_timeout: Union[
@@ -261,7 +261,7 @@ class PlatformAdminControllerApi:
     ) -> ApiResponse[None]:
          # noqa: E501
 
-        _param = self._disable_serialize(
+        _param = self._disable1_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -283,7 +283,7 @@ class PlatformAdminControllerApi:
         )
 
     @validate_call
-    def disable_without_preload_content(
+    def disable1_without_preload_content(
         self,
         id: StrictInt,
         _request_timeout: Union[
@@ -301,7 +301,7 @@ class PlatformAdminControllerApi:
     ) -> RESTResponseType:
          # noqa: E501
 
-        _param = self._disable_serialize(
+        _param = self._disable1_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -318,7 +318,7 @@ class PlatformAdminControllerApi:
         )
         return response_data.response
 
-    def _disable_serialize(
+    def _disable1_serialize(
         self,
         id,
         _request_auth,
@@ -363,7 +363,7 @@ class PlatformAdminControllerApi:
         )
 
     @validate_call
-    def enable(
+    def enable1(
         self,
         id: StrictInt,
         _request_timeout: Union[
@@ -381,7 +381,7 @@ class PlatformAdminControllerApi:
     ) -> None:
          # noqa: E501
 
-        _param = self._enable_serialize(
+        _param = self._enable1_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -403,7 +403,7 @@ class PlatformAdminControllerApi:
         ).data
 
     @validate_call
-    def enable_with_http_info(
+    def enable1_with_http_info(
         self,
         id: StrictInt,
         _request_timeout: Union[
@@ -421,7 +421,7 @@ class PlatformAdminControllerApi:
     ) -> ApiResponse[None]:
          # noqa: E501
 
-        _param = self._enable_serialize(
+        _param = self._enable1_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -443,7 +443,7 @@ class PlatformAdminControllerApi:
         )
 
     @validate_call
-    def enable_without_preload_content(
+    def enable1_without_preload_content(
         self,
         id: StrictInt,
         _request_timeout: Union[
@@ -461,7 +461,7 @@ class PlatformAdminControllerApi:
     ) -> RESTResponseType:
          # noqa: E501
 
-        _param = self._enable_serialize(
+        _param = self._enable1_serialize(
             id=id,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -478,7 +478,7 @@ class PlatformAdminControllerApi:
         )
         return response_data.response
 
-    def _enable_serialize(
+    def _enable1_serialize(
         self,
         id,
         _request_auth,

@@ -24,6 +24,8 @@ docs/CreateAdminRequest.md
 docs/CreateDevtoolsTenantRequest.md
 docs/CreateProvisioningRequest.md
 docs/CsrfToken.md
+docs/DeprovisionReportControllerApi.md
+docs/DeprovisionReportRequest.md
 docs/DevtoolsIdentityProvisionControllerApi.md
 docs/DevtoolsProvisionTenantResponse.md
 docs/DirectoryLookupControllerApi.md
@@ -53,6 +55,7 @@ docs/PlatformAdminLoginControllerApi.md
 docs/PlatformConfigControllerApi.md
 docs/PlatformConfigResponse.md
 docs/PlatformConfigUpdateRequest.md
+docs/PlatformTenantLifecycleControllerApi.md
 docs/PositionControllerApi.md
 docs/PositionCreateRequest.md
 docs/PositionResponse.md
@@ -83,6 +86,7 @@ docs/TeamMoveRequest.md
 docs/TeamResponse.md
 docs/TeamTreeNodeResponse.md
 docs/TeamUpdateRequest.md
+docs/TenantLifecycleResponse.md
 docs/TenantView.md
 docs/TotpSecondFactorControllerApi.md
 docs/TotpSecondFactorRequest.md
@@ -99,6 +103,7 @@ src/apis/AclInternalControllerApi.ts
 src/apis/AclKbRootBootstrapControllerApi.ts
 src/apis/AclResolveControllerApi.ts
 src/apis/ClientControllerApi.ts
+src/apis/DeprovisionReportControllerApi.ts
 src/apis/DevtoolsIdentityProvisionControllerApi.ts
 src/apis/DirectoryLookupControllerApi.ts
 src/apis/EventSubscriptionControllerApi.ts
@@ -109,6 +114,7 @@ src/apis/PingControllerApi.ts
 src/apis/PlatformAdminControllerApi.ts
 src/apis/PlatformAdminLoginControllerApi.ts
 src/apis/PlatformConfigControllerApi.ts
+src/apis/PlatformTenantLifecycleControllerApi.ts
 src/apis/PositionControllerApi.ts
 src/apis/ProvisioningControllerApi.ts
 src/apis/SyncRequestControllerApi.ts
@@ -137,6 +143,7 @@ src/models/CreateAdminRequest.ts
 src/models/CreateDevtoolsTenantRequest.ts
 src/models/CreateProvisioningRequest.ts
 src/models/CsrfToken.ts
+src/models/DeprovisionReportRequest.ts
 src/models/DevtoolsProvisionTenantResponse.ts
 src/models/ErrorResponse.ts
 src/models/EventSubscriptionRequest.ts
@@ -182,6 +189,7 @@ src/models/TeamMoveRequest.ts
 src/models/TeamResponse.ts
 src/models/TeamTreeNodeResponse.ts
 src/models/TeamUpdateRequest.ts
+src/models/TenantLifecycleResponse.ts
 src/models/TenantView.ts
 src/models/TotpSecondFactorRequest.ts
 src/models/TotpSetupResponse.ts

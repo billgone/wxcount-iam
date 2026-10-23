@@ -35,8 +35,8 @@ class ProvisioningResponse(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['create_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status']):
-            raise ValueError("must be one of enum values ('create_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status')")
+        if value not in set(['create_tenant', 'delete_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status']):
+            raise ValueError("must be one of enum values ('create_tenant', 'delete_tenant', 'resize_storage', 'change_plan', 'purge_data', 'toggle_status')")
         return value
 
     @field_validator('status')

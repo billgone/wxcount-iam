@@ -335,6 +335,7 @@ components:
         requestType:
           enum:
           - "create_tenant"
+          - "delete_tenant"
           - "resize_storage"
           - "change_plan"
           - "purge_data"
@@ -360,6 +361,20 @@ components:
           type: "string"
         token:
           type: "string"
+      type: "object"
+    DeprovisionReportRequest:
+      properties:
+        detail:
+          type: "string"
+        source:
+          minLength: 1
+          type: "string"
+        status:
+          minLength: 1
+          type: "string"
+      required:
+      - "source"
+      - "status"
       type: "object"
     DevtoolsProvisionTenantResponse:
       properties:
@@ -738,6 +753,7 @@ components:
         requestType:
           enum:
           - "create_tenant"
+          - "delete_tenant"
           - "resize_storage"
           - "change_plan"
           - "purge_data"
@@ -1080,6 +1096,16 @@ components:
       required:
       - "code"
       - "name"
+      type: "object"
+    TenantLifecycleResponse:
+      properties:
+        deprovisionRequestId:
+          format: "int64"
+          type: "integer"
+        status:
+          type: "string"
+        tenantCode:
+          type: "string"
       type: "object"
     TenantView:
       properties:
@@ -2369,7 +2395,7 @@ paths:
       - "platform-admin-controller"
   /api/platform/admins/{id}/disable:
     post:
-      operationId: "disable"
+      operationId: "disable_1"
       parameters:
       - in: "path"
         name: "id"
@@ -2384,7 +2410,7 @@ paths:
       - "platform-admin-controller"
   /api/platform/admins/{id}/enable:
     post:
-      operationId: "enable"
+      operationId: "enable_1"
       parameters:
       - in: "path"
         name: "id"
@@ -2454,6 +2480,7 @@ paths:
         schema:
           enum:
           - "create_tenant"
+          - "delete_tenant"
           - "resize_storage"
           - "change_plan"
           - "purge_data"
@@ -2549,6 +2576,52 @@ paths:
           description: "OK"
       tags:
       - "provisioning-controller"
+  /api/platform/tenants/{code}:
+    delete:
+      operationId: "deprovision"
+      parameters:
+      - in: "path"
+        name: "code"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantLifecycleResponse"
+          description: "OK"
+      tags:
+      - "platform-tenant-lifecycle-controller"
+  /api/platform/tenants/{code}/disable:
+    put:
+      operationId: "disable"
+      parameters:
+      - in: "path"
+        name: "code"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "platform-tenant-lifecycle-controller"
+  /api/platform/tenants/{code}/enable:
+    put:
+      operationId: "enable"
+      parameters:
+      - in: "path"
+        name: "code"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "platform-tenant-lifecycle-controller"
   /api/platform/totp/bind:
     post:
       operationId: "bindTotp"
@@ -2781,6 +2854,27 @@ paths:
           description: "OK"
       tags:
       - "idp-login-controller"
+  /internal/deprovision/{requestId}/report:
+    post:
+      operationId: "report"
+      parameters:
+      - in: "path"
+        name: "requestId"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeprovisionReportRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "deprovision-report-controller"
 servers:
 - description: "Generated server url"
   url: "http://localhost:8080"

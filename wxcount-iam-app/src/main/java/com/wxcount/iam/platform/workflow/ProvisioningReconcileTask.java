@@ -4,11 +4,11 @@
  */
 package com.wxcount.iam.platform.workflow;
 
-import com.wxcount.iam.core.framework.condition.ConditionalOnTenantRouting;
 import com.wxcount.iam.platform.dto.BusinessProvisionInput;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.service.ProvisioningService;
 import com.wxcount.iam.platform.service.ProvisioningTriggerGuardService;
+import com.wxcount.iam.platform.service.TenantDeprovisionService;
 import java.time.Duration;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -18,20 +18,25 @@ import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
-@ConditionalOnTenantRouting
 public class ProvisioningReconcileTask {
 
   private final ProvisioningService provisioningService;
   private final ProvisioningTriggerGuardService triggerGuardService;
+  private final TenantDeprovisionService deprovisionService;
   private final Duration stuckThreshold;
+  private final Duration deprovisionReportTimeout;
 
   public ProvisioningReconcileTask(
       ProvisioningService provisioningService,
       ProvisioningTriggerGuardService triggerGuardService,
-      @Value("${platform.provisioning.reconcile.stuck-threshold:PT2M}") Duration stuckThreshold) {
+      TenantDeprovisionService deprovisionService,
+      @Value("${platform.provisioning.reconcile.stuck-threshold:PT2M}") Duration stuckThreshold,
+      @Value("${plt.deprovision.report-timeout:PT30M}") Duration deprovisionReportTimeout) {
     this.provisioningService = provisioningService;
     this.triggerGuardService = triggerGuardService;
+    this.deprovisionService = deprovisionService;
     this.stuckThreshold = stuckThreshold;
+    this.deprovisionReportTimeout = deprovisionReportTimeout;
   }
 
   @Scheduled(
@@ -66,6 +71,26 @@ public class ProvisioningReconcileTask {
             e.getMessage(),
             e);
       }
+    }
+  }
+
+  @Scheduled(
+      fixedDelayString = "${plt.deprovision.reconcile.interval-ms:60000}",
+      initialDelayString = "${plt.deprovision.reconcile.initial-delay-ms:60000}")
+  public void reconcileStuckDeprovisioning() {
+    try {
+      int republished = deprovisionService.reconcileStuckDeprovisioning(deprovisionReportTimeout);
+      if (republished > 0) {
+        log.warn(
+            "[deprovision-reconcile] re-published tenant.deleted for {} stuck deprovisioning tenant(s)",
+            republished);
+      }
+    } catch (RuntimeException e) {
+
+      log.warn(
+          "[deprovision-reconcile] stuck deprovisioning scan failed (will retry next round): error={}",
+          e.getMessage(),
+          e);
     }
   }
 }
