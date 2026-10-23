@@ -16,6 +16,7 @@ wxcount_iam_client/api/global_error_controller_api.py
 wxcount_iam_client/api/idp_branding_controller_api.py
 wxcount_iam_client/api/idp_login_controller_api.py
 wxcount_iam_client/api/ping_controller_api.py
+wxcount_iam_client/api/platform_admin_controller_api.py
 wxcount_iam_client/api/platform_admin_login_controller_api.py
 wxcount_iam_client/api/platform_config_controller_api.py
 wxcount_iam_client/api/position_controller_api.py
@@ -40,11 +41,13 @@ wxcount_iam_client/models/acl_invalidate_instance_chain_request.py
 wxcount_iam_client/models/acl_invalidate_owner_chain_request.py
 wxcount_iam_client/models/acl_invalidate_view_request.py
 wxcount_iam_client/models/acl_resolve_response.py
+wxcount_iam_client/models/admin_response.py
 wxcount_iam_client/models/approve_request.py
 wxcount_iam_client/models/bind_totp_request.py
 wxcount_iam_client/models/bind_totp_response.py
 wxcount_iam_client/models/change_password_request.py
 wxcount_iam_client/models/client_list_response.py
+wxcount_iam_client/models/create_admin_request.py
 wxcount_iam_client/models/create_devtools_tenant_request.py
 wxcount_iam_client/models/create_provisioning_request.py
 wxcount_iam_client/models/csrf_token.py
@@ -74,6 +77,7 @@ wxcount_iam_client/models/provisioning_response.py
 wxcount_iam_client/models/register_request.py
 wxcount_iam_client/models/register_response.py
 wxcount_iam_client/models/reject_request.py
+wxcount_iam_client/models/reset_password_request.py
 wxcount_iam_client/models/reset_password_response.py
 wxcount_iam_client/models/resolve_batch_request.py
 wxcount_iam_client/models/resolve_check.py

@@ -225,6 +225,25 @@ components:
         subjectType:
           type: "string"
       type: "object"
+    AdminResponse:
+      properties:
+        email:
+          type: "string"
+        id:
+          format: "int64"
+          type: "integer"
+        lastLoginAt:
+          format: "date-time"
+          type: "string"
+        mfaEnabled:
+          type: "boolean"
+        role:
+          type: "string"
+        status:
+          type: "string"
+        username:
+          type: "string"
+      type: "object"
     ApproveRequest:
       properties:
         processedByAdminId:
@@ -275,6 +294,30 @@ components:
           - "ACTIVE"
           - "INACTIVE"
           type: "string"
+      type: "object"
+    CreateAdminRequest:
+      properties:
+        email:
+          format: "email"
+          maxLength: 255
+          minLength: 0
+          type: "string"
+        password:
+          maxLength: 128
+          minLength: 8
+          type: "string"
+        role:
+          pattern: "SUPER_ADMIN|ADMIN|OPERATOR"
+          type: "string"
+        username:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+      required:
+      - "email"
+      - "password"
+      - "role"
+      - "username"
       type: "object"
     CreateDevtoolsTenantRequest:
       properties:
@@ -771,6 +814,15 @@ components:
           type: "integer"
         reason:
           type: "string"
+      type: "object"
+    ResetPasswordRequest:
+      properties:
+        newPassword:
+          maxLength: 128
+          minLength: 8
+          type: "string"
+      required:
+      - "newPassword"
       type: "object"
     ResetPasswordResponse:
       properties:
@@ -2297,6 +2349,88 @@ paths:
           description: "OK"
       tags:
       - "ping-controller"
+  /api/platform/admins:
+    get:
+      operationId: "list_1"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/AdminResponse"
+                type: "array"
+          description: "OK"
+      tags:
+      - "platform-admin-controller"
+    post:
+      operationId: "create_1"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAdminRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminResponse"
+          description: "Created"
+      tags:
+      - "platform-admin-controller"
+  /api/platform/admins/{id}/disable:
+    post:
+      operationId: "disable"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "platform-admin-controller"
+  /api/platform/admins/{id}/enable:
+    post:
+      operationId: "enable"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "platform-admin-controller"
+  /api/platform/admins/{id}/password/reset:
+    post:
+      operationId: "resetPassword"
+      parameters:
+      - in: "path"
+        name: "id"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "platform-admin-controller"
   /api/platform/password/change:
     post:
       operationId: "changePassword"

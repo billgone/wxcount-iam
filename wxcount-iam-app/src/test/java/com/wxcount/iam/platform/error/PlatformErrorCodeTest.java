@@ -190,9 +190,63 @@ class PlatformErrorCodeTest {
   }
 
   @Test
-  @DisplayName("M1-P7 review I5 后共 15 个错误码，全部 PLT-\\d{4} 格式")
+  @DisplayName("PLT-5030 ADMIN_USERNAME_CONFLICT：409 Conflict")
+  void adminUsernameConflict() {
+    assertEquals("PLT-5030", PlatformErrorCode.ADMIN_USERNAME_CONFLICT.code());
+    assertEquals(409, PlatformErrorCode.ADMIN_USERNAME_CONFLICT.httpStatus());
+    assertEquals(
+        "plt.admin.username_conflict", PlatformErrorCode.ADMIN_USERNAME_CONFLICT.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5030"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.ADMIN_USERNAME_CONFLICT));
+  }
+
+  @Test
+  @DisplayName("PLT-5031 ADMIN_EMAIL_CONFLICT：409 Conflict")
+  void adminEmailConflict() {
+    assertEquals("PLT-5031", PlatformErrorCode.ADMIN_EMAIL_CONFLICT.code());
+    assertEquals(409, PlatformErrorCode.ADMIN_EMAIL_CONFLICT.httpStatus());
+    assertEquals("plt.admin.email_conflict", PlatformErrorCode.ADMIN_EMAIL_CONFLICT.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5031"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.ADMIN_EMAIL_CONFLICT));
+  }
+
+  @Test
+  @DisplayName(
+      "PLT-5032 ADMIN_TARGET_NOT_FOUND：404 Not Found（与 PLT-5012 共用 plt.admin.not_found 译文）")
+  void adminTargetNotFound() {
+    assertEquals("PLT-5032", PlatformErrorCode.ADMIN_TARGET_NOT_FOUND.code());
+    assertEquals(404, PlatformErrorCode.ADMIN_TARGET_NOT_FOUND.httpStatus());
+    assertEquals("plt.admin.not_found", PlatformErrorCode.ADMIN_TARGET_NOT_FOUND.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5032"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.ADMIN_TARGET_NOT_FOUND));
+  }
+
+  @Test
+  @DisplayName("PLT-5033 CANNOT_DISABLE_SELF：400 Bad Request")
+  void cannotDisableSelf() {
+    assertEquals("PLT-5033", PlatformErrorCode.CANNOT_DISABLE_SELF.code());
+    assertEquals(400, PlatformErrorCode.CANNOT_DISABLE_SELF.httpStatus());
+    assertEquals(
+        "plt.admin.cannot_disable_self", PlatformErrorCode.CANNOT_DISABLE_SELF.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5033"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.CANNOT_DISABLE_SELF));
+  }
+
+  @Test
+  @DisplayName("PLT-5034 ROLE_REQUIRED_SUPER：403 Forbidden")
+  void roleRequiredSuper() {
+    assertEquals("PLT-5034", PlatformErrorCode.ROLE_REQUIRED_SUPER.code());
+    assertEquals(403, PlatformErrorCode.ROLE_REQUIRED_SUPER.httpStatus());
+    assertEquals(
+        "plt.admin.role_required_super", PlatformErrorCode.ROLE_REQUIRED_SUPER.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5034"));
+    assertDoesNotThrow(() -> new BusinessException(PlatformErrorCode.ROLE_REQUIRED_SUPER));
+  }
+
+  @Test
+  @DisplayName("Task 4 后共 20 个错误码，全部 PLT-\\d{4} 格式")
   void allCodesMatchFormat() {
-    assertEquals(15, PlatformErrorCode.values().length);
+    assertEquals(20, PlatformErrorCode.values().length);
     for (PlatformErrorCode c : PlatformErrorCode.values()) {
       assertTrue(c.code().matches("PLT-\\d{4}"), "code 必须匹配 PLT-\\d{4} 格式：" + c.code());
       assertEquals("PLT", c.modulePrefix(), "modulePrefix 必须为 PLT");

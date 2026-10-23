@@ -15,6 +15,7 @@ __all__ = [
     "IdpBrandingControllerApi",
     "IdpLoginControllerApi",
     "PingControllerApi",
+    "PlatformAdminControllerApi",
     "PlatformAdminLoginControllerApi",
     "PlatformConfigControllerApi",
     "PositionControllerApi",
@@ -43,11 +44,13 @@ __all__ = [
     "AclInvalidateOwnerChainRequest",
     "AclInvalidateViewRequest",
     "AclResolveResponse",
+    "AdminResponse",
     "ApproveRequest",
     "BindTotpRequest",
     "BindTotpResponse",
     "ChangePasswordRequest",
     "ClientListResponse",
+    "CreateAdminRequest",
     "CreateDevtoolsTenantRequest",
     "CreateProvisioningRequest",
     "CsrfToken",
@@ -77,6 +80,7 @@ __all__ = [
     "RegisterRequest",
     "RegisterResponse",
     "RejectRequest",
+    "ResetPasswordRequest",
     "ResetPasswordResponse",
     "ResolveBatchRequest",
     "ResolveCheck",
@@ -117,6 +121,7 @@ from wxcount_iam_client.api.global_error_controller_api import GlobalErrorContro
 from wxcount_iam_client.api.idp_branding_controller_api import IdpBrandingControllerApi as IdpBrandingControllerApi
 from wxcount_iam_client.api.idp_login_controller_api import IdpLoginControllerApi as IdpLoginControllerApi
 from wxcount_iam_client.api.ping_controller_api import PingControllerApi as PingControllerApi
+from wxcount_iam_client.api.platform_admin_controller_api import PlatformAdminControllerApi as PlatformAdminControllerApi
 from wxcount_iam_client.api.platform_admin_login_controller_api import PlatformAdminLoginControllerApi as PlatformAdminLoginControllerApi
 from wxcount_iam_client.api.platform_config_controller_api import PlatformConfigControllerApi as PlatformConfigControllerApi
 from wxcount_iam_client.api.position_controller_api import PositionControllerApi as PositionControllerApi
@@ -147,11 +152,13 @@ from wxcount_iam_client.models.acl_invalidate_instance_chain_request import AclI
 from wxcount_iam_client.models.acl_invalidate_owner_chain_request import AclInvalidateOwnerChainRequest as AclInvalidateOwnerChainRequest
 from wxcount_iam_client.models.acl_invalidate_view_request import AclInvalidateViewRequest as AclInvalidateViewRequest
 from wxcount_iam_client.models.acl_resolve_response import AclResolveResponse as AclResolveResponse
+from wxcount_iam_client.models.admin_response import AdminResponse as AdminResponse
 from wxcount_iam_client.models.approve_request import ApproveRequest as ApproveRequest
 from wxcount_iam_client.models.bind_totp_request import BindTotpRequest as BindTotpRequest
 from wxcount_iam_client.models.bind_totp_response import BindTotpResponse as BindTotpResponse
 from wxcount_iam_client.models.change_password_request import ChangePasswordRequest as ChangePasswordRequest
 from wxcount_iam_client.models.client_list_response import ClientListResponse as ClientListResponse
+from wxcount_iam_client.models.create_admin_request import CreateAdminRequest as CreateAdminRequest
 from wxcount_iam_client.models.create_devtools_tenant_request import CreateDevtoolsTenantRequest as CreateDevtoolsTenantRequest
 from wxcount_iam_client.models.create_provisioning_request import CreateProvisioningRequest as CreateProvisioningRequest
 from wxcount_iam_client.models.csrf_token import CsrfToken as CsrfToken
@@ -181,6 +188,7 @@ from wxcount_iam_client.models.provisioning_response import ProvisioningResponse
 from wxcount_iam_client.models.register_request import RegisterRequest as RegisterRequest
 from wxcount_iam_client.models.register_response import RegisterResponse as RegisterResponse
 from wxcount_iam_client.models.reject_request import RejectRequest as RejectRequest
+from wxcount_iam_client.models.reset_password_request import ResetPasswordRequest as ResetPasswordRequest
 from wxcount_iam_client.models.reset_password_response import ResetPasswordResponse as ResetPasswordResponse
 from wxcount_iam_client.models.resolve_batch_request import ResolveBatchRequest as ResolveBatchRequest
 from wxcount_iam_client.models.resolve_check import ResolveCheck as ResolveCheck

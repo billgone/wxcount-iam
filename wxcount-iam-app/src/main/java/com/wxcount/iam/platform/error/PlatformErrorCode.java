@@ -37,7 +37,17 @@ public enum PlatformErrorCode implements StandardErrorCode {
 
   RECOVERY_CODE_INVALID("PLT", 5019, "plt.admin.recovery_code_invalid", 401),
 
-  TOTP_ALREADY_BOUND("PLT", 5020, "plt.admin.totp_already_bound", 409);
+  TOTP_ALREADY_BOUND("PLT", 5020, "plt.admin.totp_already_bound", 409),
+
+  ADMIN_USERNAME_CONFLICT("PLT", 5030, "plt.admin.username_conflict", 409),
+
+  ADMIN_EMAIL_CONFLICT("PLT", 5031, "plt.admin.email_conflict", 409),
+
+  ADMIN_TARGET_NOT_FOUND("PLT", 5032, "plt.admin.not_found", 404),
+
+  CANNOT_DISABLE_SELF("PLT", 5033, "plt.admin.cannot_disable_self", 400),
+
+  ROLE_REQUIRED_SUPER("PLT", 5034, "plt.admin.role_required_super", 403);
 
   private final String modulePrefix;
   private final int sequence;

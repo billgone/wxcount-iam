@@ -12,6 +12,7 @@ export * from './GlobalErrorControllerApi';
 export * from './IdpBrandingControllerApi';
 export * from './IdpLoginControllerApi';
 export * from './PingControllerApi';
+export * from './PlatformAdminControllerApi';
 export * from './PlatformAdminLoginControllerApi';
 export * from './PlatformConfigControllerApi';
 export * from './PositionControllerApi';
