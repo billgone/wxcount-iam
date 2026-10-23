@@ -131,7 +131,10 @@ public class IdentityProvisionWorkflow {
                                   + input.tenantCode()));
           TenantProvisionedEvent event =
               new TenantProvisionedEvent(
-                  input.tenantCode(), Map.copyOf(DEFAULT_QUOTA_DEFAULTS), tenant.getBrandConfig());
+                  input.tenantCode(),
+                  input.requestId(),
+                  Map.copyOf(DEFAULT_QUOTA_DEFAULTS),
+                  tenant.getBrandConfig());
 
           provisioningService.updateProvisioningRequestStatus(
               input.requestId(), Status.IN_PROGRESS, 3, null);

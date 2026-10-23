@@ -17,4 +17,4 @@ import tools.jackson.databind.JsonNode;
     durable = false,
     afterCommit = true)
 public record TenantProvisionedEvent(
-    String tenantCode, Map<String, String> quotaDefaults, JsonNode brandConfig) {}
+    String tenantCode, Long requestId, Map<String, String> quotaDefaults, JsonNode brandConfig) {}

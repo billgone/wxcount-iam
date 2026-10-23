@@ -210,7 +210,8 @@ class IdentityProvisionWorkflowTest {
   }
 
   @Test
-  @DisplayName("Step 3 publishProvisionedEvent: 事件三字段齐 + 进度推到 3 + 不标 COMPLETED")
+  @DisplayName(
+      "Step 3 publishProvisionedEvent: 事件四字段齐（tenantCode/requestId/quotaDefaults/brandConfig）+ 进度推到 3 + 不标 COMPLETED")
   void step3_publishesEventWithContractPayload() {
     PltTenant tenant = new PltTenant();
     tenant.setCode(TENANT_CODE);
@@ -231,6 +232,8 @@ class IdentityProvisionWorkflowTest {
     assertThat(captor.getValue()).isInstanceOf(TenantProvisionedEvent.class);
     TenantProvisionedEvent event = (TenantProvisionedEvent) captor.getValue();
     assertThat(event.tenantCode()).isEqualTo(TENANT_CODE);
+
+    assertThat(event.requestId()).isEqualTo(REQUEST_ID);
     assertThat(event.quotaDefaults())
         .containsEntry("max_users", "50")
         .containsEntry("api_rate_limit", "100")
