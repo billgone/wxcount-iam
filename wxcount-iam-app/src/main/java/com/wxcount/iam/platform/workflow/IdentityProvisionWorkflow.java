@@ -75,8 +75,7 @@ public class IdentityProvisionWorkflow {
         () -> {
           provisioningService.updateProvisioningRequestStatus(
               input.requestId(), Status.IN_PROGRESS, 1, null);
-          return new ProvisionStepOutput(
-              input.tenantCode(), input.tenantName(), 1, null, null, null, null);
+          return new ProvisionStepOutput(input.tenantCode(), input.tenantName(), 1);
         });
   }
 
@@ -101,8 +100,7 @@ public class IdentityProvisionWorkflow {
               "identity Step 2 createTenantRecord OK: tenantCode={}, brandConfig={}",
               input.tenantCode(),
               brandConfig != null ? "present" : "absent");
-          return new ProvisionStepOutput(
-              input.tenantCode(), input.tenantName(), 2, null, null, null, null);
+          return new ProvisionStepOutput(input.tenantCode(), input.tenantName(), 2);
         });
   }
 
@@ -146,8 +144,7 @@ public class IdentityProvisionWorkflow {
                   + " event=tenant.provisioned",
               input.tenantCode(),
               input.requestId());
-          return new ProvisionStepOutput(
-              input.tenantCode(), input.tenantName(), 3, null, null, null, null);
+          return new ProvisionStepOutput(input.tenantCode(), input.tenantName(), 3);
         });
   }
 

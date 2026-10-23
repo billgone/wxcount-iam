@@ -133,8 +133,7 @@ class IdentityProvisionWorkflowTest {
 
     ProvisionStepOutput out =
         workflow.createTenantRecord(
-            ctxForStep2(
-                new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1, null, null, null, null)));
+            ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1)));
 
     assertThat(out.currentStep()).isEqualTo(2);
     ArgumentCaptor<PltTenant> captor = ArgumentCaptor.forClass(PltTenant.class);
@@ -158,8 +157,7 @@ class IdentityProvisionWorkflowTest {
     existing.setName("旧名");
     when(pltTenantRepository.findByCode(TENANT_CODE)).thenReturn(Optional.of(existing));
 
-    workflow.createTenantRecord(
-        ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1, null, null, null, null)));
+    workflow.createTenantRecord(ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1)));
 
     verify(pltTenantRepository).save(existing);
     assertThat(existing.getName()).isEqualTo(TENANT_NAME);
@@ -174,8 +172,7 @@ class IdentityProvisionWorkflowTest {
     when(pltTenantRepository.findByCode(TENANT_CODE)).thenReturn(Optional.of(saved));
     doThrow(new RuntimeException("iam seed failed")).when(iamBuiltinDataSeeder).seed(anyString());
 
-    StepContext ctx =
-        ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1, null, null, null, null));
+    StepContext ctx = ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1));
 
     assertThatThrownBy(() -> workflow.createTenantRecord(ctx))
         .isInstanceOf(RuntimeException.class)
@@ -197,8 +194,7 @@ class IdentityProvisionWorkflowTest {
     doThrow(new RuntimeException("iam seed failed")).when(iamBuiltinDataSeeder).seed(anyString());
     doThrow(new RuntimeException("shared db down")).when(iamBuiltinDataSeeder).delete(anyString());
 
-    StepContext ctx =
-        ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1, null, null, null, null));
+    StepContext ctx = ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1));
 
     assertThatThrownBy(() -> workflow.createTenantRecord(ctx))
         .hasMessageContaining("iam seed failed");
@@ -223,8 +219,7 @@ class IdentityProvisionWorkflowTest {
 
     ProvisionStepOutput out =
         workflow.publishProvisionedEvent(
-            ctxForStep3(
-                new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2, null, null, null, null)));
+            ctxForStep3(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2)));
 
     assertThat(out.currentStep()).isEqualTo(3);
     ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
@@ -264,8 +259,7 @@ class IdentityProvisionWorkflowTest {
         .when(provisioningService)
         .updateProvisioningRequestStatus(eq(REQUEST_ID), eq(Status.IN_PROGRESS), eq(3), eq(null));
 
-    StepContext ctx =
-        ctxForStep3(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2, null, null, null, null));
+    StepContext ctx = ctxForStep3(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2));
 
     assertThatThrownBy(() -> workflow.publishProvisionedEvent(ctx))
         .isInstanceOf(RuntimeException.class)
@@ -281,8 +275,7 @@ class IdentityProvisionWorkflowTest {
   void step3_missingTenantRow_marksFailed() {
     when(pltTenantRepository.findByCode(TENANT_CODE)).thenReturn(Optional.empty());
 
-    StepContext ctx =
-        ctxForStep3(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2, null, null, null, null));
+    StepContext ctx = ctxForStep3(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2));
 
     assertThatThrownBy(() -> workflow.publishProvisionedEvent(ctx))
         .isInstanceOf(com.wxcount.common.exception.SystemException.class);

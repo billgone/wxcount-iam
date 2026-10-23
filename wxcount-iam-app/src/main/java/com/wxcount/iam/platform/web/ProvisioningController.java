@@ -41,7 +41,7 @@ import tools.jackson.databind.JsonNode;
     produces = MediaType.APPLICATION_JSON_VALUE)
 public class ProvisioningController {
 
-  static final int TOTAL_STEPS = 12;
+  static final int TOTAL_STEPS = 3;
 
   private final ProvisioningFacade provisioningFacade;
   private final PltAdminJwtSupport jwtSupport;

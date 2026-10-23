@@ -51,7 +51,6 @@ class ProvisioningServiceTest {
 
   private PltProvisioningRequestRepository requestRepository;
   private PltTenantRepository tenantRepository;
-  private ProvisioningTriggerGuardService triggerGuardService;
 
   @SuppressWarnings("unchecked")
   private final ObjectProvider<HatchetClient> hatchetClientProvider = mock(ObjectProvider.class);
@@ -66,9 +65,6 @@ class ProvisioningServiceTest {
   void setUp() throws Exception {
     requestRepository = mock(PltProvisioningRequestRepository.class);
     tenantRepository = mock(PltTenantRepository.class);
-    triggerGuardService = mock(ProvisioningTriggerGuardService.class);
-
-    when(triggerGuardService.claimBusinessTrigger(any())).thenReturn(true);
     hatchetClient = mock(HatchetClient.class);
     triggerBuilder = mock(TriggerBuilder.class);
     when(hatchetClientProvider.getIfAvailable()).thenReturn(hatchetClient);
@@ -77,11 +73,7 @@ class ProvisioningServiceTest {
     when(triggerBuilder.run()).thenReturn("run-1");
     service =
         new ProvisioningService(
-            requestRepository,
-            tenantRepository,
-            hatchetClientProvider,
-            JacksonHelper.DEFAULT,
-            triggerGuardService);
+            requestRepository, tenantRepository, hatchetClientProvider, JacksonHelper.DEFAULT);
 
     TransactionSynchronizationManager.initSynchronization();
   }
@@ -425,94 +417,6 @@ class ProvisioningServiceTest {
 
     assertEquals(Status.IN_PROGRESS, updated.getStatus());
     assertEquals(5, updated.getPayload().path("currentStep").asInt());
-  }
-
-  @Test
-  @DisplayName("findOpenRequestIdByTenantCode：有 open request（IN_PROGRESS）→ 返回 id")
-  void findOpenRequestId_found() {
-    PltProvisioningRequest open = new PltProvisioningRequest();
-    open.setId(7L);
-    open.setTenantCode("t1");
-    open.setStatus(Status.IN_PROGRESS);
-    when(requestRepository.findTopByTenantCodeAndStatusInOrderByIdDesc(
-            "t1", List.of(Status.APPROVED, Status.IN_PROGRESS)))
-        .thenReturn(Optional.of(open));
-
-    Long id = service.findOpenRequestIdByTenantCode("t1");
-
-    assertNotNull(id);
-  }
-
-  @Test
-  @DisplayName("findOpenRequestIdByTenantCode：无 open request（终态重放）→ null")
-  void findOpenRequestId_absent_returnsNull() {
-    when(requestRepository.findTopByTenantCodeAndStatusInOrderByIdDesc(
-            "ghost", List.of(Status.APPROVED, Status.IN_PROGRESS)))
-        .thenReturn(Optional.empty());
-
-    assertEquals(null, service.findOpenRequestIdByTenantCode("ghost"));
-    verify(hatchetClient, never()).trigger(anyString());
-  }
-
-  @Test
-  @DisplayName("triggerBusinessWorkflow：client 可用 → 认领后触发业务段 workflow 并返回 runId")
-  void triggerBusinessWorkflow_triggers() {
-    service.triggerBusinessWorkflow(
-        new com.wxcount.iam.platform.dto.BusinessProvisionInput(
-            "t1", 7L, Map.of("max_users", "50")));
-
-    verify(triggerGuardService).claimBusinessTrigger(7L);
-    verify(hatchetClient).trigger(ProvisioningService.BUSINESS_PROVISION_WORKFLOW_NAME);
-    verify(triggerBuilder).withInput(any());
-    verify(triggerBuilder).run();
-
-    verify(triggerGuardService, never()).releaseBusinessTriggerClaim(any());
-  }
-
-  @Test
-  @DisplayName("triggerBusinessWorkflow：认领失败（已认领/进度已推进）→ 跳过触发（M1-P7 review I4 防双触发）")
-  void triggerBusinessWorkflow_claimDenied_skips() {
-    when(triggerGuardService.claimBusinessTrigger(7L)).thenReturn(false);
-
-    service.triggerBusinessWorkflow(
-        new com.wxcount.iam.platform.dto.BusinessProvisionInput("t1", 7L, Map.of()));
-
-    verify(hatchetClient, never()).trigger(anyString());
-    verify(triggerGuardService, never()).releaseBusinessTriggerClaim(any());
-  }
-
-  @Test
-  @SuppressWarnings("unchecked")
-  @DisplayName("triggerBusinessWorkflow：client 缺失 → 释放认领 + warn 跳过（不炸 handler）")
-  void triggerBusinessWorkflow_clientMissing_skips() {
-    ObjectProvider<HatchetClient> emptyProvider = mock(ObjectProvider.class);
-    when(emptyProvider.getIfAvailable()).thenReturn(null);
-    ProvisioningService noClientService =
-        new ProvisioningService(
-            requestRepository,
-            tenantRepository,
-            emptyProvider,
-            JacksonHelper.DEFAULT,
-            triggerGuardService);
-
-    noClientService.triggerBusinessWorkflow(
-        new com.wxcount.iam.platform.dto.BusinessProvisionInput("t1", 7L, Map.of()));
-
-    verify(hatchetClient, never()).trigger(anyString());
-    verify(triggerGuardService).releaseBusinessTriggerClaim(7L);
-  }
-
-  @Test
-  @DisplayName("triggerBusinessWorkflow：engine 触发失败 → 释放认领 + 异常上抛（对账任务下轮重试）")
-  void triggerBusinessWorkflow_triggerFails_rethrows() {
-    when(hatchetClient.trigger(anyString())).thenThrow(new RuntimeException("engine unreachable"));
-
-    assertThrows(
-        RuntimeException.class,
-        () ->
-            service.triggerBusinessWorkflow(
-                new com.wxcount.iam.platform.dto.BusinessProvisionInput("t1", 7L, Map.of())));
-    verify(triggerGuardService).releaseBusinessTriggerClaim(7L);
   }
 
   @Test

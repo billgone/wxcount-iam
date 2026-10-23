@@ -10,7 +10,6 @@ import com.wxcount.common.exception.BusinessException;
 import com.wxcount.common.exception.ConflictException;
 import com.wxcount.common.json.Jackson;
 import com.wxcount.hatchet.sdk.HatchetClient;
-import com.wxcount.iam.platform.dto.BusinessProvisionInput;
 import com.wxcount.iam.platform.dto.ProvisioningInput;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.RequestType;
@@ -37,8 +36,6 @@ public class ProvisioningService {
 
   public static final String IDENTITY_PROVISION_WORKFLOW_NAME = "provision-tenant-identity";
 
-  public static final String BUSINESS_PROVISION_WORKFLOW_NAME = "provision-tenant-business";
-
   private static final List<Status> OPEN_STATUSES =
       List.of(Status.PENDING, Status.APPROVED, Status.IN_PROGRESS);
 
@@ -46,19 +43,16 @@ public class ProvisioningService {
   private final PltTenantRepository tenantRepository;
   private final ObjectProvider<HatchetClient> hatchetClientProvider;
   private final Jackson jackson;
-  private final ProvisioningTriggerGuardService triggerGuardService;
 
   public ProvisioningService(
       PltProvisioningRequestRepository requestRepository,
       PltTenantRepository tenantRepository,
       ObjectProvider<HatchetClient> hatchetClientProvider,
-      Jackson jackson,
-      ProvisioningTriggerGuardService triggerGuardService) {
+      Jackson jackson) {
     this.requestRepository = requestRepository;
     this.tenantRepository = tenantRepository;
     this.hatchetClientProvider = hatchetClientProvider;
     this.jackson = jackson;
-    this.triggerGuardService = triggerGuardService;
   }
 
   public PltProvisioningRequest createProvisioningRequest(
@@ -156,14 +150,6 @@ public class ProvisioningService {
         input.requestId());
     triggerWorkflowAfterCommit(input);
     return request;
-  }
-
-  public Long findOpenRequestIdByTenantCode(String tenantCode) {
-    return requestRepository
-        .findTopByTenantCodeAndStatusInOrderByIdDesc(
-            tenantCode, List.of(Status.APPROVED, Status.IN_PROGRESS))
-        .map(PltProvisioningRequest::getId)
-        .orElse(null);
   }
 
   public PltProvisioningRequest rejectProvisioningRequest(
@@ -387,47 +373,6 @@ public class ProvisioningService {
     } catch (RuntimeException e) {
       log.error(
           "[provisioning] Workflow trigger failed: tenantCode={}, requestId={}, error={}",
-          input.tenantCode(),
-          input.requestId(),
-          e.getMessage(),
-          e);
-      throw e;
-    }
-  }
-
-  public void triggerBusinessWorkflow(BusinessProvisionInput input) {
-    if (!triggerGuardService.claimBusinessTrigger(input.requestId())) {
-      log.info(
-          "[provisioning] business trigger already claimed or progress advanced, skipping: tenantCode={}, requestId={}",
-          input.tenantCode(),
-          input.requestId());
-      return;
-    }
-    HatchetClient client = hatchetClientProvider.getIfAvailable();
-    if (client == null) {
-      triggerGuardService.releaseBusinessTriggerClaim(input.requestId());
-      log.warn(
-          "[provisioning] HatchetClient not available, skipping business workflow trigger: tenantCode={}, requestId={}",
-          input.tenantCode(),
-          input.requestId());
-      return;
-    }
-    log.info(
-        "[provisioning] Triggering business workflow: name={}, tenantCode={}, requestId={}",
-        BUSINESS_PROVISION_WORKFLOW_NAME,
-        input.tenantCode(),
-        input.requestId());
-    try {
-      client.trigger(BUSINESS_PROVISION_WORKFLOW_NAME).withInput(input).run();
-      log.info(
-          "[provisioning] Business workflow triggered successfully: tenantCode={}, requestId={}",
-          input.tenantCode(),
-          input.requestId());
-    } catch (RuntimeException e) {
-      triggerGuardService.releaseBusinessTriggerClaim(input.requestId());
-      log.error(
-          "[provisioning] Business workflow trigger failed (claim released, reconcile will retry):"
-              + " tenantCode={}, requestId={}, error={}",
           input.tenantCode(),
           input.requestId(),
           e.getMessage(),
