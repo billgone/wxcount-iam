@@ -4,6 +4,7 @@ export * from './AclControllerApi';
 export * from './AclInternalControllerApi';
 export * from './AclKbRootBootstrapControllerApi';
 export * from './AclResolveControllerApi';
+export * from './BusinessSystemApiControllerApi';
 export * from './ClientControllerApi';
 export * from './DeprovisionReportControllerApi';
 export * from './DevtoolsIdentityProvisionControllerApi';

@@ -222,22 +222,67 @@ public class ProvisioningService {
     return requestRepository.save(request);
   }
 
-  private static void validateStateTransition(Status from, Status to) {
+  public PltProvisioningRequest reportBusinessStatus(
+      Long requestId, Status status, Integer currentStep, String detail) {
+    PltProvisioningRequest request = requireRequest(requestId);
 
-    boolean isValid =
-        switch (from) {
-          case PENDING -> to == Status.APPROVED || to == Status.REJECTED;
-          case APPROVED -> to == Status.IN_PROGRESS || to == Status.FAILED;
-          case IN_PROGRESS ->
-              to == Status.IN_PROGRESS || to == Status.COMPLETED || to == Status.FAILED;
-          case FAILED -> to == Status.IN_PROGRESS;
-          case COMPLETED, REJECTED -> false;
-        };
-    if (!isValid) {
+    if (request.getStatus() == Status.COMPLETED && status == Status.COMPLETED) {
+      log.info(
+          "[provisioning] business-status COMPLETED ignored, request already COMPLETED"
+              + " (idempotent replay): requestId={}",
+          requestId);
+      return request;
+    }
+
+    if (!isLegalTransition(request.getStatus(), status)) {
+      log.info(
+          "[provisioning] business-status rejected, illegal transition: requestId={}, from={}, to={}",
+          requestId,
+          request.getStatus(),
+          status);
+      throw new BusinessException(
+          PlatformErrorCode.TENANT_STATUS_INVALID,
+          String.format(
+              "illegal business status transition: %s → %s (requestId=%d)",
+              request.getStatus(), status, requestId));
+    }
+
+    request.setStatus(status);
+    if (detail != null) {
+      request.setErrorMessage(detail);
+    }
+    if (status == Status.COMPLETED || status == Status.FAILED) {
+      request.setProcessedAt(OffsetDateTime.now());
+    }
+    if (currentStep != null) {
+      request.setPayload(buildPayloadWithStep(request, jackson, currentStep, null));
+    }
+    PltProvisioningRequest saved = requestRepository.save(request);
+    log.info(
+        "[provisioning] business-status reported: requestId={}, tenantCode={}, status={}, step={}",
+        requestId,
+        request.getTenantCode(),
+        status,
+        currentStep);
+    return saved;
+  }
+
+  private static void validateStateTransition(Status from, Status to) {
+    if (!isLegalTransition(from, to)) {
       throw new BusinessException(
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
           String.format("invalid state transition: %s → %s", from, to));
     }
+  }
+
+  private static boolean isLegalTransition(Status from, Status to) {
+    return switch (from) {
+      case PENDING -> to == Status.APPROVED || to == Status.REJECTED;
+      case APPROVED -> to == Status.IN_PROGRESS || to == Status.FAILED;
+      case IN_PROGRESS -> to == Status.IN_PROGRESS || to == Status.COMPLETED || to == Status.FAILED;
+      case FAILED -> to == Status.IN_PROGRESS;
+      case COMPLETED, REJECTED -> false;
+    };
   }
 
   private static JsonNode buildPayloadWithStep(

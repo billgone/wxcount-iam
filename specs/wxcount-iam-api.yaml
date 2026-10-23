@@ -263,6 +263,19 @@ components:
             type: "string"
           type: "array"
       type: "object"
+    BusinessStatusRequest:
+      properties:
+        currentStep:
+          format: "int32"
+          type: "integer"
+        detail:
+          type: "string"
+        status:
+          minLength: 1
+          type: "string"
+      required:
+      - "status"
+      type: "object"
     ChangePasswordRequest:
       properties:
         currentPassword:
@@ -660,6 +673,15 @@ components:
           type: "boolean"
         revision:
           type: "string"
+      type: "object"
+    PlatformConfigDto:
+      properties:
+        description:
+          type: "string"
+        key:
+          type: "string"
+        value:
+          $ref: "#/components/schemas/JsonNode"
       type: "object"
     PlatformConfigResponse:
       properties:
@@ -1096,6 +1118,19 @@ components:
       required:
       - "code"
       - "name"
+      type: "object"
+    TenantDto:
+      properties:
+        billingPlan:
+          type: "string"
+        brandConfig:
+          $ref: "#/components/schemas/JsonNode"
+        code:
+          type: "string"
+        name:
+          type: "string"
+        status:
+          type: "string"
       type: "object"
     TenantLifecycleResponse:
       properties:
@@ -2875,6 +2910,79 @@ paths:
           description: "No Content"
       tags:
       - "deprovision-report-controller"
+  /internal/platform-config:
+    get:
+      operationId: "internalListPlatformConfig"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PlatformConfigDto"
+                type: "array"
+          description: "OK"
+      tags:
+      - "business-system-api-controller"
+  /internal/provisioning/{requestId}/business-status:
+    post:
+      operationId: "internalReportBusinessStatus"
+      parameters:
+      - in: "path"
+        name: "requestId"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessStatusRequest"
+        required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "business-system-api-controller"
+  /internal/tenants:
+    get:
+      operationId: "internalListTenants"
+      parameters:
+      - in: "query"
+        name: "status"
+        required: false
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/TenantDto"
+                type: "array"
+          description: "OK"
+      tags:
+      - "business-system-api-controller"
+  /internal/tenants/{code}:
+    get:
+      operationId: "internalFindTenant"
+      parameters:
+      - in: "path"
+        name: "code"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantDto"
+          description: "OK"
+      tags:
+      - "business-system-api-controller"
 servers:
 - description: "Generated server url"
   url: "http://localhost:8080"

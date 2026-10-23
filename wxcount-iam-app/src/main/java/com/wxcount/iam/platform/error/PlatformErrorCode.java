@@ -61,7 +61,10 @@ public enum PlatformErrorCode implements StandardErrorCode {
 
   DEPROVISION_REPORT_INVALID("PLT", 5040, "plt.deprovision.report_invalid", 400),
 
-  DEPROVISION_REQUEST_NOT_FOUND("PLT", 5041, "plt.deprovision.request_not_found", 404);
+  DEPROVISION_REQUEST_NOT_FOUND("PLT", 5041, "plt.deprovision.request_not_found", 404),
+
+  PROVISIONING_BUSINESS_STATUS_INVALID(
+      "PLT", 5042, "plt.provisioning.business_status_invalid", 400);
 
   private final String modulePrefix;
   private final int sequence;

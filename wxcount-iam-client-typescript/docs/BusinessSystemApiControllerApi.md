@@ -1,0 +1,246 @@
+# BusinessSystemApiControllerApi
+
+All URIs are relative to *http://localhost:8080*
+
+| Method | HTTP request | Description |
+|------------- | ------------- | -------------|
+| [**internalFindTenant**](BusinessSystemApiControllerApi.md#internalfindtenant) | **GET** /internal/tenants/{code} |  |
+| [**internalListPlatformConfig**](BusinessSystemApiControllerApi.md#internallistplatformconfig) | **GET** /internal/platform-config |  |
+| [**internalListTenants**](BusinessSystemApiControllerApi.md#internallisttenants) | **GET** /internal/tenants |  |
+| [**internalReportBusinessStatus**](BusinessSystemApiControllerApi.md#internalreportbusinessstatus) | **POST** /internal/provisioning/{requestId}/business-status |  |
+
+## internalFindTenant
+
+> TenantDto internalFindTenant(code)
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalFindTenantRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  const body = {
+    // string
+    code: code_example,
+  } satisfies InternalFindTenantRequest;
+
+  try {
+    const data = await api.internalFindTenant(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **code** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**TenantDto**](TenantDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+## internalListPlatformConfig
+
+> Array&lt;PlatformConfigDto&gt; internalListPlatformConfig()
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalListPlatformConfigRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  try {
+    const data = await api.internalListPlatformConfig();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**Array&lt;PlatformConfigDto&gt;**](PlatformConfigDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+## internalListTenants
+
+> Array&lt;TenantDto&gt; internalListTenants(status)
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalListTenantsRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  const body = {
+    // string (optional)
+    status: status_example,
+  } satisfies InternalListTenantsRequest;
+
+  try {
+    const data = await api.internalListTenants(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **status** | `string` |  | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;TenantDto&gt;**](TenantDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+## internalReportBusinessStatus
+
+> internalReportBusinessStatus(requestId, businessStatusRequest)
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalReportBusinessStatusRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  const body = {
+    // number
+    requestId: 789,
+    // BusinessStatusRequest
+    businessStatusRequest: ...,
+  } satisfies InternalReportBusinessStatusRequest;
+
+  try {
+    const data = await api.internalReportBusinessStatus(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **requestId** | `number` |  | [Defaults to `undefined`] |
+| **businessStatusRequest** | [BusinessStatusRequest](BusinessStatusRequest.md) |  | |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: Not defined
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | No Content |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

@@ -14,6 +14,7 @@ from wxcount_iam_client.models.acl_resolve_response import AclResolveResponse
 from wxcount_iam_client.models.admin_response import AdminResponse
 from wxcount_iam_client.models.bind_totp_request import BindTotpRequest
 from wxcount_iam_client.models.bind_totp_response import BindTotpResponse
+from wxcount_iam_client.models.business_status_request import BusinessStatusRequest
 from wxcount_iam_client.models.change_password_request import ChangePasswordRequest
 from wxcount_iam_client.models.client_list_response import ClientListResponse
 from wxcount_iam_client.models.create_admin_request import CreateAdminRequest
@@ -38,6 +39,7 @@ from wxcount_iam_client.models.my_permissions_response import MyPermissionsRespo
 from wxcount_iam_client.models.page_result_position_response import PageResultPositionResponse
 from wxcount_iam_client.models.page_result_user_directory_response import PageResultUserDirectoryResponse
 from wxcount_iam_client.models.ping_response import PingResponse
+from wxcount_iam_client.models.platform_config_dto import PlatformConfigDto
 from wxcount_iam_client.models.platform_config_response import PlatformConfigResponse
 from wxcount_iam_client.models.platform_config_update_request import PlatformConfigUpdateRequest
 from wxcount_iam_client.models.position_create_request import PositionCreateRequest
@@ -66,6 +68,7 @@ from wxcount_iam_client.models.team_move_request import TeamMoveRequest
 from wxcount_iam_client.models.team_response import TeamResponse
 from wxcount_iam_client.models.team_tree_node_response import TeamTreeNodeResponse
 from wxcount_iam_client.models.team_update_request import TeamUpdateRequest
+from wxcount_iam_client.models.tenant_dto import TenantDto
 from wxcount_iam_client.models.tenant_lifecycle_response import TenantLifecycleResponse
 from wxcount_iam_client.models.tenant_view import TenantView
 from wxcount_iam_client.models.totp_second_factor_request import TotpSecondFactorRequest

@@ -8,6 +8,7 @@ wxcount_iam_client/api/acl_controller_api.py
 wxcount_iam_client/api/acl_internal_controller_api.py
 wxcount_iam_client/api/acl_kb_root_bootstrap_controller_api.py
 wxcount_iam_client/api/acl_resolve_controller_api.py
+wxcount_iam_client/api/business_system_api_controller_api.py
 wxcount_iam_client/api/client_controller_api.py
 wxcount_iam_client/api/deprovision_report_controller_api.py
 wxcount_iam_client/api/devtools_identity_provision_controller_api.py
@@ -46,6 +47,7 @@ wxcount_iam_client/models/acl_resolve_response.py
 wxcount_iam_client/models/admin_response.py
 wxcount_iam_client/models/bind_totp_request.py
 wxcount_iam_client/models/bind_totp_response.py
+wxcount_iam_client/models/business_status_request.py
 wxcount_iam_client/models/change_password_request.py
 wxcount_iam_client/models/client_list_response.py
 wxcount_iam_client/models/create_admin_request.py
@@ -70,6 +72,7 @@ wxcount_iam_client/models/my_permissions_response.py
 wxcount_iam_client/models/page_result_position_response.py
 wxcount_iam_client/models/page_result_user_directory_response.py
 wxcount_iam_client/models/ping_response.py
+wxcount_iam_client/models/platform_config_dto.py
 wxcount_iam_client/models/platform_config_response.py
 wxcount_iam_client/models/platform_config_update_request.py
 wxcount_iam_client/models/position_create_request.py
@@ -98,6 +101,7 @@ wxcount_iam_client/models/team_move_request.py
 wxcount_iam_client/models/team_response.py
 wxcount_iam_client/models/team_tree_node_response.py
 wxcount_iam_client/models/team_update_request.py
+wxcount_iam_client/models/tenant_dto.py
 wxcount_iam_client/models/tenant_lifecycle_response.py
 wxcount_iam_client/models/tenant_view.py
 wxcount_iam_client/models/totp_second_factor_request.py

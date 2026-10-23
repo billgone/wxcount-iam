@@ -17,6 +17,8 @@ docs/AclResolveResponse.md
 docs/AdminResponse.md
 docs/BindTotpRequest.md
 docs/BindTotpResponse.md
+docs/BusinessStatusRequest.md
+docs/BusinessSystemApiControllerApi.md
 docs/ChangePasswordRequest.md
 docs/ClientControllerApi.md
 docs/ClientListResponse.md
@@ -53,6 +55,7 @@ docs/PingResponse.md
 docs/PlatformAdminControllerApi.md
 docs/PlatformAdminLoginControllerApi.md
 docs/PlatformConfigControllerApi.md
+docs/PlatformConfigDto.md
 docs/PlatformConfigResponse.md
 docs/PlatformConfigUpdateRequest.md
 docs/PlatformTenantLifecycleControllerApi.md
@@ -86,6 +89,7 @@ docs/TeamMoveRequest.md
 docs/TeamResponse.md
 docs/TeamTreeNodeResponse.md
 docs/TeamUpdateRequest.md
+docs/TenantDto.md
 docs/TenantLifecycleResponse.md
 docs/TenantView.md
 docs/TotpSecondFactorControllerApi.md
@@ -102,6 +106,7 @@ src/apis/AclControllerApi.ts
 src/apis/AclInternalControllerApi.ts
 src/apis/AclKbRootBootstrapControllerApi.ts
 src/apis/AclResolveControllerApi.ts
+src/apis/BusinessSystemApiControllerApi.ts
 src/apis/ClientControllerApi.ts
 src/apis/DeprovisionReportControllerApi.ts
 src/apis/DevtoolsIdentityProvisionControllerApi.ts
@@ -137,6 +142,7 @@ src/models/AclResolveResponse.ts
 src/models/AdminResponse.ts
 src/models/BindTotpRequest.ts
 src/models/BindTotpResponse.ts
+src/models/BusinessStatusRequest.ts
 src/models/ChangePasswordRequest.ts
 src/models/ClientListResponse.ts
 src/models/CreateAdminRequest.ts
@@ -161,6 +167,7 @@ src/models/MyPermissionsResponse.ts
 src/models/PageResultPositionResponse.ts
 src/models/PageResultUserDirectoryResponse.ts
 src/models/PingResponse.ts
+src/models/PlatformConfigDto.ts
 src/models/PlatformConfigResponse.ts
 src/models/PlatformConfigUpdateRequest.ts
 src/models/PositionCreateRequest.ts
@@ -189,6 +196,7 @@ src/models/TeamMoveRequest.ts
 src/models/TeamResponse.ts
 src/models/TeamTreeNodeResponse.ts
 src/models/TeamUpdateRequest.ts
+src/models/TenantDto.ts
 src/models/TenantLifecycleResponse.ts
 src/models/TenantView.ts
 src/models/TotpSecondFactorRequest.ts
