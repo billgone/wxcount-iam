@@ -142,8 +142,10 @@ public class IdentityProvisionWorkflow {
           com.wxcount.iam.core.framework.iam.event.TenantPublishScope.withTenant(
               tenantContext, input.tenantCode(), () -> eventHub.publish(event));
           log.info(
-              "identity Step 3 publishProvisionedEvent OK: tenantCode={}, event=tenant.provisioned",
-              input.tenantCode());
+              "identity Step 3 publishProvisionedEvent OK: tenantCode={}, requestId={},"
+                  + " event=tenant.provisioned",
+              input.tenantCode(),
+              input.requestId());
           return new ProvisionStepOutput(
               input.tenantCode(), input.tenantName(), 3, null, null, null, null);
         });
