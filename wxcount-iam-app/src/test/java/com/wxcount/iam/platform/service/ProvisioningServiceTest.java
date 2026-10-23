@@ -543,6 +543,25 @@ class ProvisioningServiceTest {
         .findByStatusAndRequestType(Status.PENDING, RequestType.CREATE_TENANT);
   }
 
+  @Test
+  @DisplayName(
+      "reportBusinessStatus 非 CREATE_TENANT 类型 → PLT-5043 400（Task 8 review 修复轮：注销单状态机归注销编排独占）")
+  void reportBusinessStatus_nonCreateTenantType_throws() {
+    PltProvisioningRequest deleteRequest = buildPendingRequest();
+    deleteRequest.setRequestType(RequestType.DELETE_TENANT);
+    deleteRequest.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(deleteRequest));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class,
+            () -> service.reportBusinessStatus(101L, Status.COMPLETED, 12, "业务段收口"));
+    assertEquals(PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID, ex.getErrorCode());
+
+    assertEquals(Status.IN_PROGRESS, deleteRequest.getStatus());
+    verify(requestRepository, never()).save(any());
+  }
+
   private PltProvisioningRequest buildPendingRequest() {
     PltProvisioningRequest req = new PltProvisioningRequest();
     req.setId(101L);

@@ -246,9 +246,9 @@ class PlatformErrorCodeTest {
   }
 
   @Test
-  @DisplayName("Task 8 后共 28 个错误码，全部 PLT-\\d{4} 格式")
+  @DisplayName("Task 8 修复轮后共 29 个错误码，全部 PLT-\\d{4} 格式")
   void allCodesMatchFormat() {
-    assertEquals(28, PlatformErrorCode.values().length);
+    assertEquals(29, PlatformErrorCode.values().length);
     for (PlatformErrorCode c : PlatformErrorCode.values()) {
       assertTrue(c.code().matches("PLT-\\d{4}"), "code 必须匹配 PLT-\\d{4} 格式：" + c.code());
       assertEquals("PLT", c.modulePrefix(), "modulePrefix 必须为 PLT");
@@ -347,5 +347,20 @@ class PlatformErrorCodeTest {
     assertTrue(ErrorCodeRegistry.isRegistered("PLT-5042"));
     assertDoesNotThrow(
         () -> new BusinessException(PlatformErrorCode.PROVISIONING_BUSINESS_STATUS_INVALID));
+  }
+
+  @Test
+  @DisplayName(
+      "PLT-5043 PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID：400 Bad Request（Task 8 review 修复轮：业务段回报类型门，"
+          + "与 Task 6 注销回报类型门对称）")
+  void provisioningBusinessRequestTypeInvalid() {
+    assertEquals("PLT-5043", PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID.code());
+    assertEquals(400, PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID.httpStatus());
+    assertEquals(
+        "plt.provisioning.business_request_type_invalid",
+        PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID.messageKey());
+    assertTrue(ErrorCodeRegistry.isRegistered("PLT-5043"));
+    assertDoesNotThrow(
+        () -> new BusinessException(PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID));
   }
 }

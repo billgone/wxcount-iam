@@ -212,6 +212,20 @@ public class ProvisioningService {
       Long requestId, Status status, Integer currentStep, String detail) {
     PltProvisioningRequest request = requireRequest(requestId);
 
+    if (request.getRequestType() != RequestType.CREATE_TENANT) {
+      log.info(
+          "[provisioning] business-status rejected, request is not a CREATE_TENANT provisioning"
+              + " request: requestId={}, requestType={}",
+          requestId,
+          request.getRequestType());
+      throw new BusinessException(
+          PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID,
+          "business status report only serves CREATE_TENANT requests: id="
+              + requestId
+              + ", type="
+              + request.getRequestType());
+    }
+
     if (request.getStatus() == Status.COMPLETED && status == Status.COMPLETED) {
       log.info(
           "[provisioning] business-status COMPLETED ignored, request already COMPLETED"
