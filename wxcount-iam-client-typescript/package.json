@@ -13,8 +13,5 @@
   },
   "files": [
     "src"
-  ],
-  "publishConfig": {
-    "registry": "https://gitea2.wxcount.com/api/packages/public/npm/"
-  }
+  ]
 }

@@ -1,0 +1,44 @@
+#
+# Copyright (c) 2026 Yiting Qiang
+# SPDX-License-Identifier: MIT
+#
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  maven:
+    name: Maven build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: liberica
+          java-version: '25'
+          cache: maven
+      - name: Build (includes license header check)
+        run: mvn -B install
+      - name: License header check (explicit)
+        run: mvn -B license:check
+
+  client-python:
+    name: Python client (fresh install + import)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install in a fresh virtual environment
+        run: |
+          python -m venv /tmp/wxcount-iam-client-venv
+          /tmp/wxcount-iam-client-venv/bin/pip install ./wxcount-iam-client-python
+      - name: Import smoke test
+        run: |
+          /tmp/wxcount-iam-client-venv/bin/python -c "import wxcount_iam_client; print('ok')"
