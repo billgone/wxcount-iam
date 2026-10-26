@@ -36,8 +36,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -390,6 +392,34 @@ class TenantDeprovisionServiceTest {
     assertEquals(0, republished);
     verify(eventHub, never()).publish(any());
     verify(tenantRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("对账逐租户隔离：首行 publish 抛错不阻断次行——次行仍重发+刷新 updated_at，失败行不刷新（下轮重试）")
+  void reconcile_publishFailureOnOneTenant_doesNotBlockOthers() {
+    PltTenant failing = tenant("t1", "DEPROVISIONING");
+    failing.setUpdatedAt(OffsetDateTime.now().minus(Duration.ofMinutes(45)));
+    PltTenant healthy = tenant("t2", "DEPROVISIONING");
+    healthy.setUpdatedAt(OffsetDateTime.now().minus(Duration.ofMinutes(45)));
+    when(tenantRepository.findByStatus("DEPROVISIONING")).thenReturn(List.of(failing, healthy));
+    when(requestRepository.findByTenantCode("t1"))
+        .thenReturn(List.of(deleteRequest(41L, "t1", Status.IN_PROGRESS)));
+    when(requestRepository.findByTenantCode("t2"))
+        .thenReturn(List.of(deleteRequest(42L, "t2", Status.IN_PROGRESS)));
+
+    doThrow(new IllegalStateException("mq broker down")).doNothing().when(eventHub).publish(any());
+
+    int republished = service.reconcileStuckDeprovisioning(Duration.ofMinutes(30));
+
+    assertEquals(1, republished);
+    ArgumentCaptor<Object> events = ArgumentCaptor.forClass(Object.class);
+    verify(eventHub, times(2)).publish(events.capture());
+    TenantDeletedEvent healthyEvent = (TenantDeletedEvent) events.getAllValues().get(1);
+    assertEquals("t2", healthyEvent.tenantCode());
+    assertEquals(42L, healthyEvent.deprovisionRequestId());
+
+    verify(tenantRepository, never()).save(failing);
+    verify(tenantRepository).save(healthy);
   }
 
   @Test

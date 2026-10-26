@@ -161,6 +161,7 @@ public class IamBuiltinDataSeeder {
     for (String table : tables) {
       jdbc.update("DELETE FROM " + table + " WHERE tenant_id = ?", tenantCode);
     }
-    log.info("[iam-seed] deleted iam builtin rows for tenant {} (provision rollback)", tenantCode);
+    log.info(
+        "[iam-seed] deleted iam builtin rows for tenant {} (identity data cleanup)", tenantCode);
   }
 }

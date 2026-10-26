@@ -577,7 +577,7 @@ class ProvisioningServiceTest {
   }
 
   @Test
-  @DisplayName("listProvisioningRequestsByTenant 无单 → 空列表（tanga「无锚点 warn 跳过」语义，非异常）")
+  @DisplayName("listProvisioningRequestsByTenant 无单 → 空列表（tangka「无锚点 warn 跳过」语义，非异常）")
   void listProvisioningRequestsByTenant_noRows_returnsEmptyList() {
     when(requestRepository.findByTenantCode("absent")).thenReturn(List.of());
 

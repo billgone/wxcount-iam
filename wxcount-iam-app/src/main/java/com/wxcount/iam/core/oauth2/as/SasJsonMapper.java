@@ -27,9 +27,14 @@ final class SasJsonMapper {
 
   @SuppressWarnings("PMD.UseProperClassLoader")
   private static ObjectMapper createMapper() {
+
+    tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator.Builder validator =
+        tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator.builder()
+            .allowIfSubType(Long.class);
     return Jackson.initMapper(
         JsonMapper.builder()
-            .addModules(SecurityJacksonModules.getModules(SasJsonMapper.class.getClassLoader()))
+            .addModules(
+                SecurityJacksonModules.getModules(SasJsonMapper.class.getClassLoader(), validator))
             .build());
   }
 

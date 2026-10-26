@@ -7,6 +7,7 @@ package com.wxcount.iam.core.oauth2.as;
 import com.wxcount.common.error.SystemErrorCode;
 import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.exception.SystemException;
+import com.wxcount.common.exception.UnauthorizedException;
 import com.wxcount.framework.tenant.TenantContext;
 import com.wxcount.framework.tenant.TenantContextNotSetException;
 import com.wxcount.iam.core.acl.MyPermissionsService;
@@ -19,6 +20,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.jose.jws.JwsAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -116,17 +120,19 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
     String principal = ctx.getPrincipal().getName();
     String adminUsername = IdpLoginDomains.platformAdminUsername(principal);
     PlatformAdminClaimsSource source = platformClaimsSources.getIfAvailable();
-    PlatformAdminClaimsSource.PlatformAdminClaimValues values =
-        source == null ? null : source.claimValues(adminUsername);
+    if (source == null) {
+      throw tokenIssuanceRejected("platform admin claims source is not wired");
+    }
+    PlatformAdminClaimsSource.PlatformAdminClaimValues values;
+    try {
+      values = source.claimValues(adminUsername);
+    } catch (UnauthorizedException e) {
+
+      throw tokenIssuanceRejected(e.getMessage(), e);
+    }
     if (values == null) {
-      log.warn(
-          "[idp-token-customizer] platform claims unavailable (source not wired or row not found),"
-              + " principal={} client={}, falling back to roles=[{}] only",
-          principal,
-          ctx.getRegisteredClient().getClientId(),
-          PLATFORM_ADMIN_ROLE);
-      claims.claim(ROLES_CLAIM, List.of(PLATFORM_ADMIN_ROLE));
-      return;
+      throw tokenIssuanceRejected(
+          "platform admin claims source returned no active account: " + adminUsername);
     }
     claims.claim(ROLES_CLAIM, List.of(PLATFORM_ADMIN_ROLE, values.roleName()));
     claims.claim(IdpLoginDomains.ADMIN_ID_CLAIM, values.adminId());
@@ -138,6 +144,25 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
           values.adminId(),
           ctx.getRegisteredClient().getClientId());
     }
+  }
+
+  private static OAuth2AuthenticationException tokenIssuanceRejected(String reason) {
+    OAuth2Error error =
+        new OAuth2Error(
+            OAuth2ErrorCodes.INVALID_GRANT,
+            IamErrorCode.TOKEN_INVALID.code() + ": " + reason,
+            null);
+    return new OAuth2AuthenticationException(error);
+  }
+
+  private static OAuth2AuthenticationException tokenIssuanceRejected(
+      String reason, Throwable cause) {
+    OAuth2Error error =
+        new OAuth2Error(
+            OAuth2ErrorCodes.INVALID_GRANT,
+            IamErrorCode.TOKEN_INVALID.code() + ": " + reason,
+            null);
+    return new OAuth2AuthenticationException(error, cause);
   }
 
   private void applyOwnerClaims(JwtEncodingContext ctx) {

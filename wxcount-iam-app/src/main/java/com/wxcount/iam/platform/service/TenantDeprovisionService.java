@@ -226,25 +226,35 @@ public class TenantDeprovisionService {
     int republished = 0;
     for (PltTenant tenant : stuck) {
       String tenantCode = tenant.getCode();
-      PltProvisioningRequest request = findOpenDeprovisionRequest(tenantCode).orElse(null);
-      if (request == null) {
-        log.warn(
-            "[tenant-deprovision] tenant stuck in DEPROVISIONING without an open delete request"
-                + " (data inconsistency), skipping republish: tenantCode={}",
-            tenantCode);
-        continue;
-      }
-      publishTenantDeleted(tenantCode, request.getId());
 
-      tenant.setUpdatedAt(OffsetDateTime.now());
-      tenantRepository.save(tenant);
-      republished++;
-      log.warn(
-          "[tenant-deprovision] deprovision report timeout, re-published tenant.deleted:"
-              + " tenantCode={}, requestId={}, reportTimeout={}",
-          tenantCode,
-          request.getId(),
-          reportTimeout);
+      try {
+        PltProvisioningRequest request = findOpenDeprovisionRequest(tenantCode).orElse(null);
+        if (request == null) {
+          log.warn(
+              "[tenant-deprovision] tenant stuck in DEPROVISIONING without an open delete request"
+                  + " (data inconsistency), skipping republish: tenantCode={}",
+              tenantCode);
+          continue;
+        }
+        publishTenantDeleted(tenantCode, request.getId());
+
+        tenant.setUpdatedAt(OffsetDateTime.now());
+        tenantRepository.save(tenant);
+        republished++;
+        log.warn(
+            "[tenant-deprovision] deprovision report timeout, re-published tenant.deleted:"
+                + " tenantCode={}, requestId={}, reportTimeout={}",
+            tenantCode,
+            request.getId(),
+            reportTimeout);
+      } catch (RuntimeException e) {
+        log.error(
+            "[tenant-deprovision] reconcile republish failed, tenant stays DEPROVISIONING and will"
+                + " be retried next scan (updated_at not refreshed): tenantCode={}, error={}",
+            tenantCode,
+            e.getMessage(),
+            e);
+      }
     }
     return republished;
   }
