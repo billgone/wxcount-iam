@@ -19,8 +19,10 @@ import com.wxcount.iam.platform.service.TenantDeprovisionService;
 import com.wxcount.iam.platform.service.TenantDirectoryService;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Component
@@ -31,57 +33,67 @@ public class BusinessSystemApiFacade {
   private final TenantDeprovisionService tenantDeprovisionService;
   private final AclService aclService;
   private final AclCallerResolver aclCallerResolver;
+  private final TransactionTemplate sharedTxTemplate;
+  private final TransactionTemplate sharedReadOnlyTxTemplate;
 
   public BusinessSystemApiFacade(
       TenantDirectoryService tenantDirectoryService,
       ProvisioningService provisioningService,
       TenantDeprovisionService tenantDeprovisionService,
       AclService aclService,
-      AclCallerResolver aclCallerResolver) {
+      AclCallerResolver aclCallerResolver,
+      @Qualifier("sharedTxManager") PlatformTransactionManager sharedTxManager) {
     this.tenantDirectoryService = tenantDirectoryService;
     this.provisioningService = provisioningService;
     this.tenantDeprovisionService = tenantDeprovisionService;
     this.aclService = aclService;
     this.aclCallerResolver = aclCallerResolver;
+    this.sharedTxTemplate = new TransactionTemplate(sharedTxManager);
+    this.sharedReadOnlyTxTemplate = new TransactionTemplate(sharedTxManager);
+    this.sharedReadOnlyTxTemplate.setReadOnly(true);
   }
 
-  @Transactional(value = "sharedTxManager", readOnly = true)
   public PltTenant getTenant(String code) {
     requireSuperCaller();
-    return tenantDirectoryService.getTenant(code);
+    return sharedReadOnlyTxTemplate.execute(status -> tenantDirectoryService.getTenant(code));
   }
 
-  @Transactional(value = "sharedTxManager", readOnly = true)
   public List<PltTenant> listTenants(String status) {
     requireSuperCaller();
-    return tenantDirectoryService.listTenants(status);
+    return sharedReadOnlyTxTemplate.execute(tx -> tenantDirectoryService.listTenants(status));
   }
 
-  @Transactional(value = "sharedTxManager", readOnly = true)
   public List<PltConfig> listPlatformConfigs() {
     requireSuperCaller();
-    return tenantDirectoryService.listPlatformConfigs();
+    return sharedReadOnlyTxTemplate.execute(tx -> tenantDirectoryService.listPlatformConfigs());
   }
 
-  @Transactional(value = "sharedTxManager", readOnly = true)
   public List<PltProvisioningRequest> listProvisioningRequestsByTenant(
       String tenantCode, Status status) {
     requireSuperCaller();
-    return provisioningService.listProvisioningRequestsByTenant(tenantCode, status);
+    return sharedReadOnlyTxTemplate.execute(
+        tx -> provisioningService.listProvisioningRequestsByTenant(tenantCode, status));
   }
 
-  @Transactional("sharedTxManager")
   public PltProvisioningRequest reportBusinessStatus(
       Long requestId, Status status, Integer currentStep, String detail) {
     requireSuperCaller();
+    return sharedTxTemplate.execute(
+        tx -> {
 
-    Status before = provisioningService.getProvisioningRequest(requestId).getStatus();
-    PltProvisioningRequest saved =
-        provisioningService.reportBusinessStatus(requestId, status, currentStep, detail);
-    if (status == Status.FAILED && before == Status.IN_PROGRESS) {
-      triggerDeprovisionAfterBusinessFailure(saved);
-    }
-    return saved;
+          Status before = provisioningService.getProvisioningRequest(requestId).getStatus();
+          PltProvisioningRequest saved =
+              provisioningService.reportBusinessStatus(requestId, status, currentStep, detail);
+          if (status == Status.FAILED && before == Status.IN_PROGRESS) {
+            triggerDeprovisionAfterBusinessFailure(saved);
+          }
+          return saved;
+        });
+  }
+
+  public PltProvisioningRequest reopenForReconcile(Long requestId) {
+    requireSuperCaller();
+    return sharedTxTemplate.execute(status -> provisioningService.reopenForReconcile(requestId));
   }
 
   private void triggerDeprovisionAfterBusinessFailure(PltProvisioningRequest saved) {

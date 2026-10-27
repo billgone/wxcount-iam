@@ -106,6 +106,13 @@ public class BusinessSystemApiController {
         requestId, parseBusinessStatus(request.status()), request.currentStep(), request.detail());
   }
 
+  @PostMapping("/provisioning/{requestId}/reconcile-reopen")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @Operation(operationId = "internalReopenProvisioningForReconcile")
+  public void reopenForReconcile(@PathVariable Long requestId) {
+    businessSystemApiFacade.reopenForReconcile(requestId);
+  }
+
   private static Status parseBusinessStatus(String raw) {
     String normalized = raw.trim().toLowerCase(Locale.ROOT);
     for (Status status : BUSINESS_STATUSES) {

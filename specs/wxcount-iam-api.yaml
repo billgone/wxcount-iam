@@ -401,6 +401,11 @@ components:
         tenantCode:
           type: "string"
       type: "object"
+    DevtoolsSeedTenantResponse:
+      properties:
+        tenantCode:
+          type: "string"
+      type: "object"
     ErrorResponse:
       properties:
         args:
@@ -2743,6 +2748,24 @@ paths:
           description: "OK"
       tags:
       - "platform-config-controller"
+  /devtools/provisioning/seed-tenant:
+    post:
+      operationId: "seedTenant"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDevtoolsTenantRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevtoolsSeedTenantResponse"
+          description: "Created"
+      tags:
+      - "devtools-identity-provision-controller"
   /devtools/provisioning/tenant:
     post:
       operationId: "provisionTenant"
@@ -2984,6 +3007,21 @@ paths:
             schema:
               $ref: "#/components/schemas/BusinessStatusRequest"
         required: true
+      responses:
+        "204":
+          description: "No Content"
+      tags:
+      - "business-system-api-controller"
+  /internal/provisioning/{requestId}/reconcile-reopen:
+    post:
+      operationId: "internalReopenProvisioningForReconcile"
+      parameters:
+      - in: "path"
+        name: "requestId"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
       responses:
         "204":
           description: "No Content"

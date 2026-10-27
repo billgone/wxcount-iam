@@ -54,6 +54,13 @@ public class DevtoolsIdentityProvisionFacade {
   }
 
   @Transactional("sharedTxManager")
+  public void seedTenant(String tenantCode, String tenantName, JsonNode brandConfig) {
+    upsertTenantRecord(tenantCode, tenantName, brandConfig);
+    iamBuiltinDataSeeder.seed(tenantCode);
+    log.info("[devtools-seed] identity-only tenant seed done: tenantCode={}", tenantCode);
+  }
+
+  @Transactional("sharedTxManager")
   public DevtoolsProvisionTenantResult provisionTenant(
       String tenantCode, String tenantName, JsonNode brandConfig) {
     long adminId = ensureDevtoolsAdmin();

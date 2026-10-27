@@ -186,6 +186,20 @@ class ProvisioningReconcileTaskTest {
   }
 
   @Test
+  @DisplayName("租户已注销（非 active）→ 历史开通卡死单不重发，防反向复活业务资源")
+  void reconcileStuckProvisioning_nonActiveTenant_skipsRepublish() {
+    PltProvisioningRequest request = stuckRequest(42L, "t1", 3, 0);
+    PltTenant tenant = tenant("t1");
+    tenant.setStatus("DEPROVISIONED");
+    stubStuckScan(List.of(request));
+    when(tenantRepository.findByCode("t1")).thenReturn(Optional.of(tenant));
+
+    assertEquals(0, task.reconcileStuckProvisioning(REPUBLISH_TIMEOUT));
+    verify(eventHub, never()).publish(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
   @DisplayName("单行失败不阻断其余行：第一行租户缺失跳过、第二行照常重发")
   void reconcileStuckProvisioning_rowFailure_doesNotBlockOtherRows() {
     PltProvisioningRequest missingTenant = stuckRequest(42L, "t1", 3, 0);

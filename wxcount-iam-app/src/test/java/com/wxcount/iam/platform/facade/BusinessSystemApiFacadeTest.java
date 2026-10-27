@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -42,6 +43,8 @@ class BusinessSystemApiFacadeTest {
 
   @Mock private AclCallerResolver aclCallerResolver;
 
+  @Mock private PlatformTransactionManager sharedTxManager;
+
   private BusinessSystemApiFacade facade;
 
   @BeforeEach
@@ -53,7 +56,8 @@ class BusinessSystemApiFacadeTest {
             provisioningService,
             tenantDeprovisionService,
             aclService,
-            aclCallerResolver);
+            aclCallerResolver,
+            sharedTxManager);
   }
 
   private static PltProvisioningRequest request(Long id, String tenantCode, Status status) {

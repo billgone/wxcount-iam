@@ -8,6 +8,7 @@ All URIs are relative to *http://localhost:8080*
 | [**internalListPlatformConfig**](BusinessSystemApiControllerApi.md#internallistplatformconfig) | **GET** /internal/platform-config |  |
 | [**internalListProvisioningRequests**](BusinessSystemApiControllerApi.md#internallistprovisioningrequests) | **GET** /internal/provisioning/requests |  |
 | [**internalListTenants**](BusinessSystemApiControllerApi.md#internallisttenants) | **GET** /internal/tenants |  |
+| [**internalReopenProvisioningForReconcile**](BusinessSystemApiControllerApi.md#internalreopenprovisioningforreconcile) | **POST** /internal/provisioning/{requestId}/reconcile-reopen |  |
 | [**internalReportBusinessStatus**](BusinessSystemApiControllerApi.md#internalreportbusinessstatus) | **POST** /internal/provisioning/{requestId}/business-status |  |
 
 ## internalFindTenant
@@ -243,6 +244,66 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+## internalReopenProvisioningForReconcile
+
+> internalReopenProvisioningForReconcile(requestId)
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalReopenProvisioningForReconcileRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  const body = {
+    // number
+    requestId: 789,
+  } satisfies InternalReopenProvisioningForReconcileRequest;
+
+  try {
+    const data = await api.internalReopenProvisioningForReconcile(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **requestId** | `number` |  | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | No Content |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

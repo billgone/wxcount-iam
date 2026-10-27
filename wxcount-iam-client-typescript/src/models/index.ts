@@ -23,6 +23,7 @@ export * from './CreateProvisioningRequest';
 export * from './CsrfToken';
 export * from './DeprovisionReportRequest';
 export * from './DevtoolsProvisionTenantResponse';
+export * from './DevtoolsSeedTenantResponse';
 export * from './ErrorResponse';
 export * from './EventSubscriptionRequest';
 export * from './EventSubscriptionResponse';

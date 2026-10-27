@@ -8,12 +8,14 @@ import com.wxcount.common.error.SystemErrorCode;
 import com.wxcount.common.exception.BadRequestException;
 import com.wxcount.common.exception.BusinessException;
 import com.wxcount.common.exception.ConflictException;
+import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.json.Jackson;
 import com.wxcount.hatchet.sdk.HatchetClient;
 import com.wxcount.iam.platform.dto.ProvisioningInput;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.RequestType;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
+import com.wxcount.iam.platform.entity.PltTenant;
 import com.wxcount.iam.platform.error.PlatformErrorCode;
 import com.wxcount.iam.platform.repository.PltProvisioningRequestRepository;
 import com.wxcount.iam.platform.repository.PltTenantRepository;
@@ -258,7 +260,18 @@ public class ProvisioningService {
     if (currentStep != null) {
       request.setPayload(buildPayloadWithStep(request, jackson, currentStep, null));
     }
-    PltProvisioningRequest saved = requestRepository.save(request);
+    PltProvisioningRequest saved;
+    try {
+      saved = requestRepository.saveAndFlush(request);
+    } catch (OptimisticLockingFailureException e) {
+
+      PltProvisioningRequest latest = requireRequest(requestId);
+      throw new ConflictException(
+          SystemErrorCode.CONCURRENT_MODIFICATION,
+          "provisioning request was concurrently modified by another request, current status: "
+              + latest.getStatus(),
+          e);
+    }
     log.info(
         "[provisioning] business-status reported: requestId={}, tenantCode={}, status={}, step={}",
         requestId,
@@ -266,6 +279,70 @@ public class ProvisioningService {
         status,
         currentStep);
     return saved;
+  }
+
+  public PltProvisioningRequest reopenForReconcile(Long requestId) {
+    PltProvisioningRequest request =
+        requestRepository
+            .findForUpdate(requestId)
+            .orElseThrow(
+                () ->
+                    new BusinessException(
+                        PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND,
+                        "provisioning request not found: id=" + requestId));
+    if (request.getRequestType() != RequestType.CREATE_TENANT) {
+      throw new BusinessException(
+          PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID,
+          "reconcile reopen only serves CREATE_TENANT requests: id=" + requestId);
+    }
+    PltTenant tenant =
+        tenantRepository
+            .findForUpdate(request.getTenantCode())
+            .orElseThrow(
+                () ->
+                    new NotFoundException(
+                        PlatformErrorCode.TENANT_NOT_FOUND,
+                        "tenant not found for reconcile reopen: " + request.getTenantCode()));
+    if (tenant.getDeletedAt() != null || !"active".equals(tenant.getStatus())) {
+      throw new BusinessException(
+          PlatformErrorCode.TENANT_STATUS_INVALID,
+          "tenant must be active for reconcile reopen: code="
+              + request.getTenantCode()
+              + ", status="
+              + tenant.getStatus());
+    }
+    Status current = request.getStatus();
+    if (current == Status.IN_PROGRESS || current == Status.APPROVED) {
+      return request;
+    }
+    if (current != Status.COMPLETED && current != Status.FAILED) {
+      throw new BusinessException(
+          PlatformErrorCode.TENANT_STATUS_INVALID,
+          "reconcile reopen requires a completed/failed/open create request: id=" + requestId);
+    }
+    if (requestRepository.existsByTenantCodeAndStatusIn(request.getTenantCode(), OPEN_STATUSES)) {
+      throw new BusinessException(
+          PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS,
+          "another open provisioning request blocks reconcile reopen: id=" + requestId);
+    }
+    request.setStatus(Status.IN_PROGRESS);
+    request.setPayload(buildPayloadWithStep(request, jackson, 3, null));
+    try {
+      PltProvisioningRequest saved = requestRepository.saveAndFlush(request);
+      log.info(
+          "[provisioning] reconcile reopen accepted: requestId={}, from={}, to=in_progress",
+          requestId,
+          current);
+      return saved;
+    } catch (DataIntegrityViolationException e) {
+      if (e.getMessage() != null && e.getMessage().contains("uk_plt_prov_req_open_tenant")) {
+        throw new ConflictException(
+            PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS,
+            "another open provisioning request blocks reconcile reopen: id=" + requestId,
+            e);
+      }
+      throw e;
+    }
   }
 
   private static void validateStateTransition(Status from, Status to) {

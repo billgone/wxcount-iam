@@ -30,6 +30,7 @@ docs/DeprovisionReportControllerApi.md
 docs/DeprovisionReportRequest.md
 docs/DevtoolsIdentityProvisionControllerApi.md
 docs/DevtoolsProvisionTenantResponse.md
+docs/DevtoolsSeedTenantResponse.md
 docs/DirectoryLookupControllerApi.md
 docs/ErrorResponse.md
 docs/EventSubscriptionControllerApi.md
@@ -152,6 +153,7 @@ src/models/CreateProvisioningRequest.ts
 src/models/CsrfToken.ts
 src/models/DeprovisionReportRequest.ts
 src/models/DevtoolsProvisionTenantResponse.ts
+src/models/DevtoolsSeedTenantResponse.ts
 src/models/ErrorResponse.ts
 src/models/EventSubscriptionRequest.ts
 src/models/EventSubscriptionResponse.ts

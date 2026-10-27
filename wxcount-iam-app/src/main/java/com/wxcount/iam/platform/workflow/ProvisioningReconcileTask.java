@@ -103,6 +103,16 @@ public class ProvisioningReconcileTask {
             tenantCode);
         continue;
       }
+      if (tenant.getDeletedAt() != null || !"active".equals(tenant.getStatus())) {
+
+        log.info(
+            "[provisioning-reconcile] skipping republish for non-active tenant: requestId={},"
+                + " tenantCode={}, status={}",
+            request.getId(),
+            tenantCode,
+            tenant.getStatus());
+        continue;
+      }
       try {
         int republishCount = republishCountOf(request) + 1;
         publishTenantProvisioned(tenantCode, request.getId(), tenant.getBrandConfig());

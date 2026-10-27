@@ -43,12 +43,26 @@ public class DevtoolsIdentityProvisionController {
         result.requestId(), result.tenantCode(), result.quotaDefaults());
   }
 
+  @PostMapping(value = "/seed-tenant", consumes = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseStatus(HttpStatus.CREATED)
+  public DevtoolsSeedTenantResponse seedTenant(
+      @Valid @RequestBody CreateDevtoolsTenantRequest request) {
+    log.info(
+        "[devtools-seed] identity-only request: tenantCode={}, tenantName={}",
+        request.tenantCode(),
+        request.tenantName());
+    facade.seedTenant(request.tenantCode(), request.tenantName(), request.brandConfig());
+    return new DevtoolsSeedTenantResponse(request.tenantCode());
+  }
+
   public record CreateDevtoolsTenantRequest(
       @NotBlank
           @Pattern(regexp = "^[a-z][a-z0-9_]{0,63}$", message = "{plt.prov.tenant_code.pattern}")
           String tenantCode,
       @NotBlank String tenantName,
       JsonNode brandConfig) {}
+
+  public record DevtoolsSeedTenantResponse(String tenantCode) {}
 
   public record DevtoolsProvisionTenantResponse(
       Long requestId, String tenantCode, java.util.Map<String, String> quotaDefaults) {}

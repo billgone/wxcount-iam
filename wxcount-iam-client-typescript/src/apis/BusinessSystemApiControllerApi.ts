@@ -36,6 +36,10 @@ export interface BusinessSystemApiControllerApiInternalListTenantsRequest {
     status?: string;
 }
 
+export interface BusinessSystemApiControllerApiInternalReopenProvisioningForReconcileRequest {
+    requestId: number;
+}
+
 export interface BusinessSystemApiControllerApiInternalReportBusinessStatusRequest {
     requestId: number;
     businessStatusRequest: BusinessStatusRequest;
@@ -176,6 +180,40 @@ export class BusinessSystemApiControllerApi extends runtime.BaseAPI {
     async internalListTenants(requestParameters: BusinessSystemApiControllerApiInternalListTenantsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<TenantDto>> {
         const response = await this.internalListTenantsRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    async internalReopenProvisioningForReconcileRequestOpts(requestParameters: BusinessSystemApiControllerApiInternalReopenProvisioningForReconcileRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['requestId'] == null) {
+            throw new runtime.RequiredError(
+                'requestId',
+                'Required parameter "requestId" was null or undefined when calling internalReopenProvisioningForReconcile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        let urlPath = `/internal/provisioning/{requestId}/reconcile-reopen`;
+        urlPath = urlPath.replace('{requestId}', encodeURIComponent(String(requestParameters['requestId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    async internalReopenProvisioningForReconcileRaw(requestParameters: BusinessSystemApiControllerApiInternalReopenProvisioningForReconcileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.internalReopenProvisioningForReconcileRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    async internalReopenProvisioningForReconcile(requestParameters: BusinessSystemApiControllerApiInternalReopenProvisioningForReconcileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.internalReopenProvisioningForReconcileRaw(requestParameters, initOverrides);
     }
 
     async internalReportBusinessStatusRequestOpts(requestParameters: BusinessSystemApiControllerApiInternalReportBusinessStatusRequest): Promise<runtime.RequestOpts> {
