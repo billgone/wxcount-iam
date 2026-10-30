@@ -11,6 +11,7 @@ wxcount_iam_client/api/acl_resolve_controller_api.py
 wxcount_iam_client/api/business_system_api_controller_api.py
 wxcount_iam_client/api/client_controller_api.py
 wxcount_iam_client/api/deprovision_report_controller_api.py
+wxcount_iam_client/api/devtools_acl_cache_controller_api.py
 wxcount_iam_client/api/devtools_identity_provision_controller_api.py
 wxcount_iam_client/api/directory_lookup_controller_api.py
 wxcount_iam_client/api/event_subscription_controller_api.py
@@ -60,6 +61,8 @@ wxcount_iam_client/models/devtools_seed_tenant_response.py
 wxcount_iam_client/models/error_response.py
 wxcount_iam_client/models/event_subscription_request.py
 wxcount_iam_client/models/event_subscription_response.py
+wxcount_iam_client/models/evict_acl_cache_request.py
+wxcount_iam_client/models/evict_acl_cache_response.py
 wxcount_iam_client/models/idp_login_request.py
 wxcount_iam_client/models/invite_accept_request.py
 wxcount_iam_client/models/invite_request.py

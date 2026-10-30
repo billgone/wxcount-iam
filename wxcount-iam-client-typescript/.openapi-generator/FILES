@@ -28,6 +28,7 @@ docs/CreateProvisioningRequest.md
 docs/CsrfToken.md
 docs/DeprovisionReportControllerApi.md
 docs/DeprovisionReportRequest.md
+docs/DevtoolsAclCacheControllerApi.md
 docs/DevtoolsIdentityProvisionControllerApi.md
 docs/DevtoolsProvisionTenantResponse.md
 docs/DevtoolsSeedTenantResponse.md
@@ -36,6 +37,8 @@ docs/ErrorResponse.md
 docs/EventSubscriptionControllerApi.md
 docs/EventSubscriptionRequest.md
 docs/EventSubscriptionResponse.md
+docs/EvictAclCacheRequest.md
+docs/EvictAclCacheResponse.md
 docs/GlobalErrorControllerApi.md
 docs/IdpBrandingControllerApi.md
 docs/IdpLoginControllerApi.md
@@ -111,6 +114,7 @@ src/apis/AclResolveControllerApi.ts
 src/apis/BusinessSystemApiControllerApi.ts
 src/apis/ClientControllerApi.ts
 src/apis/DeprovisionReportControllerApi.ts
+src/apis/DevtoolsAclCacheControllerApi.ts
 src/apis/DevtoolsIdentityProvisionControllerApi.ts
 src/apis/DirectoryLookupControllerApi.ts
 src/apis/EventSubscriptionControllerApi.ts
@@ -157,6 +161,8 @@ src/models/DevtoolsSeedTenantResponse.ts
 src/models/ErrorResponse.ts
 src/models/EventSubscriptionRequest.ts
 src/models/EventSubscriptionResponse.ts
+src/models/EvictAclCacheRequest.ts
+src/models/EvictAclCacheResponse.ts
 src/models/IdpLoginRequest.ts
 src/models/InviteAcceptRequest.ts
 src/models/InviteRequest.ts

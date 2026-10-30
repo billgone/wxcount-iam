@@ -440,6 +440,20 @@ components:
         status:
           type: "string"
       type: "object"
+    EvictAclCacheRequest:
+      properties:
+        tenantCode:
+          minLength: 1
+          pattern: "^[a-z][a-z0-9_]{0,63}$"
+          type: "string"
+      required:
+      - "tenantCode"
+      type: "object"
+    EvictAclCacheResponse:
+      properties:
+        tenantCode:
+          type: "string"
+      type: "object"
     IdpLoginRequest:
       properties:
         identifier:
@@ -2748,6 +2762,24 @@ paths:
           description: "OK"
       tags:
       - "platform-config-controller"
+  /devtools/acl/cache/evict:
+    post:
+      operationId: "evictCache"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvictAclCacheRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvictAclCacheResponse"
+          description: "OK"
+      tags:
+      - "devtools-acl-cache-controller"
   /devtools/provisioning/seed-tenant:
     post:
       operationId: "seedTenant"

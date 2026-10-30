@@ -7,6 +7,7 @@ export * from './AclResolveControllerApi';
 export * from './BusinessSystemApiControllerApi';
 export * from './ClientControllerApi';
 export * from './DeprovisionReportControllerApi';
+export * from './DevtoolsAclCacheControllerApi';
 export * from './DevtoolsIdentityProvisionControllerApi';
 export * from './DirectoryLookupControllerApi';
 export * from './EventSubscriptionControllerApi';

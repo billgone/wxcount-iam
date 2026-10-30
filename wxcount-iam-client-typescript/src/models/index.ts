@@ -27,6 +27,8 @@ export * from './DevtoolsSeedTenantResponse';
 export * from './ErrorResponse';
 export * from './EventSubscriptionRequest';
 export * from './EventSubscriptionResponse';
+export * from './EvictAclCacheRequest';
+export * from './EvictAclCacheResponse';
 export * from './IdpLoginRequest';
 export * from './InviteAcceptRequest';
 export * from './InviteRequest';
