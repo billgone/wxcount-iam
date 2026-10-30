@@ -283,13 +283,8 @@ public class ProvisioningService {
     if (currentStep != null) {
       request.setPayload(buildPayloadWithStep(request, jackson, currentStep, null));
     }
-    PltProvisioningRequest saved;
-    try {
-      saved = requestRepository.saveAndFlush(request);
-    } catch (OptimisticLockingFailureException e) {
 
-      throw e;
-    }
+    PltProvisioningRequest saved = requestRepository.saveAndFlush(request);
     log.info(
         "[provisioning] business-status reported: requestId={}, tenantCode={}, status={}, step={}",
         requestId,
