@@ -623,6 +623,71 @@ class ProvisioningServiceTest {
     verify(requestRepository, never()).save(any());
   }
 
+  @Test
+  @DisplayName("reportBusinessStatus 撞乐观锁 → 重读重试成功（#24 s1：version 冲突消化在服务层，不泄 409 断开通链）")
+  void reportBusinessStatus_optimisticLockRetried_success() {
+    PltProvisioningRequest stale = buildPendingRequest();
+    stale.setStatus(Status.IN_PROGRESS);
+    stale.setVersion(5);
+    PltProvisioningRequest fresh = buildPendingRequest();
+    fresh.setStatus(Status.IN_PROGRESS);
+    fresh.setVersion(6);
+
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(stale), Optional.of(fresh));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenThrow(new OptimisticLockingFailureException("stale"))
+        .thenReturn(fresh);
+
+    PltProvisioningRequest saved =
+        service.reportBusinessStatus(101L, Status.COMPLETED, 12, "业务段收口");
+
+    assertNotNull(saved);
+    assertEquals(Status.COMPLETED, saved.getStatus());
+    verify(requestRepository, times(2)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus 乐观锁重试耗尽（3 次）→ ConflictException CONCURRENT_MODIFICATION")
+  void reportBusinessStatus_optimisticLockExhausted_throwsConflict() {
+
+    PltProvisioningRequest r1 = buildPendingRequest();
+    r1.setStatus(Status.IN_PROGRESS);
+    PltProvisioningRequest r2 = buildPendingRequest();
+    r2.setStatus(Status.IN_PROGRESS);
+    PltProvisioningRequest r3 = buildPendingRequest();
+    r3.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.findById(101L))
+        .thenReturn(Optional.of(r1), Optional.of(r2), Optional.of(r3));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenThrow(new OptimisticLockingFailureException("stale"));
+
+    ConflictException ex =
+        assertThrows(
+            ConflictException.class,
+            () -> service.reportBusinessStatus(101L, Status.COMPLETED, 12, "业务段收口"));
+    assertEquals(SystemErrorCode.CONCURRENT_MODIFICATION, ex.getErrorCode());
+    verify(requestRepository, times(3)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus 重读后已 COMPLETED 再报 COMPLETED → 幂等短路（重读后判定以最新状态为准）")
+  void reportBusinessStatus_rereadCompleted_idempotentShortCircuit() {
+    PltProvisioningRequest stale = buildPendingRequest();
+    stale.setStatus(Status.IN_PROGRESS);
+    PltProvisioningRequest completed = buildPendingRequest();
+    completed.setStatus(Status.COMPLETED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(stale), Optional.of(completed));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenThrow(new OptimisticLockingFailureException("stale"));
+
+    PltProvisioningRequest saved =
+        service.reportBusinessStatus(101L, Status.COMPLETED, 12, "业务段收口");
+
+    assertEquals(Status.COMPLETED, saved.getStatus());
+
+    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
   private PltProvisioningRequest buildPendingRequest() {
     PltProvisioningRequest req = new PltProvisioningRequest();
     req.setId(101L);

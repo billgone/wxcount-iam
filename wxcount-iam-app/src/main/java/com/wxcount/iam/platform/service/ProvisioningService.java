@@ -213,6 +213,29 @@ public class ProvisioningService {
 
   public PltProvisioningRequest reportBusinessStatus(
       Long requestId, Status status, Integer currentStep, String detail) {
+
+    OptimisticLockingFailureException lastConflict = null;
+    for (int attempt = 1; attempt <= 3; attempt++) {
+      try {
+        return doReportBusinessStatus(requestId, status, currentStep, detail);
+      } catch (OptimisticLockingFailureException e) {
+        lastConflict = e;
+        log.info(
+            "[provisioning] business-status concurrent modification, retrying ({}/3): requestId={}",
+            attempt,
+            requestId);
+      }
+    }
+    PltProvisioningRequest latest = requireRequest(requestId);
+    throw new ConflictException(
+        SystemErrorCode.CONCURRENT_MODIFICATION,
+        "provisioning request was concurrently modified by another request, current status: "
+            + latest.getStatus(),
+        lastConflict);
+  }
+
+  private PltProvisioningRequest doReportBusinessStatus(
+      Long requestId, Status status, Integer currentStep, String detail) {
     PltProvisioningRequest request = requireRequest(requestId);
 
     if (request.getRequestType() != RequestType.CREATE_TENANT) {
@@ -265,12 +288,7 @@ public class ProvisioningService {
       saved = requestRepository.saveAndFlush(request);
     } catch (OptimisticLockingFailureException e) {
 
-      PltProvisioningRequest latest = requireRequest(requestId);
-      throw new ConflictException(
-          SystemErrorCode.CONCURRENT_MODIFICATION,
-          "provisioning request was concurrently modified by another request, current status: "
-              + latest.getStatus(),
-          e);
+      throw e;
     }
     log.info(
         "[provisioning] business-status reported: requestId={}, tenantCode={}, status={}, step={}",
