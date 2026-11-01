@@ -178,6 +178,16 @@ public class ProvisioningService {
           PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
           "only PENDING status can be rejected, current: " + request.getStatus());
     }
+
+    Long requesterId = request.getRequestedByAdminId();
+    if (requesterId != null && requesterId == adminId) {
+      throw new BusinessException(
+          PlatformErrorCode.APPROVER_SAME_AS_REQUESTER,
+          "approver must differ from requester (four-eyes principle): requestId="
+              + requestId
+              + ", adminId="
+              + adminId);
+    }
     request.setStatus(Status.REJECTED);
     request.setProcessedByAdminId(adminId);
     request.setProcessedAt(OffsetDateTime.now());

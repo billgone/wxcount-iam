@@ -257,6 +257,32 @@ class ProvisioningServiceTest {
 
   @Test
   @DisplayName(
+      "approveProvisioningRequest 四眼原则：requestedByAdminId 为 null（外部坏行）→ 判空旁路放行，不误伤 PLT-5035")
+  void approve_nullRequester_ok() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    pending.setRequestedByAdminId(null);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+    when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest approved = service.approveProvisioningRequest(101L, 9L);
+
+    assertEquals(Status.APPROVED, approved.getStatus());
+    assertEquals(9L, approved.getProcessedByAdminId());
+    verify(requestRepository, times(1)).save(any());
+
+    verify(hatchetClient, never()).trigger(anyString());
+    for (TransactionSynchronization sync :
+        TransactionSynchronizationManager.getSynchronizations()) {
+      sync.afterCommit();
+    }
+    verify(hatchetClient, times(1)).trigger(ProvisioningService.IDENTITY_PROVISION_WORKFLOW_NAME);
+    verify(triggerBuilder, times(1)).withInput(any(ProvisioningInput.class));
+    verify(triggerBuilder, times(1)).run();
+  }
+
+  @Test
+  @DisplayName(
       "approveProvisioningRequest 并发竞态：OptimisticLockingFailureException → ConflictException")
   void approveProvisioningRequest_concurrentConflict_throws() {
 
@@ -363,6 +389,59 @@ class ProvisioningServiceTest {
         assertThrows(
             BusinessException.class, () -> service.rejectProvisioningRequest(101L, 9L, "x"));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+  }
+
+  @Test
+  @DisplayName(
+      "rejectProvisioningRequest 四眼原则：审批人=申请人 → PLT-5035 403（开通触发防重提案 Task 5：与 approve 同规则）")
+  void reject_sameRequester_forbidden() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class, () -> service.rejectProvisioningRequest(101L, 7L, "reason"));
+    assertEquals(PlatformErrorCode.APPROVER_SAME_AS_REQUESTER, ex.getErrorCode());
+
+    assertEquals(403, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName(
+      "rejectProvisioningRequest 四眼原则：审批人≠申请人 → 放行并 REJECTED（开通触发防重提案 Task 5：与 approve 同规则）")
+  void reject_differentRequester_ok() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+    when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest rejected = service.rejectProvisioningRequest(101L, 9L, "duplicate");
+
+    assertEquals(Status.REJECTED, rejected.getStatus());
+    assertEquals("duplicate", rejected.getErrorMessage());
+    assertEquals(9L, rejected.getProcessedByAdminId());
+    verify(requestRepository, times(1)).save(any());
+  }
+
+  @Test
+  @DisplayName(
+      "rejectProvisioningRequest 四眼原则：requestedByAdminId 为 null（外部坏行）→ 判空旁路放行，不误伤 PLT-5035")
+  void reject_nullRequester_ok() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    pending.setRequestedByAdminId(null);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+    when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest rejected = service.rejectProvisioningRequest(101L, 9L, "duplicate");
+
+    assertEquals(Status.REJECTED, rejected.getStatus());
+    assertEquals("duplicate", rejected.getErrorMessage());
+    assertEquals(9L, rejected.getProcessedByAdminId());
+    verify(requestRepository, times(1)).save(any());
   }
 
   @Test
