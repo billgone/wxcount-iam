@@ -92,7 +92,7 @@ public class BusinessSystemApiController {
         SystemErrorCode.INVALID_ARGUMENT,
         "unknown provisioning request status filter: "
             + raw
-            + " (expected one of pending/approved/rejected/in_progress/completed/failed)");
+            + " (expected one of pending/approved/rejected/in_progress/triggered/completed/failed)");
   }
 
   @PostMapping(

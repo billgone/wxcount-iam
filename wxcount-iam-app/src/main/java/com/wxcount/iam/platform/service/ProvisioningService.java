@@ -370,7 +370,8 @@ public class ProvisioningService {
     return switch (from) {
       case PENDING -> to == Status.APPROVED || to == Status.REJECTED;
       case APPROVED -> to == Status.IN_PROGRESS || to == Status.FAILED;
-      case IN_PROGRESS -> to == Status.IN_PROGRESS || to == Status.COMPLETED || to == Status.FAILED;
+      case IN_PROGRESS, TRIGGERED ->
+          to == Status.IN_PROGRESS || to == Status.COMPLETED || to == Status.FAILED;
       case FAILED -> to == Status.IN_PROGRESS;
       case COMPLETED, REJECTED -> false;
     };

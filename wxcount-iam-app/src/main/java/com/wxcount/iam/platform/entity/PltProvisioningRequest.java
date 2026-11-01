@@ -37,6 +37,7 @@ public class PltProvisioningRequest extends BaseEntity {
     APPROVED("approved"),
     REJECTED("rejected"),
     IN_PROGRESS("in_progress"),
+    TRIGGERED("triggered"),
     COMPLETED("completed"),
     FAILED("failed");
 

@@ -688,6 +688,126 @@ class ProvisioningServiceTest {
     verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
   }
 
+  @Test
+  @DisplayName("reportBusinessStatus TRIGGERED + IN_PROGRESS：业务段开工回报合法（triggered 档）")
+  void reportBusinessStatus_triggeredToInProgress_ok() {
+
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest saved = service.reportBusinessStatus(101L, Status.IN_PROGRESS, 4, null);
+
+    assertEquals(Status.IN_PROGRESS, saved.getStatus());
+    assertEquals(4, saved.getPayload().path("currentStep").asInt());
+    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus TRIGGERED + COMPLETED：业务段收口合法")
+  void reportBusinessStatus_triggeredToCompleted_ok() {
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest saved =
+        service.reportBusinessStatus(101L, Status.COMPLETED, 12, "业务段收口");
+
+    assertEquals(Status.COMPLETED, saved.getStatus());
+    assertEquals("业务段收口", saved.getErrorMessage());
+    assertNotNull(saved.getProcessedAt());
+    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus TRIGGERED + FAILED：业务段失败合法")
+  void reportBusinessStatus_triggeredToFailed_ok() {
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest saved =
+        service.reportBusinessStatus(101L, Status.FAILED, 6, "ES index create failed");
+
+    assertEquals(Status.FAILED, saved.getStatus());
+    assertEquals("ES index create failed", saved.getErrorMessage());
+    assertNotNull(saved.getProcessedAt());
+    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus TRIGGERED + APPROVED：业务段回报不得翻回审批面状态 → 409 PLT-5039")
+  void reportBusinessStatus_triggeredToApproved_rejected() {
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class,
+            () -> service.reportBusinessStatus(101L, Status.APPROVED, 4, null));
+    assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
+
+    assertEquals(Status.TRIGGERED, triggered.getStatus());
+    verify(requestRepository, never()).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus TRIGGERED + REJECTED：回退已拒态同样非法 → 409 PLT-5039")
+  void reportBusinessStatus_triggeredToRejected_rejected() {
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class,
+            () -> service.reportBusinessStatus(101L, Status.REJECTED, 4, null));
+    assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
+    assertEquals(Status.TRIGGERED, triggered.getStatus());
+    verify(requestRepository, never()).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("reportBusinessStatus 目标态 TRIGGERED：没有任何合法转换以 TRIGGERED 为目标态 → 409 PLT-5039")
+  void reportBusinessStatus_targetTriggered_rejected() {
+
+    PltProvisioningRequest inProgress = buildPendingRequest();
+    inProgress.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(inProgress));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class,
+            () -> service.reportBusinessStatus(101L, Status.TRIGGERED, 4, null));
+    assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
+
+    assertEquals(Status.IN_PROGRESS, inProgress.getStatus());
+    verify(requestRepository, never()).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName("updateProvisioningRequestStatus 目标态 TRIGGERED：引擎面不写 triggered 档 → PLT-5004 400")
+  void updateStatus_targetTriggered_throws() {
+
+    PltProvisioningRequest req = buildPendingRequest();
+    req.setStatus(Status.APPROVED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(req));
+
+    BusinessException ex =
+        assertThrows(
+            BusinessException.class,
+            () -> service.updateProvisioningRequestStatus(101L, Status.TRIGGERED, 4, null));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    verify(requestRepository, never()).save(any());
+  }
+
   private PltProvisioningRequest buildPendingRequest() {
     PltProvisioningRequest req = new PltProvisioningRequest();
     req.setId(101L);
