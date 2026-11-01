@@ -208,7 +208,7 @@ async function example() {
   const api = new ProvisioningControllerApi();
 
   const body = {
-    // 'pending' | 'approved' | 'rejected' | 'in_progress' | 'completed' | 'failed' (optional)
+    // 'pending' | 'approved' | 'rejected' | 'in_progress' | 'triggered' | 'completed' | 'failed' (optional)
     status: status_example,
     // 'create_tenant' | 'delete_tenant' | 'resize_storage' | 'change_plan' | 'purge_data' | 'toggle_status' (optional)
     requestType: requestType_example,
@@ -230,7 +230,7 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **status** | `pending`, `approved`, `rejected`, `in_progress`, `completed`, `failed` |  | [Optional] [Defaults to `undefined`] [Enum: pending, approved, rejected, in_progress, completed, failed] |
+| **status** | `pending`, `approved`, `rejected`, `in_progress`, `triggered`, `completed`, `failed` |  | [Optional] [Defaults to `undefined`] [Enum: pending, approved, rejected, in_progress, triggered, completed, failed] |
 | **requestType** | `create_tenant`, `delete_tenant`, `resize_storage`, `change_plan`, `purge_data`, `toggle_status` |  | [Optional] [Defaults to `undefined`] [Enum: create_tenant, delete_tenant, resize_storage, change_plan, purge_data, toggle_status] |
 
 ### Return type

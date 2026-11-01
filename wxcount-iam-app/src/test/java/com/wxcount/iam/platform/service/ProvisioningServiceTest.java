@@ -17,6 +17,7 @@ import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
 import com.wxcount.iam.platform.error.PlatformErrorCode;
 import com.wxcount.iam.platform.repository.PltProvisioningRequestRepository;
 import com.wxcount.iam.platform.repository.PltTenantRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,12 +35,15 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -689,8 +693,9 @@ class ProvisioningServiceTest {
   }
 
   @Test
-  @DisplayName("reportBusinessStatus TRIGGERED + IN_PROGRESS：业务段开工回报合法（triggered 档）")
-  void reportBusinessStatus_triggeredToInProgress_ok() {
+  @DisplayName(
+      "reportBusinessStatus TRIGGERED + IN_PROGRESS：仅推进 currentStep、状态保持 triggered（Task 2 review 修正轮，spec D1/3.1）")
+  void reportBusinessStatus_triggeredToInProgress_progressOnly() {
 
     PltProvisioningRequest triggered = buildPendingRequest();
     triggered.setStatus(Status.TRIGGERED);
@@ -700,8 +705,35 @@ class ProvisioningServiceTest {
 
     PltProvisioningRequest saved = service.reportBusinessStatus(101L, Status.IN_PROGRESS, 4, null);
 
-    assertEquals(Status.IN_PROGRESS, saved.getStatus());
+    assertEquals(Status.TRIGGERED, saved.getStatus());
     assertEquals(4, saved.getPayload().path("currentStep").asInt());
+
+    assertNull(saved.getProcessedAt());
+    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+  }
+
+  @Test
+  @DisplayName(
+      "reportBusinessStatus TRIGGERED + IN_PROGRESS 无 currentStep/detail：仅推进分支照常受理，payload 不写、状态不变")
+  void reportBusinessStatus_triggeredToInProgress_progressOnlyWithoutStepOrDetail() {
+
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    JsonNode originalPayload = triggered.getPayload();
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+    when(requestRepository.saveAndFlush(any(PltProvisioningRequest.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+
+    PltProvisioningRequest saved =
+        service.reportBusinessStatus(101L, Status.IN_PROGRESS, null, null);
+
+    assertEquals(Status.TRIGGERED, saved.getStatus());
+
+    assertSame(originalPayload, saved.getPayload());
+    assertFalse(saved.getPayload().has("currentStep"));
+
+    assertNull(saved.getErrorMessage());
+    assertNull(saved.getProcessedAt());
     verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
   }
 
@@ -805,6 +837,202 @@ class ProvisioningServiceTest {
             BusinessException.class,
             () -> service.updateProvisioningRequestStatus(101L, Status.TRIGGERED, 4, null));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+
+    assertEquals(400, ex.getErrorCode().httpStatus());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("triggerBusinessProvisioning：approved 单 → 认领 UPDATE 影响 1 行 → 读回 triggered（认领成功）")
+  void triggerFromApprovedSetsTriggered() {
+
+    PltProvisioningRequest claimedRow = buildPendingRequest();
+    claimedRow.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(claimedRow));
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(1);
+
+    PltProvisioningRequest claimed = service.triggerBusinessProvisioning(101L);
+
+    assertEquals(Status.TRIGGERED, claimed.getStatus());
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<Collection<Status>> triggerable = ArgumentCaptor.forClass(Collection.class);
+    verify(requestRepository)
+        .claimTriggered(
+            eq(101L),
+            eq(Status.TRIGGERED),
+            eq(RequestType.CREATE_TENANT),
+            triggerable.capture(),
+            any());
+    assertEquals(List.of(Status.APPROVED, Status.IN_PROGRESS), List.copyOf(triggerable.getValue()));
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName(
+      "triggerBusinessProvisioning：in_progress 单 → 认领 UPDATE 影响 1 行 → 读回 triggered（可触发态白名单第二条）")
+  void triggerFromInProgressSetsTriggered() {
+    PltProvisioningRequest claimedRow = buildPendingRequest();
+    claimedRow.setStatus(Status.TRIGGERED);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(claimedRow));
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(1);
+
+    PltProvisioningRequest claimed = service.triggerBusinessProvisioning(101L);
+
+    assertEquals(Status.TRIGGERED, claimed.getStatus());
+    verify(requestRepository, times(1))
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName(
+      "triggerBusinessProvisioning：已 triggered 单 → 认领 UPDATE 影响 0 行 → 409 PLT-5039（认领失败——已被触发过）")
+  void triggerFromTriggeredRejected() {
+
+    PltProvisioningRequest triggered = buildPendingRequest();
+    triggered.setStatus(Status.TRIGGERED);
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(triggered));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
+
+    assertEquals(409, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, times(1))
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    assertEquals(Status.TRIGGERED, triggered.getStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName(
+      "triggerBusinessProvisioning 非 CREATE_TENANT 单 → 认领 0 行 → PLT-5004 400（类型门，spec 3.2 step 2）")
+  void trigger_nonCreateTenantType_throws() {
+
+    PltProvisioningRequest deleteRequest = buildPendingRequest();
+    deleteRequest.setRequestType(RequestType.DELETE_TENANT);
+    deleteRequest.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(deleteRequest));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("triggerBusinessProvisioning PENDING 未审批单 → 认领 0 行 → PLT-5004 400（状态门）")
+  void trigger_pending_throws() {
+
+    PltProvisioningRequest pending = buildPendingRequest();
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(pending));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("triggerBusinessProvisioning COMPLETED 终态单 → 认领 0 行 → PLT-5004 400（状态门）")
+  void trigger_completed_throws() {
+    PltProvisioningRequest completed = buildPendingRequest();
+    completed.setStatus(Status.COMPLETED);
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(completed));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("triggerBusinessProvisioning FAILED 终态单 → 认领 0 行 → PLT-5004 400（状态门）")
+  void trigger_failed_throws() {
+    PltProvisioningRequest failed = buildPendingRequest();
+    failed.setStatus(Status.FAILED);
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(failed));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("triggerBusinessProvisioning REJECTED 已拒单 → 认领 0 行 → PLT-5004 400（状态门）")
+  void trigger_rejected_throws() {
+    PltProvisioningRequest rejected = buildPendingRequest();
+    rejected.setStatus(Status.REJECTED);
+    when(requestRepository.claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(rejected));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("triggerBusinessProvisioning 不存在 → 认领 0 行 → 重读无行 → PLT-5003 404")
+  void trigger_notFound() {
+    when(requestRepository.claimTriggered(
+            eq(404L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(404L)).thenReturn(Optional.empty());
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.triggerBusinessProvisioning(404L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND, ex.getErrorCode());
+    assertEquals(404, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).saveAndFlush(any());
     verify(requestRepository, never()).save(any());
   }
 

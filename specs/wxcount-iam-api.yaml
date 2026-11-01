@@ -827,6 +827,7 @@ components:
           - "approved"
           - "rejected"
           - "in_progress"
+          - "triggered"
           - "completed"
           - "failed"
           type: "string"
@@ -2543,6 +2544,7 @@ paths:
           - "approved"
           - "rejected"
           - "in_progress"
+          - "triggered"
           - "completed"
           - "failed"
           type: "string"
@@ -3020,6 +3022,26 @@ paths:
                 items:
                   $ref: "#/components/schemas/ProvisioningRequestDto"
                 type: "array"
+          description: "OK"
+      tags:
+      - "business-system-api-controller"
+  /internal/provisioning/requests/{requestId}/trigger:
+    post:
+      operationId: "internalTriggerBusinessProvisioning"
+      parameters:
+      - in: "path"
+        name: "requestId"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: {}
+                type: "object"
           description: "OK"
       tags:
       - "business-system-api-controller"

@@ -42,6 +42,9 @@ public class ProvisioningService {
   private static final List<Status> OPEN_STATUSES =
       List.of(Status.PENDING, Status.APPROVED, Status.IN_PROGRESS);
 
+  private static final List<Status> TRIGGERABLE_STATUSES =
+      List.of(Status.APPROVED, Status.IN_PROGRESS);
+
   private final PltProvisioningRequestRepository requestRepository;
   private final PltTenantRepository tenantRepository;
   private final ObjectProvider<HatchetClient> hatchetClientProvider;
@@ -260,6 +263,24 @@ public class ProvisioningService {
       return request;
     }
 
+    if (request.getStatus() == Status.TRIGGERED && status == Status.IN_PROGRESS) {
+      if (currentStep != null) {
+        request.setPayload(buildPayloadWithStep(request, jackson, currentStep, null));
+      }
+      if (detail != null) {
+        request.setErrorMessage(detail);
+      }
+
+      PltProvisioningRequest saved = requestRepository.saveAndFlush(request);
+      log.info(
+          "[provisioning] business-status progress-only report while TRIGGERED (status"
+              + " unchanged): requestId={}, tenantCode={}, step={}",
+          requestId,
+          request.getTenantCode(),
+          currentStep);
+      return saved;
+    }
+
     if (!isLegalTransition(request.getStatus(), status)) {
       log.info(
           "[provisioning] business-status rejected, illegal transition: requestId={}, from={}, to={}",
@@ -291,6 +312,50 @@ public class ProvisioningService {
         request.getTenantCode(),
         status,
         currentStep);
+    return saved;
+  }
+
+  public PltProvisioningRequest triggerBusinessProvisioning(Long requestId) {
+
+    int claimed =
+        requestRepository.claimTriggered(
+            requestId,
+            Status.TRIGGERED,
+            RequestType.CREATE_TENANT,
+            TRIGGERABLE_STATUSES,
+            OffsetDateTime.now());
+    if (claimed == 0) {
+
+      PltProvisioningRequest latest = requireRequest(requestId);
+      if (latest.getStatus() == Status.TRIGGERED) {
+        log.info(
+            "[provisioning] trigger claim lost, request already triggered: requestId={},"
+                + " tenantCode={}",
+            requestId,
+            latest.getTenantCode());
+        throw new BusinessException(
+            PlatformErrorCode.TENANT_STATUS_INVALID,
+            "already triggered (claimed by another trigger): id=" + requestId);
+      }
+      log.info(
+          "[provisioning] trigger rejected, request not triggerable: requestId={}, requestType={},"
+              + " status={}",
+          requestId,
+          latest.getRequestType(),
+          latest.getStatus());
+      throw new BusinessException(
+          PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
+          "only approved/in_progress create_tenant requests can be triggered, current: type="
+              + latest.getRequestType()
+              + ", status="
+              + latest.getStatus());
+    }
+
+    PltProvisioningRequest saved = requireRequest(requestId);
+    log.info(
+        "[provisioning] business provisioning triggered (claimed): requestId={}, tenantCode={}",
+        requestId,
+        saved.getTenantCode());
     return saved;
   }
 
@@ -370,8 +435,9 @@ public class ProvisioningService {
     return switch (from) {
       case PENDING -> to == Status.APPROVED || to == Status.REJECTED;
       case APPROVED -> to == Status.IN_PROGRESS || to == Status.FAILED;
-      case IN_PROGRESS, TRIGGERED ->
-          to == Status.IN_PROGRESS || to == Status.COMPLETED || to == Status.FAILED;
+      case IN_PROGRESS -> to == Status.IN_PROGRESS || to == Status.COMPLETED || to == Status.FAILED;
+
+      case TRIGGERED -> to == Status.COMPLETED || to == Status.FAILED;
       case FAILED -> to == Status.IN_PROGRESS;
       case COMPLETED, REJECTED -> false;
     };

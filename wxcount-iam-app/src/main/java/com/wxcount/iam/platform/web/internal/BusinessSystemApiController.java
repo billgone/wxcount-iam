@@ -20,10 +20,12 @@ import jakarta.validation.constraints.NotBlank;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -111,6 +113,16 @@ public class BusinessSystemApiController {
   @Operation(operationId = "internalReopenProvisioningForReconcile")
   public void reopenForReconcile(@PathVariable Long requestId) {
     businessSystemApiFacade.reopenForReconcile(requestId);
+  }
+
+  @PostMapping("/provisioning/requests/{requestId}/trigger")
+  @Operation(operationId = "internalTriggerBusinessProvisioning")
+  public ResponseEntity<Map<String, Object>> triggerBusinessProvisioning(
+      @PathVariable Long requestId) {
+    PltProvisioningRequest request = businessSystemApiFacade.triggerBusinessProvisioning(requestId);
+
+    return ResponseEntity.ok(
+        Map.of("requestId", request.getId(), "status", Status.TRIGGERED.getDbValue()));
   }
 
   private static Status parseBusinessStatus(String raw) {

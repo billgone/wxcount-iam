@@ -6,11 +6,13 @@ package com.wxcount.iam.platform.repository;
 
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import jakarta.persistence.LockModeType;
+import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -36,4 +38,21 @@ public interface PltProvisioningRequestRepository
 
   boolean existsByTenantCodeAndStatusIn(
       String tenantCode, Collection<PltProvisioningRequest.Status> statuses);
+
+  @Modifying
+  @Query(
+      """
+      update PltProvisioningRequest r
+      set r.status = :triggered, r.updatedAt = :now
+      where r.id = :id
+        and r.requestType = :createTenant
+        and r.status in :triggerable
+        and r.deletedAt is null
+      """)
+  int claimTriggered(
+      @Param("id") Long id,
+      @Param("triggered") PltProvisioningRequest.Status triggered,
+      @Param("createTenant") PltProvisioningRequest.RequestType createTenant,
+      @Param("triggerable") Collection<PltProvisioningRequest.Status> triggerable,
+      @Param("now") OffsetDateTime now);
 }

@@ -52,6 +52,7 @@ export const ProvisioningResponseStatusEnum = {
     Approved: 'approved',
     Rejected: 'rejected',
     InProgress: 'in_progress',
+    Triggered: 'triggered',
     Completed: 'completed',
     Failed: 'failed'
 } as const;

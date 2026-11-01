@@ -89,6 +89,26 @@ class BusinessSystemApiFacadeTest {
   }
 
   @Test
+  @DisplayName(
+      "TRIGGERED → FAILED 本次落成：触发点后业务段首败同样触发 deprovision（Task 2 review 修正轮——进度回报仅推进不翻回"
+          + " IN_PROGRESS，业务段首败的 before 常为 triggered）")
+  void failedReport_fromTriggered_triggersDeprovisionWithRequesterSignature() {
+    PltProvisioningRequest triggered = request(1L, "guolian", Status.TRIGGERED);
+    PltProvisioningRequest failed = request(1L, "guolian", Status.FAILED);
+    when(provisioningService.getProvisioningRequest(1L)).thenReturn(triggered);
+    when(provisioningService.reportBusinessStatus(1L, Status.FAILED, 4, "bucket 失败"))
+        .thenReturn(failed);
+    PltProvisioningRequest deprovisionRequest = new PltProvisioningRequest();
+    deprovisionRequest.setId(2L);
+    when(tenantDeprovisionService.deprovision("guolian", 9L)).thenReturn(deprovisionRequest);
+
+    PltProvisioningRequest result = facade.reportBusinessStatus(1L, Status.FAILED, 4, "bucket 失败");
+
+    assertSame(failed, result);
+    verify(tenantDeprovisionService).deprovision("guolian", 9L);
+  }
+
+  @Test
   @DisplayName("已在注销链（deprovision 抛 409 TENANT_STATUS_INVALID）→ info 跳过不上抛，回报照常返回")
   void failedReport_tenantAlreadyDeprovisioning_skipsGracefully() {
     when(provisioningService.getProvisioningRequest(1L))

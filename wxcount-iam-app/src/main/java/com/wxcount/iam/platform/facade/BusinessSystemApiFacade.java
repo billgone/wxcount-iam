@@ -84,7 +84,8 @@ public class BusinessSystemApiFacade {
           Status before = provisioningService.getProvisioningRequest(requestId).getStatus();
           PltProvisioningRequest saved =
               provisioningService.reportBusinessStatus(requestId, status, currentStep, detail);
-          if (status == Status.FAILED && before == Status.IN_PROGRESS) {
+          if (status == Status.FAILED
+              && (before == Status.IN_PROGRESS || before == Status.TRIGGERED)) {
             triggerDeprovisionAfterBusinessFailure(saved);
           }
           return saved;
@@ -94,6 +95,12 @@ public class BusinessSystemApiFacade {
   public PltProvisioningRequest reopenForReconcile(Long requestId) {
     requireSuperCaller();
     return sharedTxTemplate.execute(status -> provisioningService.reopenForReconcile(requestId));
+  }
+
+  public PltProvisioningRequest triggerBusinessProvisioning(Long requestId) {
+    requireSuperCaller();
+    return sharedTxTemplate.execute(
+        tx -> provisioningService.triggerBusinessProvisioning(requestId));
   }
 
   private void triggerDeprovisionAfterBusinessFailure(PltProvisioningRequest saved) {

@@ -45,8 +45,8 @@ class ProvisioningResponse(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['pending', 'approved', 'rejected', 'in_progress', 'completed', 'failed']):
-            raise ValueError("must be one of enum values ('pending', 'approved', 'rejected', 'in_progress', 'completed', 'failed')")
+        if value not in set(['pending', 'approved', 'rejected', 'in_progress', 'triggered', 'completed', 'failed']):
+            raise ValueError("must be one of enum values ('pending', 'approved', 'rejected', 'in_progress', 'triggered', 'completed', 'failed')")
         return value
 
     model_config = ConfigDict(
