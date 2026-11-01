@@ -55,4 +55,19 @@ public interface PltProvisioningRequestRepository
       @Param("createTenant") PltProvisioningRequest.RequestType createTenant,
       @Param("triggerable") Collection<PltProvisioningRequest.Status> triggerable,
       @Param("now") OffsetDateTime now);
+
+  @Modifying
+  @Query(
+      """
+      update PltProvisioningRequest r
+      set r.status = :inProgress, r.updatedAt = :now
+      where r.id = :id
+        and r.status = :triggered
+        and r.deletedAt is null
+      """)
+  int resetTriggeredToInProgress(
+      @Param("id") Long id,
+      @Param("triggered") PltProvisioningRequest.Status triggered,
+      @Param("inProgress") PltProvisioningRequest.Status inProgress,
+      @Param("now") OffsetDateTime now);
 }

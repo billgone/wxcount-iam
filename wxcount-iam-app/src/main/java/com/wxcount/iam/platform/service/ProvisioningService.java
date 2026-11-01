@@ -10,18 +10,24 @@ import com.wxcount.common.exception.BusinessException;
 import com.wxcount.common.exception.ConflictException;
 import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.json.Jackson;
+import com.wxcount.framework.event.hub.EventHub;
+import com.wxcount.framework.tenant.TenantContext;
 import com.wxcount.hatchet.sdk.HatchetClient;
+import com.wxcount.iam.core.framework.iam.event.TenantPublishScope;
 import com.wxcount.iam.platform.dto.ProvisioningInput;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.RequestType;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
 import com.wxcount.iam.platform.entity.PltTenant;
 import com.wxcount.iam.platform.error.PlatformErrorCode;
+import com.wxcount.iam.platform.event.TenantProvisionedEvent;
 import com.wxcount.iam.platform.repository.PltProvisioningRequestRepository;
 import com.wxcount.iam.platform.repository.PltTenantRepository;
+import com.wxcount.iam.platform.workflow.IdentityProvisionWorkflow;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -49,16 +55,22 @@ public class ProvisioningService {
   private final PltTenantRepository tenantRepository;
   private final ObjectProvider<HatchetClient> hatchetClientProvider;
   private final Jackson jackson;
+  private final EventHub eventHub;
+  private final TenantContext tenantContext;
 
   public ProvisioningService(
       PltProvisioningRequestRepository requestRepository,
       PltTenantRepository tenantRepository,
       ObjectProvider<HatchetClient> hatchetClientProvider,
-      Jackson jackson) {
+      Jackson jackson,
+      EventHub eventHub,
+      TenantContext tenantContext) {
     this.requestRepository = requestRepository;
     this.tenantRepository = tenantRepository;
     this.hatchetClientProvider = hatchetClientProvider;
     this.jackson = jackson;
+    this.eventHub = eventHub;
+    this.tenantContext = tenantContext;
   }
 
   public PltProvisioningRequest createProvisioningRequest(
@@ -357,6 +369,79 @@ public class ProvisioningService {
         requestId,
         saved.getTenantCode());
     return saved;
+  }
+
+  public PltProvisioningRequest retryBusinessProvisioning(Long requestId) {
+
+    int reset;
+    try {
+      reset =
+          requestRepository.resetTriggeredToInProgress(
+              requestId, Status.TRIGGERED, Status.IN_PROGRESS, OffsetDateTime.now());
+    } catch (DataIntegrityViolationException e) {
+
+      if (e.getMessage() != null && e.getMessage().contains("uk_plt_prov_req_open_tenant")) {
+        throw new ConflictException(
+            PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS,
+            "another open provisioning request blocks provisioning retry: id=" + requestId,
+            e);
+      }
+      throw e;
+    }
+    if (reset == 0) {
+
+      PltProvisioningRequest latest = requireRequest(requestId);
+      log.info(
+          "[provisioning] retry rejected, request not triggered: requestId={}, status={}",
+          requestId,
+          latest.getStatus());
+      throw new BusinessException(
+          PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS,
+          "only triggered can be retried, current: " + latest.getStatus());
+    }
+
+    PltProvisioningRequest saved = requireRequest(requestId);
+
+    PltTenant tenant =
+        tenantRepository
+            .findForUpdate(saved.getTenantCode())
+            .orElseThrow(
+                () ->
+                    new NotFoundException(
+                        PlatformErrorCode.TENANT_NOT_FOUND,
+                        "tenant not found for provisioning retry: " + saved.getTenantCode()));
+    if (tenant.getDeletedAt() != null || !"active".equals(tenant.getStatus())) {
+      throw new BusinessException(
+          PlatformErrorCode.TENANT_STATUS_INVALID,
+          "tenant must be active for provisioning retry: code="
+              + saved.getTenantCode()
+              + ", status="
+              + tenant.getStatus());
+    }
+
+    publishTenantProvisioned(saved.getTenantCode(), saved.getId(), tenant.getBrandConfig());
+    log.info(
+        "[provisioning] business provisioning retry: requestId={}, tenantCode={}",
+        requestId,
+        saved.getTenantCode());
+    return saved;
+  }
+
+  public void publishTenantProvisioned(String tenantCode, Long requestId, JsonNode brandConfig) {
+    TenantPublishScope.withTenant(
+        tenantContext,
+        tenantCode,
+        () ->
+            eventHub.publish(
+                new TenantProvisionedEvent(
+                    tenantCode,
+                    requestId,
+                    Map.copyOf(IdentityProvisionWorkflow.DEFAULT_QUOTA_DEFAULTS),
+                    brandConfig)));
+    log.info(
+        "[provisioning] published tenant.provisioned: tenantCode={}, requestId={}",
+        tenantCode,
+        requestId);
   }
 
   public PltProvisioningRequest reopenForReconcile(Long requestId) {

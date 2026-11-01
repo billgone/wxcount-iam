@@ -10,6 +10,7 @@ All URIs are relative to *http://localhost:8080*
 | [**internalListTenants**](BusinessSystemApiControllerApi.md#internallisttenants) | **GET** /internal/tenants |  |
 | [**internalReopenProvisioningForReconcile**](BusinessSystemApiControllerApi.md#internalreopenprovisioningforreconcile) | **POST** /internal/provisioning/{requestId}/reconcile-reopen |  |
 | [**internalReportBusinessStatus**](BusinessSystemApiControllerApi.md#internalreportbusinessstatus) | **POST** /internal/provisioning/{requestId}/business-status |  |
+| [**internalRetryBusinessProvisioning**](BusinessSystemApiControllerApi.md#internalretrybusinessprovisioning) | **POST** /internal/provisioning/requests/{requestId}/retry |  |
 | [**internalTriggerBusinessProvisioning**](BusinessSystemApiControllerApi.md#internaltriggerbusinessprovisioning) | **POST** /internal/provisioning/requests/{requestId}/trigger |  |
 
 ## internalFindTenant
@@ -368,6 +369,66 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **204** | No Content |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+## internalRetryBusinessProvisioning
+
+> { [key: string]: any; } internalRetryBusinessProvisioning(requestId)
+
+### Example
+
+```ts
+import {
+  Configuration,
+  BusinessSystemApiControllerApi,
+} from '@wxcount/iam-client';
+import type { InternalRetryBusinessProvisioningRequest } from '@wxcount/iam-client';
+
+async function example() {
+  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  const api = new BusinessSystemApiControllerApi();
+
+  const body = {
+    // number
+    requestId: 789,
+  } satisfies InternalRetryBusinessProvisioningRequest;
+
+  try {
+    const data = await api.internalRetryBusinessProvisioning(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **requestId** | `number` |  | [Defaults to `undefined`] |
+
+### Return type
+
+**{ [key: string]: any; }**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

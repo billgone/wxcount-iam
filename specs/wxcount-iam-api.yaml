@@ -3025,6 +3025,26 @@ paths:
           description: "OK"
       tags:
       - "business-system-api-controller"
+  /internal/provisioning/requests/{requestId}/retry:
+    post:
+      operationId: "internalRetryBusinessProvisioning"
+      parameters:
+      - in: "path"
+        name: "requestId"
+        required: true
+        schema:
+          format: "int64"
+          type: "integer"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: {}
+                type: "object"
+          description: "OK"
+      tags:
+      - "business-system-api-controller"
   /internal/provisioning/requests/{requestId}/trigger:
     post:
       operationId: "internalTriggerBusinessProvisioning"

@@ -125,6 +125,16 @@ public class BusinessSystemApiController {
         Map.of("requestId", request.getId(), "status", Status.TRIGGERED.getDbValue()));
   }
 
+  @PostMapping("/provisioning/requests/{requestId}/retry")
+  @Operation(operationId = "internalRetryBusinessProvisioning")
+  public ResponseEntity<Map<String, Object>> retryBusinessProvisioning(
+      @PathVariable Long requestId) {
+    PltProvisioningRequest request = businessSystemApiFacade.retryBusinessProvisioning(requestId);
+
+    return ResponseEntity.ok(
+        Map.of("requestId", request.getId(), "status", Status.IN_PROGRESS.getDbValue()));
+  }
+
   private static Status parseBusinessStatus(String raw) {
     String normalized = raw.trim().toLowerCase(Locale.ROOT);
     for (Status status : BUSINESS_STATUSES) {

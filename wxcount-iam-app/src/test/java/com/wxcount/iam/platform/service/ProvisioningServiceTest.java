@@ -8,15 +8,20 @@ import com.wxcount.common.error.SystemErrorCode;
 import com.wxcount.common.exception.BusinessException;
 import com.wxcount.common.exception.ConflictException;
 import com.wxcount.common.json.JacksonHelper;
+import com.wxcount.framework.event.hub.EventHub;
+import com.wxcount.framework.tenant.TenantContext;
 import com.wxcount.hatchet.sdk.HatchetClient;
 import com.wxcount.hatchet.sdk.TriggerBuilder;
 import com.wxcount.iam.platform.dto.ProvisioningInput;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.RequestType;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
+import com.wxcount.iam.platform.entity.PltTenant;
 import com.wxcount.iam.platform.error.PlatformErrorCode;
+import com.wxcount.iam.platform.event.TenantProvisionedEvent;
 import com.wxcount.iam.platform.repository.PltProvisioningRequestRepository;
 import com.wxcount.iam.platform.repository.PltTenantRepository;
+import com.wxcount.iam.platform.workflow.IdentityProvisionWorkflow;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -56,6 +62,8 @@ class ProvisioningServiceTest {
 
   private PltProvisioningRequestRepository requestRepository;
   private PltTenantRepository tenantRepository;
+  private EventHub eventHub;
+  private TenantContext tenantContext;
 
   @SuppressWarnings("unchecked")
   private final ObjectProvider<HatchetClient> hatchetClientProvider = mock(ObjectProvider.class);
@@ -70,6 +78,8 @@ class ProvisioningServiceTest {
   void setUp() throws Exception {
     requestRepository = mock(PltProvisioningRequestRepository.class);
     tenantRepository = mock(PltTenantRepository.class);
+    eventHub = mock(EventHub.class);
+    tenantContext = mock(TenantContext.class);
     hatchetClient = mock(HatchetClient.class);
     triggerBuilder = mock(TriggerBuilder.class);
     when(hatchetClientProvider.getIfAvailable()).thenReturn(hatchetClient);
@@ -78,7 +88,12 @@ class ProvisioningServiceTest {
     when(triggerBuilder.run()).thenReturn("run-1");
     service =
         new ProvisioningService(
-            requestRepository, tenantRepository, hatchetClientProvider, JacksonHelper.DEFAULT);
+            requestRepository,
+            tenantRepository,
+            hatchetClientProvider,
+            JacksonHelper.DEFAULT,
+            eventHub,
+            tenantContext);
 
     TransactionSynchronizationManager.initSynchronization();
   }
@@ -1036,6 +1051,220 @@ class ProvisioningServiceTest {
     verify(requestRepository, never()).save(any());
   }
 
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：triggered 单 → 条件 UPDATE 翻回 in_progress + 同事务重发 tenant.provisioned")
+  void retryFromTriggeredResetsAndRepublishes() {
+
+    PltProvisioningRequest resetRow = buildPendingRequest();
+    resetRow.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(1);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(resetRow));
+    when(tenantRepository.findForUpdate("t1")).thenReturn(Optional.of(activeTenant("t1")));
+
+    PltProvisioningRequest result = service.retryBusinessProvisioning(101L);
+
+    assertEquals(Status.IN_PROGRESS, result.getStatus());
+    verify(eventHub).publish(argThat(ev -> ev instanceof TenantProvisionedEvent));
+
+    verify(requestRepository, never()).save(any());
+    verify(requestRepository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：重发事件载荷四字段（tenantCode/requestId/quotaDefaults/brandConfig）+ 租户发布窗口")
+  void retryFromTriggered_publishesEventPayloadAndTenantWindow() {
+    PltProvisioningRequest resetRow = buildPendingRequest();
+    resetRow.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(1);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(resetRow));
+    PltTenant tenant = activeTenant("t1");
+    tenant.setBrandConfig(
+        MAPPER.createObjectNode().put("logoUrl", "https://example.invalid/logo.png"));
+    when(tenantRepository.findForUpdate("t1")).thenReturn(Optional.of(tenant));
+
+    service.retryBusinessProvisioning(101L);
+
+    ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+    verify(eventHub).publish(captor.capture());
+    TenantProvisionedEvent event = (TenantProvisionedEvent) captor.getValue();
+    assertEquals("t1", event.tenantCode());
+    assertEquals(101L, event.requestId());
+    assertEquals(IdentityProvisionWorkflow.DEFAULT_QUOTA_DEFAULTS, event.quotaDefaults());
+    assertEquals(
+        "https://example.invalid/logo.png",
+        event.brandConfig().path("logoUrl").asText(),
+        "brandConfig 应取 plt_tenant.brand_config（重试腿无申请单 payload 之外的品牌来源）");
+
+    verify(tenantContext).setCurrentTenantCode("t1");
+    verify(tenantContext).clear();
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：非 triggered 单 → 条件 UPDATE 0 行 → 400 PLT-5004（只救卡死的 triggered 单）")
+  void retryFromNonTriggeredRejected() {
+    PltProvisioningRequest inProgress = buildPendingRequest();
+    inProgress.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(inProgress));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(tenantRepository, never()).findForUpdate(any());
+    verify(eventHub, never()).publish(any());
+    verify(requestRepository, never()).save(any());
+    verify(requestRepository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：FAILED 单 → 条件 UPDATE 0 行 → 400 PLT-5004（失败单归对账重开腿，不借本端点复活）")
+  void retryFromFailedRejected() {
+
+    PltProvisioningRequest failed = buildPendingRequest();
+    failed.setStatus(Status.FAILED);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(failed));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+
+    verify(tenantRepository, never()).findForUpdate(any());
+    verify(eventHub, never()).publish(any());
+    verify(requestRepository, never()).save(any());
+    verify(requestRepository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：并发双管理员重试 → 第二个 UPDATE 0 行、重读已 in_progress → 400 PLT-5004（只救一次）")
+  void retry_concurrentDoubleRetry_secondRejected() {
+
+    PltProvisioningRequest alreadyReset = buildPendingRequest();
+    alreadyReset.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(alreadyReset));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
+    assertEquals(400, ex.getErrorCode().httpStatus());
+    verify(eventHub, never()).publish(any());
+  }
+
+  @Test
+  @DisplayName("retryBusinessProvisioning 不存在 → 条件 UPDATE 0 行 → 重读无行 → PLT-5003 404")
+  void retry_notFound() {
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(404L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(0);
+    when(requestRepository.findById(404L)).thenReturn(Optional.empty());
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(404L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND, ex.getErrorCode());
+    assertEquals(404, ex.getErrorCode().httpStatus());
+    verify(eventHub, never()).publish(any());
+  }
+
+  @Test
+  @DisplayName("retryBusinessProvisioning：租户行缺失 → 404 TENANT_NOT_FOUND（PLT-5038），reset 随整个事务回滚不留半态")
+  void retry_tenantRowMissing_404() {
+    PltProvisioningRequest resetRow = buildPendingRequest();
+    resetRow.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(1);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(resetRow));
+    when(tenantRepository.findForUpdate("t1")).thenReturn(Optional.empty());
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.TENANT_NOT_FOUND, ex.getErrorCode());
+    assertEquals(404, ex.getErrorCode().httpStatus());
+
+    verify(eventHub, never()).publish(any());
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：租户非 active（注销在飞/已终态）→ 409 PLT-5039，不重发 tenant.provisioned 防反向复活资源")
+  void retry_tenantNotActive_409() {
+
+    PltProvisioningRequest resetRow = buildPendingRequest();
+    resetRow.setStatus(Status.IN_PROGRESS);
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenReturn(1);
+    when(requestRepository.findById(101L)).thenReturn(Optional.of(resetRow));
+    PltTenant deprovisioning = activeTenant("t1");
+    deprovisioning.setStatus("DEPROVISIONING");
+    when(tenantRepository.findForUpdate("t1")).thenReturn(Optional.of(deprovisioning));
+
+    BusinessException ex =
+        assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
+    assertEquals(409, ex.getErrorCode().httpStatus());
+    verify(eventHub, never()).publish(any());
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：重置撞开放单唯一索引 uk_plt_prov_req_open_tenant → ConflictException 409"
+          + " PLT-5008（注销在飞的 delete_tenant IN_PROGRESS 单已占开放位）")
+  void retry_resetHitsOpenRequestUniqueIndex_mapsToConflict() {
+
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenThrow(
+            new DataIntegrityViolationException("duplicate key uk_plt_prov_req_open_tenant"));
+
+    ConflictException ex =
+        assertThrows(ConflictException.class, () -> service.retryBusinessProvisioning(101L));
+    assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS, ex.getErrorCode());
+    assertEquals(409, ex.getErrorCode().httpStatus());
+
+    verify(requestRepository, never()).findById(any());
+    verify(tenantRepository, never()).findForUpdate(any());
+    verify(eventHub, never()).publish(any());
+  }
+
+  @Test
+  @DisplayName(
+      "retryBusinessProvisioning：重置撞其他约束名 → DataIntegrityViolationException 原样上抛（不重映射成 409）")
+  void retry_resetHitsOtherConstraint_propagatesUnchanged() {
+
+    DataIntegrityViolationException cause =
+        new DataIntegrityViolationException("duplicate key uk_plt_prov_req_other_constraint");
+    when(requestRepository.resetTriggeredToInProgress(
+            eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any()))
+        .thenThrow(cause);
+
+    DataIntegrityViolationException ex =
+        assertThrows(
+            DataIntegrityViolationException.class, () -> service.retryBusinessProvisioning(101L));
+    assertSame(cause, ex);
+    verify(tenantRepository, never()).findForUpdate(any());
+    verify(eventHub, never()).publish(any());
+  }
+
   private PltProvisioningRequest buildPendingRequest() {
     PltProvisioningRequest req = new PltProvisioningRequest();
     req.setId(101L);
@@ -1047,5 +1276,14 @@ class ProvisioningServiceTest {
     req.setRequestedByAdminId(7L);
     req.setPayload(MAPPER.valueToTree(Map.of()));
     return req;
+  }
+
+  private static PltTenant activeTenant(String code) {
+    PltTenant tenant = new PltTenant();
+    tenant.setId(7L);
+    tenant.setCode(code);
+    tenant.setName("Tenant " + code);
+    tenant.setStatus("active");
+    return tenant;
   }
 }

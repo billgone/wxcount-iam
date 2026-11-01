@@ -45,6 +45,10 @@ export interface BusinessSystemApiControllerApiInternalReportBusinessStatusReque
     businessStatusRequest: BusinessStatusRequest;
 }
 
+export interface BusinessSystemApiControllerApiInternalRetryBusinessProvisioningRequest {
+    requestId: number;
+}
+
 export interface BusinessSystemApiControllerApiInternalTriggerBusinessProvisioningRequest {
     requestId: number;
 }
@@ -262,6 +266,41 @@ export class BusinessSystemApiControllerApi extends runtime.BaseAPI {
 
     async internalReportBusinessStatus(requestParameters: BusinessSystemApiControllerApiInternalReportBusinessStatusRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.internalReportBusinessStatusRaw(requestParameters, initOverrides);
+    }
+
+    async internalRetryBusinessProvisioningRequestOpts(requestParameters: BusinessSystemApiControllerApiInternalRetryBusinessProvisioningRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['requestId'] == null) {
+            throw new runtime.RequiredError(
+                'requestId',
+                'Required parameter "requestId" was null or undefined when calling internalRetryBusinessProvisioning().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        let urlPath = `/internal/provisioning/requests/{requestId}/retry`;
+        urlPath = urlPath.replace('{requestId}', encodeURIComponent(String(requestParameters['requestId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    async internalRetryBusinessProvisioningRaw(requestParameters: BusinessSystemApiControllerApiInternalRetryBusinessProvisioningRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<{ [key: string]: any; }>> {
+        const requestOptions = await this.internalRetryBusinessProvisioningRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    async internalRetryBusinessProvisioning(requestParameters: BusinessSystemApiControllerApiInternalRetryBusinessProvisioningRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<{ [key: string]: any; }> {
+        const response = await this.internalRetryBusinessProvisioningRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     async internalTriggerBusinessProvisioningRequestOpts(requestParameters: BusinessSystemApiControllerApiInternalTriggerBusinessProvisioningRequest): Promise<runtime.RequestOpts> {

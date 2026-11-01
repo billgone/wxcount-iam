@@ -5,14 +5,10 @@
 package com.wxcount.iam.platform.workflow;
 
 import com.wxcount.common.json.Jackson;
-import com.wxcount.framework.event.hub.EventHub;
-import com.wxcount.framework.tenant.TenantContext;
-import com.wxcount.iam.core.framework.iam.event.TenantPublishScope;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.RequestType;
 import com.wxcount.iam.platform.entity.PltProvisioningRequest.Status;
 import com.wxcount.iam.platform.entity.PltTenant;
-import com.wxcount.iam.platform.event.TenantProvisionedEvent;
 import com.wxcount.iam.platform.repository.PltProvisioningRequestRepository;
 import com.wxcount.iam.platform.repository.PltTenantRepository;
 import com.wxcount.iam.platform.service.ProvisioningService;
@@ -20,7 +16,6 @@ import com.wxcount.iam.platform.service.TenantDeprovisionService;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -36,8 +31,7 @@ public class ProvisioningReconcileTask {
   private final Duration deprovisionReportTimeout;
   private final PltProvisioningRequestRepository requestRepository;
   private final PltTenantRepository tenantRepository;
-  private final EventHub eventHub;
-  private final TenantContext tenantContext;
+  private final ProvisioningService provisioningService;
   private final Jackson jackson;
   private final Duration provisioningRepublishTimeout;
 
@@ -46,16 +40,14 @@ public class ProvisioningReconcileTask {
       @Value("${plt.deprovision.report-timeout:PT30M}") Duration deprovisionReportTimeout,
       PltProvisioningRequestRepository requestRepository,
       PltTenantRepository tenantRepository,
-      EventHub eventHub,
-      TenantContext tenantContext,
+      ProvisioningService provisioningService,
       Jackson jackson,
       @Value("${plt.provisioning.republish-timeout:PT30M}") Duration provisioningRepublishTimeout) {
     this.deprovisionService = deprovisionService;
     this.deprovisionReportTimeout = deprovisionReportTimeout;
     this.requestRepository = requestRepository;
     this.tenantRepository = tenantRepository;
-    this.eventHub = eventHub;
-    this.tenantContext = tenantContext;
+    this.provisioningService = provisioningService;
     this.jackson = jackson;
     this.provisioningRepublishTimeout = provisioningRepublishTimeout;
   }
@@ -115,7 +107,9 @@ public class ProvisioningReconcileTask {
       }
       try {
         int republishCount = republishCountOf(request) + 1;
-        publishTenantProvisioned(tenantCode, request.getId(), tenant.getBrandConfig());
+
+        provisioningService.publishTenantProvisioned(
+            tenantCode, request.getId(), tenant.getBrandConfig());
 
         request.setUpdatedAt(OffsetDateTime.now());
         request.setPayload(buildPayloadWithRepublishCount(request, jackson, republishCount));
@@ -168,23 +162,6 @@ public class ProvisioningReconcileTask {
   private static boolean atIdentityComplete(PltProvisioningRequest request) {
     Integer currentStep = ProvisioningService.currentStepOf(request);
     return currentStep != null && currentStep == 3;
-  }
-
-  private void publishTenantProvisioned(String tenantCode, Long requestId, JsonNode brandConfig) {
-    TenantPublishScope.withTenant(
-        tenantContext,
-        tenantCode,
-        () ->
-            eventHub.publish(
-                new TenantProvisionedEvent(
-                    tenantCode,
-                    requestId,
-                    Map.copyOf(IdentityProvisionWorkflow.DEFAULT_QUOTA_DEFAULTS),
-                    brandConfig)));
-    log.info(
-        "[provisioning-reconcile] published tenant.provisioned: tenantCode={}, requestId={}",
-        tenantCode,
-        requestId);
   }
 
   private static int republishCountOf(PltProvisioningRequest request) {

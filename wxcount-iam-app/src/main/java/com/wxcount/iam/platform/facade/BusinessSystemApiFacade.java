@@ -103,6 +103,11 @@ public class BusinessSystemApiFacade {
         tx -> provisioningService.triggerBusinessProvisioning(requestId));
   }
 
+  public PltProvisioningRequest retryBusinessProvisioning(Long requestId) {
+    requireSuperCaller();
+    return sharedTxTemplate.execute(tx -> provisioningService.retryBusinessProvisioning(requestId));
+  }
+
   private void triggerDeprovisionAfterBusinessFailure(PltProvisioningRequest saved) {
     String tenantCode = saved.getTenantCode();
     Long requesterId = saved.getRequestedByAdminId();
