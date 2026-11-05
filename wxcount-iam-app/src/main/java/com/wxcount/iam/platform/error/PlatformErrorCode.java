@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.platform.error;
 
@@ -67,7 +67,9 @@ public enum PlatformErrorCode implements StandardErrorCode {
       "PLT", 5042, "plt.provisioning.business_status_invalid", 400),
 
   PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID(
-      "PLT", 5043, "plt.provisioning.business_request_type_invalid", 400);
+      "PLT", 5043, "plt.provisioning.business_request_type_invalid", 400),
+
+  OAUTH2_CLIENT_TENANT_MISMATCH("PLT", 5044, "plt.oauth2_client.tenant_mismatch", 409);
 
   private final String modulePrefix;
   private final int sequence;

@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.platform.error;
 
@@ -246,9 +246,9 @@ class PlatformErrorCodeTest {
   }
 
   @Test
-  @DisplayName("Task 8 修复轮后共 29 个错误码，全部 PLT-\\d{4} 格式")
+  @DisplayName("Task 8 修复轮后共 30 个错误码，全部 PLT-\\d{4} 格式")
   void allCodesMatchFormat() {
-    assertEquals(29, PlatformErrorCode.values().length);
+    assertEquals(30, PlatformErrorCode.values().length);
     for (PlatformErrorCode c : PlatformErrorCode.values()) {
       assertTrue(c.code().matches("PLT-\\d{4}"), "code 必须匹配 PLT-\\d{4} 格式：" + c.code());
       assertEquals("PLT", c.modulePrefix(), "modulePrefix 必须为 PLT");

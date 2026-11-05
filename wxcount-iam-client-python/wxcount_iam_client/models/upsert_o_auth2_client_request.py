@@ -7,16 +7,20 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
 
-class DevtoolsProvisionTenantResponse(BaseModel):
+class UpsertOAuth2ClientRequest(BaseModel):
      # noqa: E501
-    quota_defaults: Optional[Dict[str, StrictStr]] = Field(default=None, alias="quotaDefaults")
-    request_id: Optional[StrictInt] = Field(default=None, alias="requestId")
-    tenant_code: Optional[StrictStr] = Field(default=None, alias="tenantCode")
-    __properties: ClassVar[List[str]] = ["quotaDefaults", "requestId", "tenantCode"]
+    access_token_ttl_seconds: Optional[StrictInt] = Field(default=None, alias="accessTokenTtlSeconds")
+    client_id: Annotated[str, Field(min_length=0, strict=True, max_length=128)] = Field(alias="clientId")
+    client_secret: Annotated[str, Field(min_length=0, strict=True, max_length=128)] = Field(alias="clientSecret")
+    grant_types: Optional[Annotated[List[StrictStr], Field(min_length=1, max_length=2147483647)]] = Field(default=None, alias="grantTypes")
+    scopes: Optional[Annotated[List[StrictStr], Field(min_length=1, max_length=2147483647)]] = None
+    tenant_code: Annotated[str, Field(min_length=0, strict=True, max_length=64)] = Field(alias="tenantCode")
+    __properties: ClassVar[List[str]] = ["accessTokenTtlSeconds", "clientId", "clientSecret", "grantTypes", "scopes", "tenantCode"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -60,8 +64,11 @@ class DevtoolsProvisionTenantResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "quotaDefaults": obj.get("quotaDefaults"),
-            "requestId": obj.get("requestId"),
+            "accessTokenTtlSeconds": obj.get("accessTokenTtlSeconds"),
+            "clientId": obj.get("clientId"),
+            "clientSecret": obj.get("clientSecret"),
+            "grantTypes": obj.get("grantTypes"),
+            "scopes": obj.get("scopes"),
             "tenantCode": obj.get("tenantCode")
         })
         return _obj

@@ -23,15 +23,11 @@ docs/ChangePasswordRequest.md
 docs/ClientControllerApi.md
 docs/ClientListResponse.md
 docs/CreateAdminRequest.md
-docs/CreateDevtoolsTenantRequest.md
 docs/CreateProvisioningRequest.md
 docs/CsrfToken.md
 docs/DeprovisionReportControllerApi.md
 docs/DeprovisionReportRequest.md
 docs/DevtoolsAclCacheControllerApi.md
-docs/DevtoolsIdentityProvisionControllerApi.md
-docs/DevtoolsProvisionTenantResponse.md
-docs/DevtoolsSeedTenantResponse.md
 docs/DirectoryLookupControllerApi.md
 docs/ErrorResponse.md
 docs/EventSubscriptionControllerApi.md
@@ -52,6 +48,7 @@ docs/KbRootBootstrapPrimaryTeamResponse.md
 docs/MemberBindRequest.md
 docs/MemberResponse.md
 docs/MyPermissionsResponse.md
+docs/OAuth2ClientResponse.md
 docs/PageResultPositionResponse.md
 docs/PageResultUserDirectoryResponse.md
 docs/PingControllerApi.md
@@ -62,6 +59,7 @@ docs/PlatformConfigControllerApi.md
 docs/PlatformConfigDto.md
 docs/PlatformConfigResponse.md
 docs/PlatformConfigUpdateRequest.md
+docs/PlatformOAuth2ClientControllerApi.md
 docs/PlatformTenantLifecycleControllerApi.md
 docs/PositionControllerApi.md
 docs/PositionCreateRequest.md
@@ -101,6 +99,7 @@ docs/TotpSecondFactorControllerApi.md
 docs/TotpSecondFactorRequest.md
 docs/TotpSetupResponse.md
 docs/UpdateUserStatusRequest.md
+docs/UpsertOAuth2ClientRequest.md
 docs/UserControllerApi.md
 docs/UserDirectoryResponse.md
 docs/UserInfoResponse.md
@@ -115,7 +114,6 @@ src/apis/BusinessSystemApiControllerApi.ts
 src/apis/ClientControllerApi.ts
 src/apis/DeprovisionReportControllerApi.ts
 src/apis/DevtoolsAclCacheControllerApi.ts
-src/apis/DevtoolsIdentityProvisionControllerApi.ts
 src/apis/DirectoryLookupControllerApi.ts
 src/apis/EventSubscriptionControllerApi.ts
 src/apis/GlobalErrorControllerApi.ts
@@ -125,6 +123,7 @@ src/apis/PingControllerApi.ts
 src/apis/PlatformAdminControllerApi.ts
 src/apis/PlatformAdminLoginControllerApi.ts
 src/apis/PlatformConfigControllerApi.ts
+src/apis/PlatformOAuth2ClientControllerApi.ts
 src/apis/PlatformTenantLifecycleControllerApi.ts
 src/apis/PositionControllerApi.ts
 src/apis/ProvisioningControllerApi.ts
@@ -152,12 +151,9 @@ src/models/BusinessStatusRequest.ts
 src/models/ChangePasswordRequest.ts
 src/models/ClientListResponse.ts
 src/models/CreateAdminRequest.ts
-src/models/CreateDevtoolsTenantRequest.ts
 src/models/CreateProvisioningRequest.ts
 src/models/CsrfToken.ts
 src/models/DeprovisionReportRequest.ts
-src/models/DevtoolsProvisionTenantResponse.ts
-src/models/DevtoolsSeedTenantResponse.ts
 src/models/ErrorResponse.ts
 src/models/EventSubscriptionRequest.ts
 src/models/EventSubscriptionResponse.ts
@@ -173,6 +169,7 @@ src/models/KbRootBootstrapPrimaryTeamResponse.ts
 src/models/MemberBindRequest.ts
 src/models/MemberResponse.ts
 src/models/MyPermissionsResponse.ts
+src/models/OAuth2ClientResponse.ts
 src/models/PageResultPositionResponse.ts
 src/models/PageResultUserDirectoryResponse.ts
 src/models/PingResponse.ts
@@ -212,6 +209,7 @@ src/models/TenantView.ts
 src/models/TotpSecondFactorRequest.ts
 src/models/TotpSetupResponse.ts
 src/models/UpdateUserStatusRequest.ts
+src/models/UpsertOAuth2ClientRequest.ts
 src/models/UserDirectoryResponse.ts
 src/models/UserInfoResponse.ts
 src/models/VisibleCategoriesRequest.ts

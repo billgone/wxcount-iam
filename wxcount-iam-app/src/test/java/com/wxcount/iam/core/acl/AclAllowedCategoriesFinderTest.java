@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.acl;
 
@@ -359,13 +359,19 @@ class AclAllowedCategoriesFinderTest {
 
     @Override
     public List<IamAclEntry> findEntriesBySubjects(String userId, Set<String> teamIds) {
+      return findEntriesByUsersAndTeams(List.of(userId), teamIds);
+    }
+
+    @Override
+    public List<IamAclEntry> findEntriesByUsersAndTeams(
+        Collection<String> userIds, Set<String> teamIds) {
       Set<String> subjectIds = new HashSet<>(teamIds);
-      subjectIds.add(userId);
+      subjectIds.addAll(userIds);
       List<IamAclEntry> result = new ArrayList<>();
       for (List<IamAclEntry> entries : entriesByNode.values()) {
         for (IamAclEntry e : entries) {
           boolean isUser =
-              e.getSubjectType() == SubjectType.USER && e.getSubjectId().equals(userId);
+              e.getSubjectType() == SubjectType.USER && userIds.contains(e.getSubjectId());
           boolean isTeam =
               e.getSubjectType() == SubjectType.TEAM && subjectIds.contains(e.getSubjectId());
           if (isUser || isTeam) {

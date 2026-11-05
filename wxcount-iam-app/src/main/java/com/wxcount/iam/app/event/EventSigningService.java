@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.app.event;
 
@@ -12,15 +12,18 @@ import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jose.Payload;
 import com.nimbusds.jose.crypto.Ed25519Signer;
 import com.nimbusds.jose.jwk.Curve;
+import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.OctetKeyPair;
 import com.nimbusds.jose.jwk.ThumbprintUtils;
 import com.nimbusds.jose.util.Base64URL;
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.interfaces.EdECPrivateKey;
 import java.security.interfaces.EdECPublicKey;
+import java.text.ParseException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
@@ -42,10 +45,13 @@ public class EventSigningService {
 
   private static final String ED25519 = "Ed25519";
 
+  private static final String SELF_CHECK_PROBE = "wxcount-iam event signing key self-check probe";
+
   private final OctetKeyPair signingKey;
 
   public EventSigningService(EventSigningKeyRepository repository) {
     this.signingKey = loadOrGenerate(repository);
+    assertKeySelfConsistent();
     log.info("[event-signing] event signing key ready kid={}", signingKey.getKeyID());
   }
 
@@ -53,12 +59,43 @@ public class EventSigningService {
     return signingKey.getKeyID();
   }
 
+  private void assertKeySelfConsistent() {
+    byte[] probe = SELF_CHECK_PROBE.getBytes(StandardCharsets.UTF_8);
+    String jws = signInternal(probe);
+    String jwks = new JWKSet(publicJwkInternal()).toString();
+    try {
+      if (!EventSignatureVerifier.verify(probe, jws, jwks)) {
+        throw new IllegalStateException(
+            "event signing key kid="
+                + signingKey.getKeyID()
+                + " self-check failed: a signature made by the persisted private key does not verify"
+                + " against the public key exposed via publicJwk()/JWKS - the stored public_x does not"
+                + " pair with the stored private seed (data manually modified, or a regression in the"
+                + " y-to-x encoding); delete the event_signing_key row and restart to regenerate");
+      }
+    } catch (ParseException e) {
+      throw new IllegalStateException(
+          "event signing key kid="
+              + signingKey.getKeyID()
+              + " self-check failed: JWKS produced from publicJwk() is unparseable",
+          e);
+    }
+  }
+
   public OctetKeyPair publicJwk() {
+    return publicJwkInternal();
+  }
+
+  private OctetKeyPair publicJwkInternal() {
     return signingKey.toPublicJWK();
   }
 
   public String sign(byte[] body) {
     Objects.requireNonNull(body, "body");
+    return signInternal(body);
+  }
+
+  private String signInternal(byte[] body) {
     long iat = Instant.now().getEpochSecond();
     JWSHeader header =
         new JWSHeader.Builder(JWSAlgorithm.EdDSA)
@@ -176,7 +213,7 @@ public class EventSigningService {
       littleEndian[i] = magnitude[magnitude.length - 1 - i];
     }
     byte[] encoded = new byte[32];
-    System.arraycopy(littleEndian, 0, encoded, 32 - littleEndian.length, littleEndian.length);
+    System.arraycopy(littleEndian, 0, encoded, 0, littleEndian.length);
     if (publicKey.getPoint().isXOdd()) {
       encoded[31] |= (byte) 0x80;
     }

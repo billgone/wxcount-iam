@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.acl;
 
@@ -26,6 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AclResolveBatchServiceTest {
 
   private static final String USER_ZHANGSAN = "101";
+  private static final String USER_LISI = "102";
+  private static final String USER_WANGER = "103";
   private static final String TEAM_HEGUIGUI = "201";
   private static final String TEAM_ROOT = "200";
   private static final String ROLE_READER = "401";
@@ -223,9 +225,117 @@ class AclResolveBatchServiceTest {
     assertThat(response.visibleCategoryIds()).isEmpty();
   }
 
+  @Test
+  @DisplayName("findSuperUserIds：USER 本人在根团队实例持 is_super grant → 命中该用户")
+  void findSuperUserIds_userSelfSuperHit() {
+    ChainNode rootNode = ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT);
+    subjectLookup.grant(SubjectType.USER, USER_ZHANGSAN, rootNode, ROLE_SUPER);
+
+    Set<String> result =
+        service.findSuperUserIds(
+            Map.of(USER_ZHANGSAN, Set.of(TEAM_HEGUIGUI), USER_LISI, Set.of(TEAM_HEGUIGUI)));
+
+    assertThat(result)
+        .as("张三本人持 is_super grant → isAdmin=true；李四无任何 grant → false")
+        .containsExactlyInAnyOrder(USER_ZHANGSAN);
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：本人所属 TEAM 在根团队实例持 is_super grant → 命中（TEAM 传递）")
+  void findSuperUserIds_teamMediatedSuperHit() {
+    ChainNode rootNode = ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT);
+    subjectLookup.grant(SubjectType.TEAM, TEAM_HEGUIGUI, rootNode, ROLE_SUPER);
+
+    Set<String> result = service.findSuperUserIds(Map.of(USER_ZHANGSAN, Set.of(TEAM_HEGUIGUI)));
+
+    assertThat(result)
+        .as("合规部整体持 is_super → 其成员张三 isAdmin=true（与 isSuper 的 subject 命中口径同源）")
+        .containsExactlyInAnyOrder(USER_ZHANGSAN);
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：TEAM grant 只命中该团队成员，不波及其他用户")
+  void findSuperUserIds_teamGrantScopedToMembers() {
+    ChainNode rootNode = ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT);
+    subjectLookup.grant(SubjectType.TEAM, TEAM_HEGUIGUI, rootNode, ROLE_SUPER);
+
+    Set<String> result =
+        service.findSuperUserIds(
+            Map.of(USER_ZHANGSAN, Set.of(TEAM_HEGUIGUI), USER_LISI, Set.of(TEAM_ROOT)));
+
+    assertThat(result).as("李四不在合规部 → 不受合规部 grant 影响").containsExactlyInAnyOrder(USER_ZHANGSAN);
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：根团队实例 deny 行不计（黑名单不产生 is_super）")
+  void findSuperUserIds_denyRowNotCounted() {
+    ChainNode rootNode = ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT);
+    subjectLookup.deny(SubjectType.USER, USER_ZHANGSAN, rootNode);
+
+    Set<String> result = service.findSuperUserIds(Map.of(USER_ZHANGSAN, Set.of(TEAM_HEGUIGUI)));
+
+    assertThat(result).as("deny 行 role_id 恒 NULL → 无 grant 可判").isEmpty();
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：根团队实例持普通 role（非 is_super）→ 不命中")
+  void findSuperUserIds_nonSuperRoleNotCounted() {
+    ChainNode rootNode = ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT);
+    subjectLookup.grant(SubjectType.USER, USER_ZHANGSAN, rootNode, ROLE_READER);
+
+    Set<String> result = service.findSuperUserIds(Map.of(USER_ZHANGSAN, Set.of()));
+
+    assertThat(result).as("普通 role grant 不是 is_super → isAdmin=false").isEmpty();
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：非根团队节点的 is_super grant 不参与（口径只认根团队实例节点）")
+  void findSuperUserIds_nonRootNodeNotCounted() {
+    subjectLookup.grant(
+        SubjectType.USER,
+        USER_ZHANGSAN,
+        ChainNode.instance(ResourceType.KB_CATEGORY.name(), "11"),
+        ROLE_SUPER);
+
+    Set<String> result = service.findSuperUserIds(Map.of(USER_ZHANGSAN, Set.of()));
+
+    assertThat(result).as("is_super 只在根团队实例节点统一挂点判定（与 isSuper 同维度），KB_CATEGORY 节点不算").isEmpty();
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：空入参 → 零查询（短路）")
+  void findSuperUserIds_emptyInput_noQuery() {
+    Set<String> result = service.findSuperUserIds(Map.of());
+
+    assertThat(result).isEmpty();
+    assertThat(subjectLookup.findEntriesByUsersAndTeamsCalls).as("空页不查条目").isZero();
+    assertThat(entryLookup.findSuperRoleIdsCalls).as("空页不查 is_super 角色").isZero();
+  }
+
+  @Test
+  @DisplayName("findSuperUserIds：一批用户只一次批量取数 + 一次 is_super 角色查询（防逐用户 N+1）")
+  void findSuperUserIds_batchFetchedOnce() {
+    ChainNode rootNode = ChainNode.instance(ResourceType.IAM_TEAM.name(), TEAM_ROOT);
+    subjectLookup.grant(SubjectType.USER, USER_ZHANGSAN, rootNode, ROLE_SUPER);
+
+    Set<String> result =
+        service.findSuperUserIds(
+            Map.of(
+                USER_ZHANGSAN, Set.of(TEAM_HEGUIGUI),
+                USER_LISI, Set.of(TEAM_HEGUIGUI),
+                USER_WANGER, Set.of()));
+
+    assertThat(result).containsExactlyInAnyOrder(USER_ZHANGSAN);
+    assertThat(subjectLookup.findEntriesByUsersAndTeamsCalls)
+        .as("一批用户（含各自团队）只一把捞一次主体条目")
+        .isEqualTo(1);
+    assertThat(entryLookup.findSuperRoleIdsCalls).as("is_super 角色一次批量查").isEqualTo(1);
+  }
+
   private static final class StubSubjectEntryLookup implements AclSubjectEntryLookup {
     private final List<IamAclEntry> entries = new ArrayList<>();
     int findEntriesBySubjectsCalls = 0;
+    int findEntriesByUsersAndTeamsCalls = 0;
 
     void grant(SubjectType subjectType, String subjectId, ChainNode node, String roleId) {
       IamAclEntry e = baseEntry(subjectType, subjectId, node);
@@ -258,14 +368,30 @@ class AclResolveBatchServiceTest {
 
       List<IamAclEntry> result = new ArrayList<>();
       for (IamAclEntry e : entries) {
-        boolean hit =
-            (e.getSubjectType() == SubjectType.USER && e.getSubjectId().equals(userId))
-                || (e.getSubjectType() == SubjectType.TEAM && teamIds.contains(e.getSubjectId()));
-        if (hit) {
+        if (hitsSubject(e, List.of(userId), teamIds)) {
           result.add(e);
         }
       }
       return result;
+    }
+
+    @Override
+    public List<IamAclEntry> findEntriesByUsersAndTeams(
+        Collection<String> userIds, Set<String> teamIds) {
+      findEntriesByUsersAndTeamsCalls++;
+      List<IamAclEntry> result = new ArrayList<>();
+      for (IamAclEntry e : entries) {
+        if (hitsSubject(e, userIds, teamIds)) {
+          result.add(e);
+        }
+      }
+      return result;
+    }
+
+    private static boolean hitsSubject(
+        IamAclEntry e, Collection<String> userIds, Set<String> teamIds) {
+      return (e.getSubjectType() == SubjectType.USER && userIds.contains(e.getSubjectId()))
+          || (e.getSubjectType() == SubjectType.TEAM && teamIds.contains(e.getSubjectId()));
     }
   }
 

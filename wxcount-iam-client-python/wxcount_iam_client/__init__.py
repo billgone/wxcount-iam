@@ -11,7 +11,6 @@ __all__ = [
     "ClientControllerApi",
     "DeprovisionReportControllerApi",
     "DevtoolsAclCacheControllerApi",
-    "DevtoolsIdentityProvisionControllerApi",
     "DirectoryLookupControllerApi",
     "EventSubscriptionControllerApi",
     "GlobalErrorControllerApi",
@@ -21,6 +20,7 @@ __all__ = [
     "PlatformAdminControllerApi",
     "PlatformAdminLoginControllerApi",
     "PlatformConfigControllerApi",
+    "PlatformOAuth2ClientControllerApi",
     "PlatformTenantLifecycleControllerApi",
     "PositionControllerApi",
     "ProvisioningControllerApi",
@@ -55,12 +55,9 @@ __all__ = [
     "ChangePasswordRequest",
     "ClientListResponse",
     "CreateAdminRequest",
-    "CreateDevtoolsTenantRequest",
     "CreateProvisioningRequest",
     "CsrfToken",
     "DeprovisionReportRequest",
-    "DevtoolsProvisionTenantResponse",
-    "DevtoolsSeedTenantResponse",
     "ErrorResponse",
     "EventSubscriptionRequest",
     "EventSubscriptionResponse",
@@ -76,6 +73,7 @@ __all__ = [
     "MemberBindRequest",
     "MemberResponse",
     "MyPermissionsResponse",
+    "OAuth2ClientResponse",
     "PageResultPositionResponse",
     "PageResultUserDirectoryResponse",
     "PingResponse",
@@ -115,6 +113,7 @@ __all__ = [
     "TotpSecondFactorRequest",
     "TotpSetupResponse",
     "UpdateUserStatusRequest",
+    "UpsertOAuth2ClientRequest",
     "UserDirectoryResponse",
     "UserInfoResponse",
     "VisibleCategoriesRequest",
@@ -129,7 +128,6 @@ from wxcount_iam_client.api.business_system_api_controller_api import BusinessSy
 from wxcount_iam_client.api.client_controller_api import ClientControllerApi as ClientControllerApi
 from wxcount_iam_client.api.deprovision_report_controller_api import DeprovisionReportControllerApi as DeprovisionReportControllerApi
 from wxcount_iam_client.api.devtools_acl_cache_controller_api import DevtoolsAclCacheControllerApi as DevtoolsAclCacheControllerApi
-from wxcount_iam_client.api.devtools_identity_provision_controller_api import DevtoolsIdentityProvisionControllerApi as DevtoolsIdentityProvisionControllerApi
 from wxcount_iam_client.api.directory_lookup_controller_api import DirectoryLookupControllerApi as DirectoryLookupControllerApi
 from wxcount_iam_client.api.event_subscription_controller_api import EventSubscriptionControllerApi as EventSubscriptionControllerApi
 from wxcount_iam_client.api.global_error_controller_api import GlobalErrorControllerApi as GlobalErrorControllerApi
@@ -139,6 +137,7 @@ from wxcount_iam_client.api.ping_controller_api import PingControllerApi as Ping
 from wxcount_iam_client.api.platform_admin_controller_api import PlatformAdminControllerApi as PlatformAdminControllerApi
 from wxcount_iam_client.api.platform_admin_login_controller_api import PlatformAdminLoginControllerApi as PlatformAdminLoginControllerApi
 from wxcount_iam_client.api.platform_config_controller_api import PlatformConfigControllerApi as PlatformConfigControllerApi
+from wxcount_iam_client.api.platform_o_auth2_client_controller_api import PlatformOAuth2ClientControllerApi as PlatformOAuth2ClientControllerApi
 from wxcount_iam_client.api.platform_tenant_lifecycle_controller_api import PlatformTenantLifecycleControllerApi as PlatformTenantLifecycleControllerApi
 from wxcount_iam_client.api.position_controller_api import PositionControllerApi as PositionControllerApi
 from wxcount_iam_client.api.provisioning_controller_api import ProvisioningControllerApi as ProvisioningControllerApi
@@ -175,12 +174,9 @@ from wxcount_iam_client.models.business_status_request import BusinessStatusRequ
 from wxcount_iam_client.models.change_password_request import ChangePasswordRequest as ChangePasswordRequest
 from wxcount_iam_client.models.client_list_response import ClientListResponse as ClientListResponse
 from wxcount_iam_client.models.create_admin_request import CreateAdminRequest as CreateAdminRequest
-from wxcount_iam_client.models.create_devtools_tenant_request import CreateDevtoolsTenantRequest as CreateDevtoolsTenantRequest
 from wxcount_iam_client.models.create_provisioning_request import CreateProvisioningRequest as CreateProvisioningRequest
 from wxcount_iam_client.models.csrf_token import CsrfToken as CsrfToken
 from wxcount_iam_client.models.deprovision_report_request import DeprovisionReportRequest as DeprovisionReportRequest
-from wxcount_iam_client.models.devtools_provision_tenant_response import DevtoolsProvisionTenantResponse as DevtoolsProvisionTenantResponse
-from wxcount_iam_client.models.devtools_seed_tenant_response import DevtoolsSeedTenantResponse as DevtoolsSeedTenantResponse
 from wxcount_iam_client.models.error_response import ErrorResponse as ErrorResponse
 from wxcount_iam_client.models.event_subscription_request import EventSubscriptionRequest as EventSubscriptionRequest
 from wxcount_iam_client.models.event_subscription_response import EventSubscriptionResponse as EventSubscriptionResponse
@@ -196,6 +192,7 @@ from wxcount_iam_client.models.kb_root_bootstrap_primary_team_response import Kb
 from wxcount_iam_client.models.member_bind_request import MemberBindRequest as MemberBindRequest
 from wxcount_iam_client.models.member_response import MemberResponse as MemberResponse
 from wxcount_iam_client.models.my_permissions_response import MyPermissionsResponse as MyPermissionsResponse
+from wxcount_iam_client.models.o_auth2_client_response import OAuth2ClientResponse as OAuth2ClientResponse
 from wxcount_iam_client.models.page_result_position_response import PageResultPositionResponse as PageResultPositionResponse
 from wxcount_iam_client.models.page_result_user_directory_response import PageResultUserDirectoryResponse as PageResultUserDirectoryResponse
 from wxcount_iam_client.models.ping_response import PingResponse as PingResponse
@@ -235,6 +232,7 @@ from wxcount_iam_client.models.tenant_view import TenantView as TenantView
 from wxcount_iam_client.models.totp_second_factor_request import TotpSecondFactorRequest as TotpSecondFactorRequest
 from wxcount_iam_client.models.totp_setup_response import TotpSetupResponse as TotpSetupResponse
 from wxcount_iam_client.models.update_user_status_request import UpdateUserStatusRequest as UpdateUserStatusRequest
+from wxcount_iam_client.models.upsert_o_auth2_client_request import UpsertOAuth2ClientRequest as UpsertOAuth2ClientRequest
 from wxcount_iam_client.models.user_directory_response import UserDirectoryResponse as UserDirectoryResponse
 from wxcount_iam_client.models.user_info_response import UserInfoResponse as UserInfoResponse
 from wxcount_iam_client.models.visible_categories_request import VisibleCategoriesRequest as VisibleCategoriesRequest

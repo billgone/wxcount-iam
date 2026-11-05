@@ -1,9 +1,10 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.app.dispatch;
 
+import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSObject;
 import com.wxcount.common.json.JacksonHelper;
 import com.wxcount.framework.event.hub.EventEnvelope;
@@ -11,6 +12,7 @@ import com.wxcount.iam.app.event.EventSigningService;
 import java.net.http.HttpClient;
 import java.text.ParseException;
 import java.time.Duration;
+import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
@@ -57,28 +59,35 @@ public class WebhookPusher implements DisposableBean {
   public PushResult push(EventEnvelope envelope, EventSubscription subscription) {
     byte[] body = JacksonHelper.bytes(envelope, false);
     String signature = signingService.sign(body);
+    SignatureStamp stamp = SignatureStamp.of(signature);
     try {
       ResponseEntity<Void> response =
           restClient
               .post()
               .uri(subscription.getCallbackUrl())
               .header("X-Signature", signature)
-              .header("X-Timestamp", issuedAtEpochSecond(signature))
+              .header("X-Timestamp", String.valueOf(stamp.iat()))
               .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
               .body(body)
               .retrieve()
               .toBodilessEntity();
       log.debug(
-          "[event-dispatch] webhook push succeeded: eventId={}, url={}, status={}",
+          "[event-dispatch] webhook push succeeded: eventId={}, url={}, status={}, iat={}, exp={}",
           envelope.eventId(),
           subscription.getCallbackUrl(),
-          response.getStatusCode().value());
+          response.getStatusCode().value(),
+          stamp.iat(),
+          stamp.exp());
       return PushResult.success();
     } catch (RestClientResponseException e) {
       return PushResult.failure(
-          "HTTP " + e.getStatusCode().value() + ": " + snippet(e.getResponseBodyAsString()));
+          "HTTP "
+              + e.getStatusCode().value()
+              + ": "
+              + snippet(e.getResponseBodyAsString())
+              + stamp.diagnosisSuffix());
     } catch (ResourceAccessException e) {
-      return PushResult.failure("IO: " + rootMessage(e));
+      return PushResult.failure("IO: " + rootMessage(e) + stamp.diagnosisSuffix());
     }
   }
 
@@ -93,16 +102,25 @@ public class WebhookPusher implements DisposableBean {
     }
   }
 
-  private static String issuedAtEpochSecond(String compactJws) {
-    try {
-      Object iat = JWSObject.parse(compactJws).getHeader().getCustomParam("iat");
-      if (iat instanceof Number number) {
-        return String.valueOf(number.longValue());
+  private record SignatureStamp(long iat, long exp) {
+
+    static SignatureStamp of(String compactJws) {
+      try {
+        JWSHeader header = JWSObject.parse(compactJws).getHeader();
+        Object iat = header.getCustomParam("iat");
+        Object exp = header.getCustomParam("exp");
+        if (iat instanceof Number iatSeconds && exp instanceof Number expSeconds) {
+          return new SignatureStamp(iatSeconds.longValue(), expSeconds.longValue());
+        }
+        throw new IllegalStateException(
+            "event JWS header is missing the iat/exp private parameter (signing contract violation)");
+      } catch (ParseException e) {
+        throw new IllegalStateException("event JWS parse failed (signing contract violation)", e);
       }
-      throw new IllegalStateException(
-          "event JWS header is missing the iat private parameter (signing contract violation)");
-    } catch (ParseException e) {
-      throw new IllegalStateException("event JWS parse failed (signing contract violation)", e);
+    }
+
+    String diagnosisSuffix() {
+      return " [iat=" + iat + " exp=" + exp + " now=" + Instant.now().getEpochSecond() + "]";
     }
   }
 

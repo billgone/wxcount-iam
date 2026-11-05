@@ -5,30 +5,22 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from typing_extensions import Annotated
-from wxcount_iam_client.models.json_node import JsonNode
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
 
-class CreateDevtoolsTenantRequest(BaseModel):
+class OAuth2ClientResponse(BaseModel):
      # noqa: E501
-    brand_config: Optional[JsonNode] = Field(default=None, alias="brandConfig")
-    tenant_code: Annotated[str, Field(min_length=1, strict=True)] = Field(alias="tenantCode")
-    tenant_name: Annotated[str, Field(min_length=1, strict=True)] = Field(alias="tenantName")
-    __properties: ClassVar[List[str]] = ["brandConfig", "tenantCode", "tenantName"]
-
-    @field_validator('tenant_code')
-    def tenant_code_validate_regular_expression(cls, value):
-
-        if not isinstance(value, str):
-            value = str(value)
-
-        if not re.match(r"^[a-z][a-z0-9_]{0,63}$", value):
-            raise ValueError(r"must validate the regular expression /^[a-z][a-z0-9_]{0,63}$/")
-        return value
+    access_token_ttl_seconds: Optional[StrictInt] = Field(default=None, alias="accessTokenTtlSeconds")
+    client_id: Optional[StrictStr] = Field(default=None, alias="clientId")
+    client_name: Optional[StrictStr] = Field(default=None, alias="clientName")
+    grant_types: Optional[List[StrictStr]] = Field(default=None, alias="grantTypes")
+    scopes: Optional[List[StrictStr]] = None
+    status: Optional[StrictStr] = None
+    tenant_code: Optional[StrictStr] = Field(default=None, alias="tenantCode")
+    __properties: ClassVar[List[str]] = ["accessTokenTtlSeconds", "clientId", "clientName", "grantTypes", "scopes", "status", "tenantCode"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -60,9 +52,6 @@ class CreateDevtoolsTenantRequest(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-
-        if self.brand_config:
-            _dict['brandConfig'] = self.brand_config.to_dict()
         return _dict
 
     @classmethod
@@ -75,8 +64,12 @@ class CreateDevtoolsTenantRequest(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "brandConfig": JsonNode.from_dict(obj["brandConfig"]) if obj.get("brandConfig") is not None else None,
-            "tenantCode": obj.get("tenantCode"),
-            "tenantName": obj.get("tenantName")
+            "accessTokenTtlSeconds": obj.get("accessTokenTtlSeconds"),
+            "clientId": obj.get("clientId"),
+            "clientName": obj.get("clientName"),
+            "grantTypes": obj.get("grantTypes"),
+            "scopes": obj.get("scopes"),
+            "status": obj.get("status"),
+            "tenantCode": obj.get("tenantCode")
         })
         return _obj

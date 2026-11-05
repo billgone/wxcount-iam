@@ -12,7 +12,6 @@ wxcount_iam_client/api/business_system_api_controller_api.py
 wxcount_iam_client/api/client_controller_api.py
 wxcount_iam_client/api/deprovision_report_controller_api.py
 wxcount_iam_client/api/devtools_acl_cache_controller_api.py
-wxcount_iam_client/api/devtools_identity_provision_controller_api.py
 wxcount_iam_client/api/directory_lookup_controller_api.py
 wxcount_iam_client/api/event_subscription_controller_api.py
 wxcount_iam_client/api/global_error_controller_api.py
@@ -22,6 +21,7 @@ wxcount_iam_client/api/ping_controller_api.py
 wxcount_iam_client/api/platform_admin_controller_api.py
 wxcount_iam_client/api/platform_admin_login_controller_api.py
 wxcount_iam_client/api/platform_config_controller_api.py
+wxcount_iam_client/api/platform_o_auth2_client_controller_api.py
 wxcount_iam_client/api/platform_tenant_lifecycle_controller_api.py
 wxcount_iam_client/api/position_controller_api.py
 wxcount_iam_client/api/provisioning_controller_api.py
@@ -52,12 +52,9 @@ wxcount_iam_client/models/business_status_request.py
 wxcount_iam_client/models/change_password_request.py
 wxcount_iam_client/models/client_list_response.py
 wxcount_iam_client/models/create_admin_request.py
-wxcount_iam_client/models/create_devtools_tenant_request.py
 wxcount_iam_client/models/create_provisioning_request.py
 wxcount_iam_client/models/csrf_token.py
 wxcount_iam_client/models/deprovision_report_request.py
-wxcount_iam_client/models/devtools_provision_tenant_response.py
-wxcount_iam_client/models/devtools_seed_tenant_response.py
 wxcount_iam_client/models/error_response.py
 wxcount_iam_client/models/event_subscription_request.py
 wxcount_iam_client/models/event_subscription_response.py
@@ -73,6 +70,7 @@ wxcount_iam_client/models/kb_root_bootstrap_primary_team_response.py
 wxcount_iam_client/models/member_bind_request.py
 wxcount_iam_client/models/member_response.py
 wxcount_iam_client/models/my_permissions_response.py
+wxcount_iam_client/models/o_auth2_client_response.py
 wxcount_iam_client/models/page_result_position_response.py
 wxcount_iam_client/models/page_result_user_directory_response.py
 wxcount_iam_client/models/ping_response.py
@@ -112,6 +110,7 @@ wxcount_iam_client/models/tenant_view.py
 wxcount_iam_client/models/totp_second_factor_request.py
 wxcount_iam_client/models/totp_setup_response.py
 wxcount_iam_client/models/update_user_status_request.py
+wxcount_iam_client/models/upsert_o_auth2_client_request.py
 wxcount_iam_client/models/user_directory_response.py
 wxcount_iam_client/models/user_info_response.py
 wxcount_iam_client/models/visible_categories_request.py

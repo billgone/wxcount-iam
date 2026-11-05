@@ -1,6 +1,6 @@
 #
 # Copyright (c) 2026 Yiting Qiang
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 #
 
 name: ${WXCOUNT_IAM_COMPOSE_PROJECT:-wxcount-iam}
@@ -109,7 +109,7 @@ services:
 
       WXCOUNT_IAM_JWT_SECRET: ${WXCOUNT_IAM_JWT_SECRET:-tangka-dev-jwt-secret-32bytes-minimum!!}
 
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
 
       WXCOUNT_IAM_IDP_ACCESS_TOKEN_TTL_SECONDS: ${WXCOUNT_IAM_IDP_ACCESS_TOKEN_TTL_SECONDS:-900}
 

@@ -16,6 +16,8 @@ export interface UserDirectoryResponse {
 
     id?: string;
 
+    isAdmin?: boolean;
+
     primaryEmail?: string;
 
     roles?: Array<string>;
@@ -50,6 +52,7 @@ export function UserDirectoryResponseFromJSONTyped(json: any, ignoreDiscriminato
 
         'displayName': json['displayName'] == null ? undefined : json['displayName'],
         'id': json['id'] == null ? undefined : json['id'],
+        'isAdmin': json['isAdmin'] == null ? undefined : json['isAdmin'],
         'primaryEmail': json['primaryEmail'] == null ? undefined : json['primaryEmail'],
         'roles': json['roles'] == null ? undefined : json['roles'],
         'status': json['status'] == null ? undefined : json['status'],
@@ -71,6 +74,7 @@ export function UserDirectoryResponseToJSONTyped(value?: UserDirectoryResponse |
 
         'displayName': value['displayName'],
         'id': value['id'],
+        'isAdmin': value['isAdmin'],
         'primaryEmail': value['primaryEmail'],
         'roles': value['roles'],
         'status': value['status'],

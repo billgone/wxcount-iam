@@ -326,21 +326,6 @@ components:
       - "role"
       - "username"
       type: "object"
-    CreateDevtoolsTenantRequest:
-      properties:
-        brandConfig:
-          $ref: "#/components/schemas/JsonNode"
-        tenantCode:
-          minLength: 1
-          pattern: "^[a-z][a-z0-9_]{0,63}$"
-          type: "string"
-        tenantName:
-          minLength: 1
-          type: "string"
-      required:
-      - "tenantCode"
-      - "tenantName"
-      type: "object"
     CreateProvisioningRequest:
       properties:
         payload:
@@ -388,23 +373,6 @@ components:
       required:
       - "source"
       - "status"
-      type: "object"
-    DevtoolsProvisionTenantResponse:
-      properties:
-        quotaDefaults:
-          additionalProperties:
-            type: "string"
-          type: "object"
-        requestId:
-          format: "int64"
-          type: "integer"
-        tenantCode:
-          type: "string"
-      type: "object"
-    DevtoolsSeedTenantResponse:
-      properties:
-        tenantCode:
-          type: "string"
       type: "object"
     ErrorResponse:
       properties:
@@ -638,6 +606,28 @@ components:
             type: "string"
           type: "array"
         rootTeamId:
+          type: "string"
+      type: "object"
+    OAuth2ClientResponse:
+      properties:
+        accessTokenTtlSeconds:
+          format: "int64"
+          type: "integer"
+        clientId:
+          type: "string"
+        clientName:
+          type: "string"
+        grantTypes:
+          items:
+            type: "string"
+          type: "array"
+        scopes:
+          items:
+            type: "string"
+          type: "array"
+        status:
+          type: "string"
+        tenantCode:
           type: "string"
       type: "object"
     PageResultPositionResponse:
@@ -1211,12 +1201,48 @@ components:
           - "inactive"
           type: "string"
       type: "object"
+    UpsertOAuth2ClientRequest:
+      properties:
+        accessTokenTtlSeconds:
+          format: "int64"
+          type: "integer"
+        clientId:
+          maxLength: 128
+          minLength: 0
+          type: "string"
+        clientSecret:
+          maxLength: 128
+          minLength: 0
+          type: "string"
+        grantTypes:
+          items:
+            type: "string"
+          maxItems: 2147483647
+          minItems: 1
+          type: "array"
+        scopes:
+          items:
+            type: "string"
+          maxItems: 2147483647
+          minItems: 1
+          type: "array"
+        tenantCode:
+          maxLength: 64
+          minLength: 0
+          type: "string"
+      required:
+      - "clientId"
+      - "clientSecret"
+      - "tenantCode"
+      type: "object"
     UserDirectoryResponse:
       properties:
         displayName:
           type: "string"
         id:
           type: "string"
+        isAdmin:
+          type: "boolean"
         primaryEmail:
           type: "string"
         roles:
@@ -2517,6 +2543,31 @@ paths:
           description: "No Content"
       tags:
       - "platform-admin-controller"
+  /api/platform/oauth2-clients:
+    post:
+      operationId: "upsertOAuth2Client"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertOAuth2ClientRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuth2ClientResponse"
+          description: "更新（clientId 已存在，换 secret/配置）"
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuth2ClientResponse"
+          description: "新建（clientId 此前不存在）"
+      summary: "建/更新机器流 OAuth2 client（仅 SUPER_ADMIN；201=新建，200=更新）"
+      tags:
+      - "platform-o-auth-2-client-controller"
   /api/platform/password/change:
     post:
       operationId: "changePassword"
@@ -2782,42 +2833,6 @@ paths:
           description: "OK"
       tags:
       - "devtools-acl-cache-controller"
-  /devtools/provisioning/seed-tenant:
-    post:
-      operationId: "seedTenant"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateDevtoolsTenantRequest"
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DevtoolsSeedTenantResponse"
-          description: "Created"
-      tags:
-      - "devtools-identity-provision-controller"
-  /devtools/provisioning/tenant:
-    post:
-      operationId: "provisionTenant"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateDevtoolsTenantRequest"
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DevtoolsProvisionTenantResponse"
-          description: "Created"
-      tags:
-      - "devtools-identity-provision-controller"
   /error:
     delete:
       operationId: "handleError_3"

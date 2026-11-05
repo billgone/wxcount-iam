@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.user;
 
@@ -91,6 +91,8 @@ class PersonalSpaceTakeoverTriggerTest {
     when(hatchetClientProvider.getIfAvailable()).thenReturn(null);
 
     trigger.triggerAfterCommit("42", KbPersonalSpaceTakeoverInput.Direction.TAKEOVER);
+
+    verify(hatchetClientProvider).getIfAvailable();
   }
 
   @Test
@@ -105,5 +107,7 @@ class PersonalSpaceTakeoverTriggerTest {
             new HatchetRpcException("connection refused", new RuntimeException("rpc failed")));
 
     trigger.triggerAfterCommit("42", KbPersonalSpaceTakeoverInput.Direction.TAKEOVER);
+
+    verify(triggerBuilder).run();
   }
 }

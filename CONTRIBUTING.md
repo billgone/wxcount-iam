@@ -41,7 +41,7 @@ Dependency direction: `wxcount-iam-sdk` ← `wxcount-iam-app`.
 ## Source style
 
 - Files carry the SPDX license header (`Copyright (c) 2026 Yiting Qiang` +
-  `SPDX-License-Identifier: MIT`); `mvn license:check` enforces it.
+  `SPDX-License-Identifier: MPL-2.0`); `mvn license:check` enforces it.
 - Java follows the existing formatting in each module; keep diff noise low.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:` …).
@@ -56,4 +56,10 @@ Dependency direction: `wxcount-iam-sdk` ← `wxcount-iam-app`.
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-[MIT License](LICENSE).
+[Mozilla Public License 2.0](LICENSE).
+
+In addition, all contributions are subject to the [Contributor License Agreement](CLA.md)
+(贡献者许可协议，工程草案): you retain copyright, grant the Maintainer the right to
+sublicense your contributions (including commercial dual licensing), grant a patent
+license, and the Maintainer commits to releasing contributions under the Repository's
+existing open-source license. By submitting a pull request you agree to the CLA.

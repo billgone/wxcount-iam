@@ -1,9 +1,9 @@
 [project]
 name = "wxcount-iam-client"
-version = "0.3.8"
+version = "0.3.13"
 description = "wxcount-iam management-plane Python client (openapi-generator full codegen)"
 readme = "README.md"
-license = "MIT"
+license = "MPL-2.0"
 authors = [{ name = "Yiting Qiang" }]
 requires-python = ">=3.10"
 dependencies = [

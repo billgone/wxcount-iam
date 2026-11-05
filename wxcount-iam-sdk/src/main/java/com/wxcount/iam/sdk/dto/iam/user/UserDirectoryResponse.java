@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.sdk.dto.iam.user;
 
@@ -14,7 +14,8 @@ public record UserDirectoryResponse(
     String primaryEmail,
     UserStatus status,
     List<String> roles,
-    List<TeamBrief> teams) {
+    List<TeamBrief> teams,
+    Boolean isAdmin) {
 
   public record TeamBrief(String teamId, String teamCode, Boolean isPrimary, String positionCode) {}
 }

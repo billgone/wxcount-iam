@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.entity;
 
@@ -31,7 +31,7 @@ class IamInvitationEntityTest {
   @Test
   @DisplayName("无参构造器（JPA 要求）")
   void hasNoArgConstructor() throws NoSuchMethodException {
-    IamInvitation.class.getDeclaredConstructor();
+    assertNotNull(IamInvitation.class.getDeclaredConstructor(), "JPA 要求无参构造器（缺失即实例化失败）");
   }
 
   @Test

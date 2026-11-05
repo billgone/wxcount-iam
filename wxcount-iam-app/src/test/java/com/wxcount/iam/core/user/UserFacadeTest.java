@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.user;
 
@@ -150,7 +150,8 @@ class UserFacadeTest {
                     java.util.List.of("regular_user"),
                     java.util.List.of(
                         new com.wxcount.iam.sdk.dto.iam.user.UserDirectoryResponse.TeamBrief(
-                            "10", "t10", true, "pos")))),
+                            "10", "t10", true, "pos")),
+                    false)),
             0,
             20,
             1L);

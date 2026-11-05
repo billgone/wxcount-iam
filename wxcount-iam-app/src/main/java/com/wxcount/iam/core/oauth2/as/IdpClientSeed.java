@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.oauth2.as;
 
@@ -39,7 +39,7 @@ public class IdpClientSeed {
 
   private static final String CALLBACK_PATH = "oidc/callback";
 
-  static final long DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 900;
+  public static final long DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 900;
 
   static final Duration REFRESH_TOKEN_TTL = Duration.ofDays(7);
 

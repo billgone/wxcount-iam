@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.platform.auth;
 
@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import tools.jackson.databind.JsonNode;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,7 +34,7 @@ class PasswordPolicyValidatorTest {
   @DisplayName("testValidPassword：'Abcdefgh123!@#' 通过")
   void testValidPassword() {
 
-    validator.validate("Abcdefgh123!@#", null);
+    assertDoesNotThrow(() -> validator.validate("Abcdefgh123!@#", null));
   }
 
   @Test
@@ -92,8 +93,7 @@ class PasswordPolicyValidatorTest {
   void testPasswordNotInHistory() throws Exception {
     String oldHash = passwordEncoder.encode("OldPassword123!");
     JsonNode historyJson = JacksonHelper.readTree("[\"" + oldHash + "\"]");
-
-    validator.validate("NewPassword456!", historyJson);
+    assertDoesNotThrow(() -> validator.validate("NewPassword456!", historyJson));
   }
 
   @Test

@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.acl;
 
@@ -69,14 +69,8 @@ public class AclResolveBatchService {
     Map<ChainNode, List<IamAclEntry>> entriesByNode = new HashMap<>();
     Set<String> grantRoleIds = new HashSet<>();
     for (IamAclEntry entry : subjectEntries) {
-      ChainNode node =
-          new ChainNode(
-              entry.getScopeResourceType(),
-              entry.getScopeResourceId(),
-              entry.getResourceType().name(),
-              entry.getResourceId());
-      entriesByNode.computeIfAbsent(node, k -> new ArrayList<>()).add(entry);
-      if (!Boolean.TRUE.equals(entry.getIsDenied()) && entry.getRoleId() != null) {
+      entriesByNode.computeIfAbsent(nodeOf(entry), k -> new ArrayList<>()).add(entry);
+      if (isGrant(entry)) {
         grantRoleIds.add(entry.getRoleId());
       }
     }
@@ -85,6 +79,22 @@ public class AclResolveBatchService {
     Set<String> superRoleIds =
         grantRoleIds.isEmpty() ? Set.of() : entryLookup.findSuperRoleIds(grantRoleIds);
     return new AclResolveCore.Snapshot(entriesByNode, roleCodes, superRoleIds);
+  }
+
+  private static ChainNode nodeOf(IamAclEntry entry) {
+    return new ChainNode(
+        entry.getScopeResourceType(),
+        entry.getScopeResourceId(),
+        entry.getResourceType().name(),
+        entry.getResourceId());
+  }
+
+  private static boolean isGrant(IamAclEntry entry) {
+    return !Boolean.TRUE.equals(entry.getIsDenied()) && entry.getRoleId() != null;
+  }
+
+  private static boolean isSuperGrant(IamAclEntry entry, Set<String> superRoleIds) {
+    return isGrant(entry) && superRoleIds.contains(entry.getRoleId());
   }
 
   public record OwnedChain(List<ChainNode> chain, String ownerUserId) {}
@@ -144,13 +154,61 @@ public class AclResolveBatchService {
     ChainNode rootNode =
         ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId());
     for (IamAclEntry entry : snapshot.entriesByNode().getOrDefault(rootNode, List.of())) {
-      if (!Boolean.TRUE.equals(entry.getIsDenied())
-          && entry.getRoleId() != null
-          && snapshot.superRoleIds().contains(entry.getRoleId())) {
+      if (isSuperGrant(entry, snapshot.superRoleIds())) {
         return true;
       }
     }
     return false;
+  }
+
+  public Set<String> findSuperUserIds(Map<String, Set<String>> teamIdsByUserId) {
+    if (teamIdsByUserId.isEmpty()) {
+      return Set.of();
+    }
+    Set<String> teamIds = new HashSet<>();
+    for (Set<String> ids : teamIdsByUserId.values()) {
+      teamIds.addAll(ids);
+    }
+
+    List<IamAclEntry> subjectEntries =
+        subjectEntryLookup.findEntriesByUsersAndTeams(teamIdsByUserId.keySet(), teamIds);
+    Set<String> grantRoleIds = new HashSet<>();
+    for (IamAclEntry entry : subjectEntries) {
+      if (isGrant(entry)) {
+        grantRoleIds.add(entry.getRoleId());
+      }
+    }
+
+    Set<String> superRoleIds =
+        grantRoleIds.isEmpty() ? Set.of() : entryLookup.findSuperRoleIds(grantRoleIds);
+    ChainNode rootNode =
+        ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId());
+    Set<String> superUserIds = new HashSet<>();
+    for (IamAclEntry entry : subjectEntries) {
+      if (!rootNode.equals(nodeOf(entry)) || !isSuperGrant(entry, superRoleIds)) {
+        continue;
+      }
+
+      for (Map.Entry<String, Set<String>> userEntry : teamIdsByUserId.entrySet()) {
+        if (hitsUser(entry, userEntry.getKey(), userEntry.getValue())) {
+          superUserIds.add(userEntry.getKey());
+        }
+      }
+    }
+    log.debug(
+        "[acl-super-batch] is_super batch judged users={} teamIds={} subjectEntries={} super={}",
+        teamIdsByUserId.size(),
+        teamIds.size(),
+        subjectEntries.size(),
+        superUserIds.size());
+    return superUserIds;
+  }
+
+  private static boolean hitsUser(IamAclEntry entry, String userId, Set<String> teamIds) {
+    if (entry.getSubjectType() == SubjectType.USER) {
+      return userId.equals(entry.getSubjectId());
+    }
+    return entry.getSubjectType() == SubjectType.TEAM && teamIds.contains(entry.getSubjectId());
   }
 
   public List<Set<String>> resolveViews(AclSubject currentUser, List<KbCategoryAclView> views) {

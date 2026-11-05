@@ -6,6 +6,7 @@ Name | Type
 ------------ | -------------
 `displayName` | string
 `id` | string
+`isAdmin` | boolean
 `primaryEmail` | string
 `roles` | Array&lt;string&gt;
 `status` | string
@@ -21,6 +22,7 @@ import type { UserDirectoryResponse } from '@wxcount/iam-client'
 const example = {
   "displayName": null,
   "id": null,
+  "isAdmin": null,
   "primaryEmail": null,
   "roles": null,
   "status": null,

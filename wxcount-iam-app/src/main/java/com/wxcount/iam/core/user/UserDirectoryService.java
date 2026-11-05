@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.user;
 
@@ -9,6 +9,7 @@ import com.wxcount.common.exception.ForbiddenException;
 import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.exception.SystemException;
 import com.wxcount.iam.core.acl.AclCacheService;
+import com.wxcount.iam.core.acl.AclResolveBatchService;
 import com.wxcount.iam.core.acl.ResourceType;
 import com.wxcount.iam.core.acl.SubjectType;
 import com.wxcount.iam.core.entity.IamAccount;
@@ -31,11 +32,14 @@ import java.security.SecureRandom;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -56,6 +60,7 @@ public class UserDirectoryService {
   private final IamAclEntryRepository aclEntryRepo;
   private final PersonalSpaceTakeoverTrigger personalSpaceTakeoverTrigger;
   private final AclCacheService aclCacheService;
+  private final AclResolveBatchService aclResolveBatchService;
   private final com.wxcount.framework.tenant.TenantContext tenantContext;
   private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -66,6 +71,7 @@ public class UserDirectoryService {
       IamAclEntryRepository aclEntryRepo,
       PersonalSpaceTakeoverTrigger personalSpaceTakeoverTrigger,
       AclCacheService aclCacheService,
+      AclResolveBatchService aclResolveBatchService,
       com.wxcount.framework.tenant.TenantContext tenantContext) {
     this.userRepo = userRepo;
     this.accountRepo = accountRepo;
@@ -73,34 +79,44 @@ public class UserDirectoryService {
     this.aclEntryRepo = aclEntryRepo;
     this.personalSpaceTakeoverTrigger = personalSpaceTakeoverTrigger;
     this.aclCacheService = aclCacheService;
+    this.aclResolveBatchService = aclResolveBatchService;
     this.tenantContext = tenantContext;
   }
 
   public Page<UserDirectoryResponse> list(String keyword, UserStatus status, Pageable pageable) {
-    return userRepo
-        .search(tenantContext.getCurrentTenantCode(), keyword, status, pageable)
-        .map(this::toResponse);
+    Page<IamUser> page =
+        userRepo.search(
+            tenantContext.getCurrentTenantCode(),
+            keyword,
+
+            status == null ? null : status.wireValue(),
+            pageable);
+    return new PageImpl<>(
+        toResponses(page.getContent()), page.getPageable(), page.getTotalElements());
   }
 
   public UserDirectoryResponse get(String id) {
-    return toResponse(findUserOrThrow(id));
+    IamUser user = findUserOrThrow(id);
+    List<IamUserTeam> memberships =
+        userTeamRepo.findByTenantIdAndUserId(user.getTenantId(), user.getId());
+    return toResponse(user, memberships, isSuperUser(user.getId(), teamIdsOf(memberships)));
   }
 
   public List<UserDirectoryResponse> findAllByIdInTenant(String tenantId, List<String> ids) {
     if (ids == null || ids.isEmpty()) {
       return List.of();
     }
-    return userRepo.findByTenantIdAndIdIn(tenantId, ids).stream()
-        .sorted(Comparator.comparing(IamUser::getId))
-        .map(this::toResponse)
-        .toList();
+    return toResponses(
+        userRepo.findByTenantIdAndIdIn(tenantId, ids).stream()
+            .sorted(Comparator.comparing(IamUser::getId))
+            .toList());
   }
 
   public List<UserDirectoryResponse> findAllByTenant(String tenantId) {
-    return userRepo.findByTenantId(tenantId).stream()
-        .sorted(Comparator.comparing(IamUser::getId))
-        .map(this::toResponse)
-        .toList();
+    return toResponses(
+        userRepo.findByTenantId(tenantId).stream()
+            .sorted(Comparator.comparing(IamUser::getId))
+            .toList());
   }
 
   public StatusUpdate updateStatus(String id, UserStatus status) {
@@ -237,9 +253,10 @@ public class UserDirectoryService {
             () -> new NotFoundException(IamErrorCode.USER_NOT_FOUND, "User not found: " + id));
   }
 
-  private UserDirectoryResponse toResponse(IamUser user) {
+  private UserDirectoryResponse toResponse(
+      IamUser user, List<IamUserTeam> memberships, boolean isAdmin) {
     List<TeamBrief> teams =
-        userTeamRepo.findByTenantIdAndUserId(user.getTenantId(), user.getId()).stream()
+        memberships.stream()
             .map(
                 ut ->
                     new TeamBrief(
@@ -255,7 +272,46 @@ public class UserDirectoryService {
         user.getPrimaryEmail(),
         user.getStatus(),
         List.of(),
-        teams);
+        teams,
+        isAdmin);
+  }
+
+  @SuppressWarnings("PMD.UseConcurrentHashMap")
+  private List<UserDirectoryResponse> toResponses(List<IamUser> users) {
+    if (users.isEmpty()) {
+      return List.of();
+    }
+    Map<String, List<IamUserTeam>> membershipsByUserId = new HashMap<>();
+    for (IamUser user : users) {
+      membershipsByUserId.put(
+          user.getId(), userTeamRepo.findByTenantIdAndUserId(user.getTenantId(), user.getId()));
+    }
+    Map<String, Set<String>> teamIdsByUserId = new HashMap<>();
+    for (Map.Entry<String, List<IamUserTeam>> e : membershipsByUserId.entrySet()) {
+      teamIdsByUserId.put(e.getKey(), teamIdsOf(e.getValue()));
+    }
+    Set<String> superUserIds = aclResolveBatchService.findSuperUserIds(teamIdsByUserId);
+    List<UserDirectoryResponse> result = new ArrayList<>(users.size());
+    for (IamUser user : users) {
+      result.add(
+          toResponse(
+              user,
+              membershipsByUserId.getOrDefault(user.getId(), List.of()),
+              superUserIds.contains(user.getId())));
+    }
+    return result;
+  }
+
+  private boolean isSuperUser(String userId, Set<String> teamIds) {
+    return aclResolveBatchService.findSuperUserIds(Map.of(userId, teamIds)).contains(userId);
+  }
+
+  private static Set<String> teamIdsOf(List<IamUserTeam> memberships) {
+    Set<String> teamIds = new HashSet<>();
+    for (IamUserTeam membership : memberships) {
+      teamIds.add(membership.getTeam().getId());
+    }
+    return teamIds;
   }
 
   private static String generateTempPassword(int length) {

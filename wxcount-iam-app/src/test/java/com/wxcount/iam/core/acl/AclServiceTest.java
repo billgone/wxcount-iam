@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.acl;
 
@@ -806,6 +806,8 @@ class AclServiceTest {
         .thenReturn(Set.of(PermissionCode.IAM_USER_MANAGE.name()));
 
     aclService.requireAdmin(caller, target);
+
+    verify(aclResolver).resolve(eq(caller), any(), eq(null));
   }
 
   @Test
@@ -825,6 +827,9 @@ class AclServiceTest {
         .thenReturn(Set.of(PermissionCode.IAM_ROLE_MANAGE.name()));
 
     aclService.requireRoleManage(caller, "500");
+
+    verify(roleRepository).findById("500");
+    verify(aclResolver).resolve(eq(caller), any(), eq(null));
   }
 
   @Test

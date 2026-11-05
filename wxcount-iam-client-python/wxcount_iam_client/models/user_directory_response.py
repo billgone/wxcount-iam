@@ -5,7 +5,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from wxcount_iam_client.models.team_brief import TeamBrief
 from typing import Optional, Set
@@ -16,12 +16,13 @@ class UserDirectoryResponse(BaseModel):
      # noqa: E501
     display_name: Optional[StrictStr] = Field(default=None, alias="displayName")
     id: Optional[StrictStr] = None
+    is_admin: Optional[StrictBool] = Field(default=None, alias="isAdmin")
     primary_email: Optional[StrictStr] = Field(default=None, alias="primaryEmail")
     roles: Optional[List[StrictStr]] = None
     status: Optional[StrictStr] = None
     teams: Optional[List[TeamBrief]] = None
     username: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["displayName", "id", "primaryEmail", "roles", "status", "teams", "username"]
+    __properties: ClassVar[List[str]] = ["displayName", "id", "isAdmin", "primaryEmail", "roles", "status", "teams", "username"]
 
     @field_validator('status')
     def status_validate_enum(cls, value):
@@ -84,6 +85,7 @@ class UserDirectoryResponse(BaseModel):
         _obj = cls.model_validate({
             "displayName": obj.get("displayName"),
             "id": obj.get("id"),
+            "isAdmin": obj.get("isAdmin"),
             "primaryEmail": obj.get("primaryEmail"),
             "roles": obj.get("roles"),
             "status": obj.get("status"),

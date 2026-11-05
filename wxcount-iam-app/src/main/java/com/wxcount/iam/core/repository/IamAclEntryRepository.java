@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.repository;
 
@@ -22,6 +22,15 @@ public interface IamAclEntryRepository extends JpaRepository<IamAclEntry, String
 
   List<IamAclEntry> findByTenantIdAndSubjectTypeAndSubjectId(
       String tenantId, SubjectType subjectType, String subjectId);
+
+  @Query(
+      "SELECT e FROM IamAclEntry e WHERE e.tenantId = :tenantId "
+          + "AND e.subjectType IN :subjectTypes AND e.subjectId IN :subjectIds "
+          + "AND e.deletedAt IS NULL")
+  List<IamAclEntry> findByTenantIdAndSubjectTypesAndSubjectIds(
+      @Param("tenantId") String tenantId,
+      @Param("subjectTypes") Collection<SubjectType> subjectTypes,
+      @Param("subjectIds") Collection<String> subjectIds);
 
   List<IamAclEntry> findByTenantIdAndResourceTypeAndResourceId(
       String tenantId, ResourceType resourceType, String resourceId);

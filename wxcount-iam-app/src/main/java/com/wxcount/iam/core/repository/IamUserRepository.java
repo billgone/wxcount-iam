@@ -1,11 +1,10 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.repository;
 
 import com.wxcount.iam.core.entity.IamUser;
-import com.wxcount.iam.sdk.enums.UserStatus;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -49,15 +48,27 @@ public interface IamUserRepository extends JpaRepository<IamUser, String> {
       @Param("tenantId") String tenantId, @Param("ownerTeamId") String ownerTeamId);
 
   @Query(
-      "SELECT u FROM IamUser u "
-          + "WHERE (COALESCE(:keyword, '') = '' "
-          + "  OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) "
-          + "  OR LOWER(COALESCE(u.primaryEmail, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
-          + "AND (:status IS NULL OR u.status = :status) "
-          + "AND u.tenantId = :tenantId")
+      value =
+          "SELECT u.* FROM iam_user u "
+              + "WHERE u.deleted_at IS NULL "
+              + "AND (COALESCE(:keyword, '') = '' "
+              + "  OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) "
+              + "  OR LOWER(COALESCE(u.primary_email, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
+              + "AND (:status IS NULL OR u.status = :status) "
+              + "AND u.tenant_id = :tenantId "
+              + "ORDER BY u.id COLLATE \"C\"",
+      countQuery =
+          "SELECT count(*) FROM iam_user u "
+              + "WHERE u.deleted_at IS NULL "
+              + "AND (COALESCE(:keyword, '') = '' "
+              + "  OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) "
+              + "  OR LOWER(COALESCE(u.primary_email, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
+              + "AND (:status IS NULL OR u.status = :status) "
+              + "AND u.tenant_id = :tenantId",
+      nativeQuery = true)
   Page<IamUser> search(
       @Param("tenantId") String tenantId,
       @Param("keyword") String keyword,
-      @Param("status") UserStatus status,
+      @Param("status") String status,
       Pageable pageable);
 }

@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.user;
 
@@ -11,6 +11,7 @@ import com.wxcount.iam.core.acl.ResourceType;
 import com.wxcount.iam.core.acl.SubjectType;
 import com.wxcount.iam.core.entity.IamAccount;
 import com.wxcount.iam.core.entity.IamAclEntry;
+import com.wxcount.iam.core.entity.IamTeam;
 import com.wxcount.iam.core.entity.IamUser;
 import com.wxcount.iam.core.entity.IamUserTeam;
 import com.wxcount.iam.core.repository.IamAccountRepository;
@@ -21,7 +22,9 @@ import com.wxcount.iam.sdk.enums.AccountStatus;
 import com.wxcount.iam.sdk.enums.UserStatus;
 import com.wxcount.iam.sdk.error.IamErrorCode;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +41,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -49,6 +53,7 @@ class UserDirectoryServiceTest {
   private IamUserTeamRepository userTeamRepo;
   private IamAclEntryRepository aclEntryRepo;
   private com.wxcount.iam.core.acl.AclCacheService aclCacheService;
+  private com.wxcount.iam.core.acl.AclResolveBatchService aclResolveBatchService;
   private TenantContext tenantContext;
   private PersonalSpaceTakeoverTrigger personalSpaceTakeoverTrigger;
   private UserDirectoryService service;
@@ -61,6 +66,7 @@ class UserDirectoryServiceTest {
     aclEntryRepo = mock(IamAclEntryRepository.class);
     personalSpaceTakeoverTrigger = mock(PersonalSpaceTakeoverTrigger.class);
     aclCacheService = mock(com.wxcount.iam.core.acl.AclCacheService.class);
+    aclResolveBatchService = mock(com.wxcount.iam.core.acl.AclResolveBatchService.class);
     tenantContext = mock(TenantContext.class);
     when(tenantContext.getCurrentTenantCode()).thenReturn("t");
     service =
@@ -71,6 +77,7 @@ class UserDirectoryServiceTest {
             aclEntryRepo,
             personalSpaceTakeoverTrigger,
             aclCacheService,
+            aclResolveBatchService,
             tenantContext);
 
     ((ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(UserDirectoryService.class))
@@ -89,6 +96,7 @@ class UserDirectoryServiceTest {
     IamUser user = user("10", "u1", "active");
     when(userRepo.findById("10")).thenReturn(Optional.of(user));
     when(userTeamRepo.findByTenantIdAndUserId("t", "10")).thenReturn(List.of());
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of());
 
     var result = service.get("10");
     assertEquals("10", result.id());
@@ -179,11 +187,101 @@ class UserDirectoryServiceTest {
     when(userTeamRepo.findByTenantIdAndUserId(any(), any())).thenReturn(List.of());
     when(userRepo.search(any(), any(), any(), any()))
         .thenReturn(new PageImpl<>(List.of(user("10", "u1", "active"))));
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of());
 
     var page = service.list(null, null, PageRequest.of(0, 20));
 
     assertEquals(1, page.getContent().size());
     assertEquals("u1", page.getContent().get(0).username());
+  }
+
+  @Test
+  @DisplayName("list：本页含 is_super 用户 → 该行 isAdmin=true")
+  void list_isAdminTrueForSuperUser() {
+    when(userTeamRepo.findByTenantIdAndUserId(any(), any())).thenReturn(List.of());
+    when(userRepo.search(any(), any(), any(), any()))
+        .thenReturn(
+            new PageImpl<>(
+                List.of(user("10", "admin", "active"), user("11", "regular", "active"))));
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of("10"));
+
+    var page = service.list(null, null, PageRequest.of(0, 20));
+
+    assertEquals(Boolean.TRUE, page.getContent().get(0).isAdmin(), "持 is_super 的用户行 isAdmin=true");
+    assertEquals(Boolean.FALSE, page.getContent().get(1).isAdmin(), "普通用户行 isAdmin=false");
+  }
+
+  @Test
+  @DisplayName("list：本页无 is_super 用户 → 全部 isAdmin=false")
+  void list_isAdminFalseForRegularUsers() {
+    when(userTeamRepo.findByTenantIdAndUserId(any(), any())).thenReturn(List.of());
+    when(userRepo.search(any(), any(), any(), any()))
+        .thenReturn(new PageImpl<>(List.of(user("11", "regular", "active"))));
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of());
+
+    var page = service.list(null, null, PageRequest.of(0, 20));
+
+    assertEquals(Boolean.FALSE, page.getContent().get(0).isAdmin());
+  }
+
+  @Test
+  @DisplayName("list：TEAM 传递的 is_super（用户所属 team 持 grant）→ isAdmin=true")
+  void list_isAdminTrueViaTeamMediatedGrant() {
+    when(userTeamRepo.findByTenantIdAndUserId(any(), any())).thenReturn(List.of());
+    when(userRepo.search(any(), any(), any(), any()))
+        .thenReturn(new PageImpl<>(List.of(user("11", "team-admin", "active"))));
+
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of("11"));
+
+    var page = service.list(null, null, PageRequest.of(0, 20));
+
+    assertEquals(Boolean.TRUE, page.getContent().get(0).isAdmin());
+  }
+
+  @Test
+  @DisplayName("list：传给 acl 的 teamIds 来自 userTeamRepo（已在查的成员关系，零额外查询）")
+  void list_passesTeamIdsFromUserTeamRepo() {
+    IamUserTeam membership = new IamUserTeam();
+    IamTeam team = new IamTeam();
+    team.setId("55");
+    membership.setTeam(team);
+    when(userTeamRepo.findByTenantIdAndUserId("t", "10")).thenReturn(List.of(membership));
+    when(userRepo.search(any(), any(), any(), any()))
+        .thenReturn(new PageImpl<>(List.of(user("10", "u1", "active"))));
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of());
+
+    service.list(null, null, PageRequest.of(0, 20));
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<Map<String, Set<String>>> captor = ArgumentCaptor.forClass(Map.class);
+    verify(aclResolveBatchService).findSuperUserIds(captor.capture());
+    assertEquals(Set.of("55"), captor.getValue().get("10"), "teamIds 应由 userTeamRepo 成员关系装配");
+
+    verify(userTeamRepo, times(1)).findByTenantIdAndUserId("t", "10");
+  }
+
+  @Test
+  @DisplayName("list：空页 → 不调 acl 批量判定（短路）")
+  void list_emptyPage_noAclQuery() {
+    when(userRepo.search(any(), any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+
+    var page = service.list(null, null, PageRequest.of(0, 20));
+
+    assertTrue(page.getContent().isEmpty());
+    verifyNoInteractions(aclResolveBatchService);
+  }
+
+  @Test
+  @DisplayName("get：单查也填 isAdmin（持 is_super → true）")
+  void get_isAdminFilled() {
+    IamUser user = user("10", "admin", "active");
+    when(userRepo.findById("10")).thenReturn(Optional.of(user));
+    when(userTeamRepo.findByTenantIdAndUserId("t", "10")).thenReturn(List.of());
+    when(aclResolveBatchService.findSuperUserIds(any())).thenReturn(Set.of("10"));
+
+    var result = service.get("10");
+
+    assertEquals(Boolean.TRUE, result.isAdmin(), "详情路径同样要填 isAdmin");
   }
 
   @Test

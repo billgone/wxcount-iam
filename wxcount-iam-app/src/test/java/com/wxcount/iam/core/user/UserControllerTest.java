@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Yiting Qiang
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MPL-2.0
  */
 package com.wxcount.iam.core.user;
 
@@ -177,7 +177,14 @@ class UserControllerTest {
     PageQuery query = new PageQuery(1, 10);
     UserDirectoryResponse user =
         new UserDirectoryResponse(
-            "1", "john", "John Doe", "john@example.com", UserStatus.ACTIVE, List.of(), List.of());
+            "1",
+            "john",
+            "John Doe",
+            "john@example.com",
+            UserStatus.ACTIVE,
+            List.of(),
+            List.of(),
+            false);
     PageResult<UserDirectoryResponse> expected = new PageResult<>(List.of(user), 1, 10, 1);
     when(userApi.listUsers(null, null, query)).thenReturn(expected);
 
@@ -192,7 +199,14 @@ class UserControllerTest {
   void getUser_delegates() {
     UserDirectoryResponse expected =
         new UserDirectoryResponse(
-            "1", "john", "John Doe", "john@example.com", UserStatus.ACTIVE, List.of(), List.of());
+            "1",
+            "john",
+            "John Doe",
+            "john@example.com",
+            UserStatus.ACTIVE,
+            List.of(),
+            List.of(),
+            false);
     when(userApi.getUser(eq("1"))).thenReturn(expected);
 
     UserDirectoryResponse result = controller.getUser("1");
