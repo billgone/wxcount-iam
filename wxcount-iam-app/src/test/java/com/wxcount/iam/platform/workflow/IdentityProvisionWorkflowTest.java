@@ -42,8 +42,8 @@ import static org.mockito.Mockito.when;
 
 class IdentityProvisionWorkflowTest {
 
-  private static final String TENANT_CODE = "guolian";
-  private static final String TENANT_NAME = "国联";
+  private static final String TENANT_CODE = "yuncui";
+  private static final String TENANT_NAME = "云催";
   private static final Long REQUEST_ID = 42L;
 
   private final PojoStructMapper mapper = new PojoStructMapper();

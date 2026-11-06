@@ -37,18 +37,18 @@ class JpaTenantAccessorTest {
   @Test
   @DisplayName("findActiveTenants: 返回活跃租户（身份 + 五件套合并）列表")
   void findActiveTenants_returnsActiveTenants() {
-    PltTenant t1 = createTenant("guolian", "Guolian");
+    PltTenant t1 = createTenant("yuncui", "Yuncui");
     PltTenant t2 = createTenant("another", "Another");
     when(pltTenantRepository.findByStatus("active")).thenReturn(List.of(t1, t2));
     when(infraLocationRepository.findAll())
         .thenReturn(
-            List.of(createInfra("guolian", "ht1", "tok1"), createInfra("another", "ht2", "tok2")));
+            List.of(createInfra("yuncui", "ht1", "tok1"), createInfra("another", "ht2", "tok2")));
 
     List<TenantAccessor.TenantInfo> result = accessor.findActiveTenants();
 
     assertEquals(2, result.size());
-    assertEquals("guolian", result.get(0).code());
-    assertEquals("Guolian", result.get(0).name());
+    assertEquals("yuncui", result.get(0).code());
+    assertEquals("Yuncui", result.get(0).name());
     assertEquals("ht1", result.get(0).hatchetTenantId());
     assertEquals("tok1", result.get(0).hatchetToken());
     assertEquals("another", result.get(1).code());
@@ -82,15 +82,15 @@ class JpaTenantAccessorTest {
   @Test
   @DisplayName("findByCode: 存在（含五件套行）→ 返回 TenantInfo")
   void findByCode_found() {
-    when(pltTenantRepository.findByCode("guolian"))
-        .thenReturn(Optional.of(createTenant("guolian", "Guolian")));
-    when(infraLocationRepository.findById("guolian"))
-        .thenReturn(Optional.of(createInfra("guolian", "ht1", "tok1")));
+    when(pltTenantRepository.findByCode("yuncui"))
+        .thenReturn(Optional.of(createTenant("yuncui", "Yuncui")));
+    when(infraLocationRepository.findById("yuncui"))
+        .thenReturn(Optional.of(createInfra("yuncui", "ht1", "tok1")));
 
-    Optional<TenantAccessor.TenantInfo> result = accessor.findByCode("guolian");
+    Optional<TenantAccessor.TenantInfo> result = accessor.findByCode("yuncui");
 
     assertTrue(result.isPresent());
-    assertEquals("guolian", result.get().code());
+    assertEquals("yuncui", result.get().code());
     assertEquals("ht1", result.get().hatchetTenantId());
     assertEquals("tok1", result.get().hatchetToken());
   }
@@ -98,11 +98,11 @@ class JpaTenantAccessorTest {
   @Test
   @DisplayName("findByCode: 五件套行缺失 → uuid/token 为 null（消费方按 missing-token fail-fast）")
   void findByCode_withoutInfraRow_nullCredentials() {
-    when(pltTenantRepository.findByCode("guolian"))
-        .thenReturn(Optional.of(createTenant("guolian", "Guolian")));
-    when(infraLocationRepository.findById("guolian")).thenReturn(Optional.empty());
+    when(pltTenantRepository.findByCode("yuncui"))
+        .thenReturn(Optional.of(createTenant("yuncui", "Yuncui")));
+    when(infraLocationRepository.findById("yuncui")).thenReturn(Optional.empty());
 
-    Optional<TenantAccessor.TenantInfo> result = accessor.findByCode("guolian");
+    Optional<TenantAccessor.TenantInfo> result = accessor.findByCode("yuncui");
 
     assertTrue(result.isPresent());
     assertNull(result.get().hatchetTenantId());
@@ -122,12 +122,12 @@ class JpaTenantAccessorTest {
   @Test
   @DisplayName("updateHatchetCredentials: 成功 → 更新 tangka_infra_location 两列并保存")
   void updateHatchetCredentials_success() {
-    TangkaInfraLocation infra = createInfra("guolian", null, null);
-    when(pltTenantRepository.findByCode("guolian"))
-        .thenReturn(Optional.of(createTenant("guolian", "Guolian")));
-    when(infraLocationRepository.findById("guolian")).thenReturn(Optional.of(infra));
+    TangkaInfraLocation infra = createInfra("yuncui", null, null);
+    when(pltTenantRepository.findByCode("yuncui"))
+        .thenReturn(Optional.of(createTenant("yuncui", "Yuncui")));
+    when(infraLocationRepository.findById("yuncui")).thenReturn(Optional.of(infra));
 
-    accessor.updateHatchetCredentials("guolian", "new-ht-id", "new-token");
+    accessor.updateHatchetCredentials("yuncui", "new-ht-id", "new-token");
 
     assertEquals("new-ht-id", infra.getHatchetTenantId());
     assertEquals("new-token", infra.getHatchetToken());
@@ -150,14 +150,14 @@ class JpaTenantAccessorTest {
   @Test
   @DisplayName("updateHatchetCredentials: 五件套行缺失（provision 未完成）→ IllegalArgumentException")
   void updateHatchetCredentials_infraRowMissing() {
-    when(pltTenantRepository.findByCode("guolian"))
-        .thenReturn(Optional.of(createTenant("guolian", "Guolian")));
-    when(infraLocationRepository.findById("guolian")).thenReturn(Optional.empty());
+    when(pltTenantRepository.findByCode("yuncui"))
+        .thenReturn(Optional.of(createTenant("yuncui", "Yuncui")));
+    when(infraLocationRepository.findById("yuncui")).thenReturn(Optional.empty());
 
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> accessor.updateHatchetCredentials("guolian", "ht", "tok"));
+            () -> accessor.updateHatchetCredentials("yuncui", "ht", "tok"));
     assertTrue(ex.getMessage().contains("tangka_infra_location"));
     verify(infraLocationRepository, never()).save(any());
   }

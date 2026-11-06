@@ -35,7 +35,7 @@ class AclCallerResolverTest {
 
   private static final String USER_ID = "101";
   private static final String CLIENT_PK = "301";
-  private static final String CLIENT_ID = "guolian.dev-client";
+  private static final String CLIENT_ID = "yuncui.dev-client";
 
   @Mock private UserTeamLookup userTeamLookup;
   @Mock private IamOauth2ClientRepository oauth2ClientRepository;

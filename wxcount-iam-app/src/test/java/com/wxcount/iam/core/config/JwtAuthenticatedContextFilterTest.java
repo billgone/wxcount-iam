@@ -115,17 +115,17 @@ class JwtAuthenticatedContextFilterTest {
   @Test
   @DisplayName("有 JWT 且 tenant 匹配时调用 userFacade.newUserContext 并设置上下文")
   void with_jwt_calls_facade_and_sets_context() throws Exception {
-    setSecurityContext("123", "guolian");
-    stubResolvedTenant("guolian");
+    setSecurityContext("123", "yuncui");
+    stubResolvedTenant("yuncui");
 
-    IamUserContext mockCtx = new IamUserContext("guolian", "123");
-    when(userFacade.newUserContext(eq("123"), eq("guolian"))).thenReturn(mockCtx);
+    IamUserContext mockCtx = new IamUserContext("yuncui", "123");
+    when(userFacade.newUserContext(eq("123"), eq("yuncui"))).thenReturn(mockCtx);
 
     doAnswer(
             invocation -> {
               IamUserContext ctx = IamUserContext.get();
               assertNotNull(ctx);
-              assertEquals("guolian", ctx.getTenantCode());
+              assertEquals("yuncui", ctx.getTenantCode());
               assertEquals("123", ctx.getUserId());
               return null;
             })
@@ -134,17 +134,17 @@ class JwtAuthenticatedContextFilterTest {
 
     filter.doFilterInternal(request, response, filterChain);
 
-    verify(userFacade).newUserContext("123", "guolian");
+    verify(userFacade).newUserContext("123", "yuncui");
   }
 
   @Test
   @DisplayName("finally 块清理 context")
   void finally_clears_context() throws Exception {
-    setSecurityContext("456", "minsheng");
-    stubResolvedTenant("minsheng");
+    setSecurityContext("456", "remindit");
+    stubResolvedTenant("remindit");
 
-    IamUserContext mockCtx = new IamUserContext("minsheng", "456");
-    when(userFacade.newUserContext("456", "minsheng")).thenReturn(mockCtx);
+    IamUserContext mockCtx = new IamUserContext("remindit", "456");
+    when(userFacade.newUserContext("456", "remindit")).thenReturn(mockCtx);
 
     filter.doFilterInternal(request, response, filterChain);
 
@@ -154,15 +154,15 @@ class JwtAuthenticatedContextFilterTest {
   @Test
   @DisplayName("DEBUG 日志启用时执行 log.debug(L58 true 分支)")
   void with_jwt_debug_log_enabled() throws Exception {
-    setSecurityContext("789", "guolian");
-    stubResolvedTenant("guolian");
+    setSecurityContext("789", "yuncui");
+    stubResolvedTenant("yuncui");
 
     var originalLevel = enableDebugLogging();
     try {
-      IamUserContext mockCtx = new IamUserContext("guolian", "789");
-      when(userFacade.newUserContext("789", "guolian")).thenReturn(mockCtx);
+      IamUserContext mockCtx = new IamUserContext("yuncui", "789");
+      when(userFacade.newUserContext("789", "yuncui")).thenReturn(mockCtx);
       filter.doFilterInternal(request, response, filterChain);
-      verify(userFacade).newUserContext("789", "guolian");
+      verify(userFacade).newUserContext("789", "yuncui");
     } finally {
       restoreLogging(originalLevel);
     }
@@ -171,9 +171,9 @@ class JwtAuthenticatedContextFilterTest {
   @Test
   @DisplayName("JWT tenant 与请求 tenant 不一致（跨租户）→ 403 response + 终止 chain")
   void cross_tenant_mismatch_returns_403() throws Exception {
-    setSecurityContext("123", "guolian");
+    setSecurityContext("123", "yuncui");
 
-    stubResolvedTenant("minsheng");
+    stubResolvedTenant("remindit");
 
     filter.doFilterInternal(request, response, filterChain);
 
@@ -185,7 +185,7 @@ class JwtAuthenticatedContextFilterTest {
   @Test
   @DisplayName("TenantContext 未解析（excluded 路径）→ 跳过守卫，正常放行")
   void excluded_path_tenant_not_set_skips_guard() throws Exception {
-    setSecurityContext("123", "guolian");
+    setSecurityContext("123", "yuncui");
 
     when(tenantContext.getCurrentTenantCode())
         .thenThrow(new TenantContextNotSetException(TenantErrorCode.CONTEXT_NOT_SET));
@@ -198,7 +198,7 @@ class JwtAuthenticatedContextFilterTest {
   @Test
   @DisplayName("excluded 路径 + DEBUG 启用 → jwt.skipContext 日志分支（log.debug true 分支覆盖）")
   void excluded_path_debug_log_enabled() throws Exception {
-    setSecurityContext("123", "guolian");
+    setSecurityContext("123", "yuncui");
     when(tenantContext.getCurrentTenantCode())
         .thenThrow(new TenantContextNotSetException(TenantErrorCode.CONTEXT_NOT_SET));
 
@@ -217,7 +217,7 @@ class JwtAuthenticatedContextFilterTest {
   void blank_tenant_claim_bypasses_guard() throws Exception {
     setSecurityContext("123", "");
 
-    stubResolvedTenant("guolian");
+    stubResolvedTenant("yuncui");
 
     IamUserContext mockCtx = new IamUserContext("", "123");
     when(userFacade.newUserContext("123", "")).thenReturn(mockCtx);
@@ -233,7 +233,7 @@ class JwtAuthenticatedContextFilterTest {
   @DisplayName("JWT tenant claim 缺失（null）→ 同 blank 语义（匿名），守卫放行不设租户守卫")
   void missing_tenant_claim_bypasses_guard() throws Exception {
     setAuthenticationWithJwt(buildJwt("123", null, false));
-    stubResolvedTenant("guolian");
+    stubResolvedTenant("yuncui");
 
     IamUserContext mockCtx = new IamUserContext(null, "123");
     when(userFacade.newUserContext("123", null)).thenReturn(mockCtx);
@@ -249,8 +249,8 @@ class JwtAuthenticatedContextFilterTest {
   @DisplayName(
       "无 user_id claim（client_credentials）+ DEBUG 启用 → jwt.noUserId 日志分支，不设 IamUserContext")
   void client_credentials_no_user_id_debug_log() throws Exception {
-    setAuthenticationWithJwt(buildJwt(null, "guolian", true));
-    stubResolvedTenant("guolian");
+    setAuthenticationWithJwt(buildJwt(null, "yuncui", true));
+    stubResolvedTenant("yuncui");
 
     var originalLevel = enableDebugLogging();
     try {

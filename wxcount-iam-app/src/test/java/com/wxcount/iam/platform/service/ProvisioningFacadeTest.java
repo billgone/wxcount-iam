@@ -38,17 +38,17 @@ class ProvisioningFacadeTest {
     expected.setId(1L);
     expected.setStatus(Status.PENDING);
     when(provisioningService.createProvisioningRequest(
-            1L, "guolian", "Guolian", RequestType.CREATE_TENANT, payload))
+            1L, "yuncui", "Yuncui", RequestType.CREATE_TENANT, payload))
         .thenReturn(expected);
 
     PltProvisioningRequest result =
         facade.createProvisioningRequest(
-            1L, "guolian", "Guolian", RequestType.CREATE_TENANT, payload);
+            1L, "yuncui", "Yuncui", RequestType.CREATE_TENANT, payload);
 
     assertSame(expected, result);
     assertEquals(Status.PENDING, result.getStatus());
     verify(provisioningService)
-        .createProvisioningRequest(1L, "guolian", "Guolian", RequestType.CREATE_TENANT, payload);
+        .createProvisioningRequest(1L, "yuncui", "Yuncui", RequestType.CREATE_TENANT, payload);
   }
 
   @Test

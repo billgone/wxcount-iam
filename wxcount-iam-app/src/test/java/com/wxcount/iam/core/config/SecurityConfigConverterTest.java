@@ -27,7 +27,7 @@ class SecurityConfigConverterTest {
             .header("alg", "HS256")
             .claim("sub", "1")
             .claim("user_id", 1L)
-            .claim("tenant_code", "guolian")
+            .claim("tenant_code", "yuncui")
             .build();
 
     AbstractAuthenticationToken auth = converter.convert(jwt);

@@ -98,7 +98,7 @@ class ProvisioningControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"","tenantName":"Yuncui","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -114,7 +114,7 @@ class ProvisioningControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"Guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"Yuncui","tenantName":"Yuncui","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -157,7 +157,7 @@ class ProvisioningControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"guolian","tenantName":"","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"yuncui","tenantName":"","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -173,7 +173,7 @@ class ProvisioningControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"guolian","tenantName":"Guolian"}
+                    {"tenantCode":"yuncui","tenantName":"Yuncui"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -184,7 +184,7 @@ class ProvisioningControllerTest {
   void create_success_returns201() throws Exception {
     PltProvisioningRequest request = new PltProvisioningRequest();
     request.setId(1L);
-    request.setTenantCode("guolian");
+    request.setTenantCode("yuncui");
     request.setRequestType(RequestType.CREATE_TENANT);
     request.setStatus(Status.PENDING);
     request.setRequestedByAdminId(5L);
@@ -199,7 +199,7 @@ class ProvisioningControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"yuncui","tenantName":"Yuncui","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.id").value(1));
@@ -216,7 +216,7 @@ class ProvisioningControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"guolian","tenantName":"Guolian","requestType":"CREATE_TENANT"}
+                    {"tenantCode":"yuncui","tenantName":"Yuncui","requestType":"CREATE_TENANT"}
                     """))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("PLT-5037"));

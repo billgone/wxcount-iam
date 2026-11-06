@@ -67,7 +67,7 @@ class UserControllerTest {
   void register_201() throws Exception {
     when(userApi.register(any(RegisterRequest.class)))
         .thenReturn(
-            new RegisterResponse("1", "guolian", "testuser", "test@x.com", java.util.List.of()));
+            new RegisterResponse("1", "yuncui", "testuser", "test@x.com", java.util.List.of()));
 
     mockMvc
         .perform(
@@ -75,7 +75,7 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"email":"test@x.com","password":"Pass1234","tenantCode":"guolian"}
+                    {"email":"test@x.com","password":"Pass1234","tenantCode":"yuncui"}
                     """))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.userId").value(1));
@@ -106,7 +106,7 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"guolian","password":"password123","username":"u1"}
+                    {"tenantCode":"yuncui","password":"password123","username":"u1"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));
@@ -121,7 +121,7 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"tenantCode":"guolian","token":"abc123","password":"short"}
+                    {"tenantCode":"yuncui","token":"abc123","password":"short"}
                     """))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("WXCOUNT-4000"));

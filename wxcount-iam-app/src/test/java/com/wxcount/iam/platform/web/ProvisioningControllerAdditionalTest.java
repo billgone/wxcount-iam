@@ -89,7 +89,7 @@ class ProvisioningControllerAdditionalTest {
   void get_success() throws Exception {
     PltProvisioningRequest request = new PltProvisioningRequest();
     request.setId(1L);
-    request.setTenantCode("guolian");
+    request.setTenantCode("yuncui");
     request.setRequestType(RequestType.CREATE_TENANT);
     request.setStatus(Status.PENDING);
     when(provisioningFacade.getProvisioningRequest(1L)).thenReturn(request);
@@ -97,7 +97,7 @@ class ProvisioningControllerAdditionalTest {
     mockMvc
         .perform(get("/api/platform/provisioning/requests/1"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.tenantCode").value("guolian"))
+        .andExpect(jsonPath("$.tenantCode").value("yuncui"))
         .andExpect(jsonPath("$.status").value("pending"));
   }
 
@@ -106,7 +106,7 @@ class ProvisioningControllerAdditionalTest {
   void list_noFilter() throws Exception {
     PltProvisioningRequest request = new PltProvisioningRequest();
     request.setId(1L);
-    request.setTenantCode("guolian");
+    request.setTenantCode("yuncui");
     request.setRequestType(RequestType.CREATE_TENANT);
     request.setStatus(Status.PENDING);
     when(provisioningFacade.listProvisioningRequests(null, null)).thenReturn(List.of(request));
@@ -115,7 +115,7 @@ class ProvisioningControllerAdditionalTest {
         .perform(get("/api/platform/provisioning/requests"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(1))
-        .andExpect(jsonPath("$[0].tenantCode").value("guolian"));
+        .andExpect(jsonPath("$[0].tenantCode").value("yuncui"));
   }
 
   @Test
@@ -138,7 +138,7 @@ class ProvisioningControllerAdditionalTest {
   void approve_success() throws Exception {
     PltProvisioningRequest request = new PltProvisioningRequest();
     request.setId(1L);
-    request.setTenantCode("guolian");
+    request.setTenantCode("yuncui");
     request.setStatus(Status.APPROVED);
     request.setProcessedByAdminId(2L);
     when(provisioningFacade.approveProvisioningRequest(1L, 2L)).thenReturn(request);

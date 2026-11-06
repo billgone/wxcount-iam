@@ -39,9 +39,9 @@ class IamRolePermissionTest {
   @Test
   void tenantId_getterSetter_works() {
     IamRolePermission entity = new IamRolePermission();
-    entity.setTenantId("guolian");
+    entity.setTenantId("yuncui");
 
-    assertThat(entity.getTenantId()).isEqualTo("guolian");
+    assertThat(entity.getTenantId()).isEqualTo("yuncui");
   }
 
   @Test

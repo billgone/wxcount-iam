@@ -203,7 +203,7 @@ class AlgDispatchJwtDecoderTest {
     JWTClaimsSet claims =
         new JWTClaimsSet.Builder()
             .subject(subject)
-            .claim("tenant", "guolian")
+            .claim("tenant", "yuncui")
             .issueTime(Date.from(now))
             .expirationTime(Date.from(now.plusSeconds(900)))
             .build();
@@ -218,7 +218,7 @@ class AlgDispatchJwtDecoderTest {
     JWTClaimsSet claims =
         new JWTClaimsSet.Builder()
             .subject(subject)
-            .claim("tenant_code", "guolian")
+            .claim("tenant_code", "yuncui")
             .claim("user_id", subject)
             .issueTime(Date.from(now))
             .expirationTime(Date.from(now.plusSeconds(900)))

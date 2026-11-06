@@ -64,10 +64,10 @@ class UserFacadeTest {
   @DisplayName("register - 成功注册后应经 EventHub 发布 UserRegisteredEvent")
   void register_publishesUserRegisteredEvent() {
 
-    RegisterRequest request = new RegisterRequest("guolian", "test@x.com", "Pass1234", "testuser");
+    RegisterRequest request = new RegisterRequest("yuncui", "test@x.com", "Pass1234", "testuser");
     RegisterResponse response =
         new RegisterResponse(
-            "1", "guolian", "testuser", "test@x.com", java.util.List.of("regular_user"));
+            "1", "yuncui", "testuser", "test@x.com", java.util.List.of("regular_user"));
     when(userService.register(any())).thenReturn(response);
 
     RegisterResponse result = userFacade.register(request);
@@ -79,7 +79,7 @@ class UserFacadeTest {
         ArgumentCaptor.forClass(UserRegisteredEvent.class);
     verify(eventHub, times(1)).publish(eventCaptor.capture());
     UserRegisteredEvent event = eventCaptor.getValue();
-    assertEquals("guolian", event.tenantCode());
+    assertEquals("yuncui", event.tenantCode());
     assertEquals("1", event.userId());
     assertEquals("test@x.com", event.email());
     assertEquals("testuser", event.username());
@@ -306,10 +306,10 @@ class UserFacadeTest {
   @Test
   @DisplayName("register 发布窗口接线：withTenant 的 set 与延迟 clear（事务同步）都在位——防裸发布删除/naive 退化回归")
   void register_publishWindow_setAndDeferredClearWired() {
-    RegisterRequest request = new RegisterRequest("guolian", "wired@x.com", "Pass1234", "wired");
+    RegisterRequest request = new RegisterRequest("yuncui", "wired@x.com", "Pass1234", "wired");
     RegisterResponse response =
         new RegisterResponse(
-            "1", "guolian", "wired", "wired@x.com", java.util.List.of("regular_user"));
+            "1", "yuncui", "wired", "wired@x.com", java.util.List.of("regular_user"));
     when(userService.register(any())).thenReturn(response);
 
     org.springframework.transaction.support.TransactionSynchronizationManager
@@ -318,7 +318,7 @@ class UserFacadeTest {
     try {
       userFacade.register(request);
 
-      verify(tenantContext).setCurrentTenantCode("guolian");
+      verify(tenantContext).setCurrentTenantCode("yuncui");
 
       assertTrue(
           !org.springframework.transaction.support.TransactionSynchronizationManager

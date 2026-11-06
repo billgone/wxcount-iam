@@ -35,8 +35,8 @@ class IamAccountTest {
   @DisplayName("tenantId getter/setter（shared schema 租户隔离列）")
   void tenantId() {
     IamAccount account = new IamAccount();
-    account.setTenantId("guolian");
-    assertThat(account.getTenantId()).isEqualTo("guolian");
+    account.setTenantId("yuncui");
+    assertThat(account.getTenantId()).isEqualTo("yuncui");
   }
 
   @Test

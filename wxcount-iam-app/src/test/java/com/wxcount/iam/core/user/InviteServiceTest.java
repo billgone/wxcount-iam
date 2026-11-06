@@ -112,16 +112,16 @@ class InviteServiceTest {
       "accept 正常：SHA-256(token) 比对通过 → 创建 user+account+team + 标记 acceptedAt（13A：不落 iam_user_role；section 14：roles 恒空）")
   void accept_normal_createsUserAndMarksAccepted() {
 
-    when(tenantContext.getCurrentTenantCode()).thenReturn("guolian");
+    when(tenantContext.getCurrentTenantCode()).thenReturn("yuncui");
     String token = "abc123";
     String hash = sha256Hex(token);
     IamInvitation inv = invitation("100", hash, "u@x.com");
     inv.setTeam(team("10"));
     inv.setExpiresAt(OffsetDateTime.now().plusDays(7));
-    when(invitationRepo.findByTenantIdAndTokenHash(eq("guolian"), eq(hash)))
+    when(invitationRepo.findByTenantIdAndTokenHash(eq("yuncui"), eq(hash)))
         .thenReturn(Optional.of(inv));
     when(accountRepo.existsByTenantIdAndAccountTypeAndIdentifier(
-            "guolian", AccountType.EMAIL, "u@x.com"))
+            "yuncui", AccountType.EMAIL, "u@x.com"))
         .thenReturn(false);
     when(userRepo.save(any(IamUser.class)))
         .thenAnswer(
@@ -131,7 +131,7 @@ class InviteServiceTest {
               return u;
             });
 
-    var result = service.accept(new InviteAcceptRequest("guolian", token, "password123", "u1"));
+    var result = service.accept(new InviteAcceptRequest("yuncui", token, "password123", "u1"));
 
     assertEquals("50", result.userId());
     assertEquals("u1", result.username());

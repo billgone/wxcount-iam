@@ -40,9 +40,9 @@ import static org.mockito.Mockito.when;
 
 class OAuth2ClientManagementServiceTest {
 
-  private static final String TENANT = "guolian";
+  private static final String TENANT = "yuncui";
 
-  private static final String CLIENT_ID = "guolian.dev-client";
+  private static final String CLIENT_ID = "yuncui.dev-client";
 
   private static final String CLIENT_SECRET = "dev-secret";
 

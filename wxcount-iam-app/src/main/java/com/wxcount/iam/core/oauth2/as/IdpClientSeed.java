@@ -65,7 +65,7 @@ public class IdpClientSeed {
   }
 
   public RegisteredClient machineClient() {
-    return machineClient(TANGKA_SERVICE, "guolian");
+    return machineClient(TANGKA_SERVICE, "yuncui");
   }
 
   public RegisteredClient machineClientFor(String tenantCode) {

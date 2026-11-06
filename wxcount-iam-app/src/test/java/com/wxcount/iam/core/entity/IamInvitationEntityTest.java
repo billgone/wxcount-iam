@@ -38,8 +38,8 @@ class IamInvitationEntityTest {
   @DisplayName("tenantId getter/setter（shared schema 租户隔离列）")
   void tenantId() {
     IamInvitation inv = new IamInvitation();
-    inv.setTenantId("guolian");
-    org.junit.jupiter.api.Assertions.assertEquals("guolian", inv.getTenantId());
+    inv.setTenantId("yuncui");
+    org.junit.jupiter.api.Assertions.assertEquals("yuncui", inv.getTenantId());
   }
 
   @Test

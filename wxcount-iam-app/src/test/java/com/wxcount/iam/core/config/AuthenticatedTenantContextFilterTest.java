@@ -78,12 +78,12 @@ class AuthenticatedTenantContextFilterTest {
   @Test
   @DisplayName("业务路径 + 认证 JWT 带 tenant claim → 设置上下文，链继续，finally 清理")
   void businessPath_withClaim_setsAndClears() throws Exception {
-    setAuthenticationWithJwt(buildJwt("guolian"));
+    setAuthenticationWithJwt(buildJwt("yuncui"));
     stubPath("/api/acl/visible-categories");
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext).setCurrentTenantCode("guolian");
+    verify(tenantContext).setCurrentTenantCode("yuncui");
     verify(tenantContext).clear();
     verify(filterChain).doFilter(request, response);
   }
@@ -127,7 +127,7 @@ class AuthenticatedTenantContextFilterTest {
   @Test
   @DisplayName("排除路径（本服务匿名面 /api/ping）→ 即便带 claim 也不设置")
   void excludedAnonymousPath_noSet() throws Exception {
-    setAuthenticationWithJwt(buildJwt("guolian"));
+    setAuthenticationWithJwt(buildJwt("yuncui"));
     stubPath("/api/ping");
 
     filter.doFilter(request, response, filterChain);
@@ -139,7 +139,7 @@ class AuthenticatedTenantContextFilterTest {
   @Test
   @DisplayName("排除路径（framework 默认 /api/platform/）→ 不设置")
   void excludedFrameworkPath_noSet() throws Exception {
-    setAuthenticationWithJwt(buildJwt("guolian"));
+    setAuthenticationWithJwt(buildJwt("yuncui"));
     stubPath("/api/platform/admin/tenants");
 
     filter.doFilter(request, response, filterChain);
@@ -151,7 +151,7 @@ class AuthenticatedTenantContextFilterTest {
   @Test
   @DisplayName("排除路径无尾斜杠形态（/actuator）→ 不设置")
   void excludedPathWithoutTrailingSlash_noSet() throws Exception {
-    setAuthenticationWithJwt(buildJwt("guolian"));
+    setAuthenticationWithJwt(buildJwt("yuncui"));
     stubPath("/actuator");
 
     filter.doFilter(request, response, filterChain);
@@ -177,7 +177,7 @@ class AuthenticatedTenantContextFilterTest {
   @Test
   @DisplayName("下游链抛异常 → finally 清理仍执行（防线程复用泄漏），异常原样传播")
   void downstreamThrows_clearStillRunsAndPropagates() throws Exception {
-    setAuthenticationWithJwt(buildJwt("guolian"));
+    setAuthenticationWithJwt(buildJwt("yuncui"));
     stubPath("/api/acl/visible-categories");
     doThrow(new ServletException("downstream boom")).when(filterChain).doFilter(request, response);
 
@@ -186,7 +186,7 @@ class AuthenticatedTenantContextFilterTest {
         .isInstanceOf(ServletException.class)
         .hasMessage("downstream boom");
 
-    verify(tenantContext).setCurrentTenantCode("guolian");
+    verify(tenantContext).setCurrentTenantCode("yuncui");
     verify(tenantContext).clear();
   }
 }

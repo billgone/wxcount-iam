@@ -73,19 +73,19 @@ class BusinessSystemApiFacadeTest {
   @Test
   @DisplayName("IN_PROGRESS → FAILED 本次落成：先落 FAILED 再触发 deprovision（署名=原提单人）")
   void failedReport_fromInProgress_triggersDeprovisionWithRequesterSignature() {
-    PltProvisioningRequest inFlight = request(1L, "guolian", Status.IN_PROGRESS);
-    PltProvisioningRequest failed = request(1L, "guolian", Status.FAILED);
+    PltProvisioningRequest inFlight = request(1L, "yuncui", Status.IN_PROGRESS);
+    PltProvisioningRequest failed = request(1L, "yuncui", Status.FAILED);
     when(provisioningService.getProvisioningRequest(1L)).thenReturn(inFlight);
     when(provisioningService.reportBusinessStatus(1L, Status.FAILED, 4, "bucket 失败"))
         .thenReturn(failed);
     PltProvisioningRequest deprovisionRequest = new PltProvisioningRequest();
     deprovisionRequest.setId(2L);
-    when(tenantDeprovisionService.deprovision("guolian", 9L)).thenReturn(deprovisionRequest);
+    when(tenantDeprovisionService.deprovision("yuncui", 9L)).thenReturn(deprovisionRequest);
 
     PltProvisioningRequest result = facade.reportBusinessStatus(1L, Status.FAILED, 4, "bucket 失败");
 
     assertSame(failed, result);
-    verify(tenantDeprovisionService).deprovision("guolian", 9L);
+    verify(tenantDeprovisionService).deprovision("yuncui", 9L);
   }
 
   @Test
@@ -93,28 +93,28 @@ class BusinessSystemApiFacadeTest {
       "TRIGGERED → FAILED 本次落成：触发点后业务段首败同样触发 deprovision（Task 2 review 修正轮——进度回报仅推进不翻回"
           + " IN_PROGRESS，业务段首败的 before 常为 triggered）")
   void failedReport_fromTriggered_triggersDeprovisionWithRequesterSignature() {
-    PltProvisioningRequest triggered = request(1L, "guolian", Status.TRIGGERED);
-    PltProvisioningRequest failed = request(1L, "guolian", Status.FAILED);
+    PltProvisioningRequest triggered = request(1L, "yuncui", Status.TRIGGERED);
+    PltProvisioningRequest failed = request(1L, "yuncui", Status.FAILED);
     when(provisioningService.getProvisioningRequest(1L)).thenReturn(triggered);
     when(provisioningService.reportBusinessStatus(1L, Status.FAILED, 4, "bucket 失败"))
         .thenReturn(failed);
     PltProvisioningRequest deprovisionRequest = new PltProvisioningRequest();
     deprovisionRequest.setId(2L);
-    when(tenantDeprovisionService.deprovision("guolian", 9L)).thenReturn(deprovisionRequest);
+    when(tenantDeprovisionService.deprovision("yuncui", 9L)).thenReturn(deprovisionRequest);
 
     PltProvisioningRequest result = facade.reportBusinessStatus(1L, Status.FAILED, 4, "bucket 失败");
 
     assertSame(failed, result);
-    verify(tenantDeprovisionService).deprovision("guolian", 9L);
+    verify(tenantDeprovisionService).deprovision("yuncui", 9L);
   }
 
   @Test
   @DisplayName("已在注销链（deprovision 抛 409 TENANT_STATUS_INVALID）→ info 跳过不上抛，回报照常返回")
   void failedReport_tenantAlreadyDeprovisioning_skipsGracefully() {
     when(provisioningService.getProvisioningRequest(1L))
-        .thenReturn(request(1L, "guolian", Status.IN_PROGRESS));
+        .thenReturn(request(1L, "yuncui", Status.IN_PROGRESS));
     when(provisioningService.reportBusinessStatus(1L, Status.FAILED, null, null))
-        .thenReturn(request(1L, "guolian", Status.FAILED));
+        .thenReturn(request(1L, "yuncui", Status.FAILED));
     when(tenantDeprovisionService.deprovision(anyString(), anyLong()))
         .thenThrow(
             new BusinessException(
@@ -124,18 +124,18 @@ class BusinessSystemApiFacadeTest {
     PltProvisioningRequest result = facade.reportBusinessStatus(1L, Status.FAILED, null, null);
 
     assertEquals(Status.FAILED, result.getStatus());
-    verify(tenantDeprovisionService).deprovision("guolian", 9L);
+    verify(tenantDeprovisionService).deprovision("yuncui", 9L);
   }
 
   @Test
   @DisplayName("deprovision 其他 BusinessException（如 404 租户行缺失）→ 原样上抛，不吞错")
   void failedReport_otherDeprovisionFailure_rethrows() {
     when(provisioningService.getProvisioningRequest(1L))
-        .thenReturn(request(1L, "guolian", Status.IN_PROGRESS));
+        .thenReturn(request(1L, "yuncui", Status.IN_PROGRESS));
     when(provisioningService.reportBusinessStatus(1L, Status.FAILED, null, null))
-        .thenReturn(request(1L, "guolian", Status.FAILED));
+        .thenReturn(request(1L, "yuncui", Status.FAILED));
     BusinessException tenantMissing =
-        new BusinessException(PlatformErrorCode.TENANT_NOT_FOUND, "tenant not found: code=guolian");
+        new BusinessException(PlatformErrorCode.TENANT_NOT_FOUND, "tenant not found: code=yuncui");
     when(tenantDeprovisionService.deprovision(anyString(), anyLong())).thenThrow(tenantMissing);
 
     BusinessException thrown =
@@ -151,15 +151,15 @@ class BusinessSystemApiFacadeTest {
   void nonFailureTransitions_doNotTriggerDeprovision() {
 
     when(provisioningService.getProvisioningRequest(1L))
-        .thenReturn(request(1L, "guolian", Status.IN_PROGRESS));
+        .thenReturn(request(1L, "yuncui", Status.IN_PROGRESS));
     when(provisioningService.reportBusinessStatus(1L, Status.IN_PROGRESS, 5, null))
-        .thenReturn(request(1L, "guolian", Status.IN_PROGRESS));
+        .thenReturn(request(1L, "yuncui", Status.IN_PROGRESS));
     facade.reportBusinessStatus(1L, Status.IN_PROGRESS, 5, null);
 
     when(provisioningService.getProvisioningRequest(1L))
-        .thenReturn(request(1L, "guolian", Status.IN_PROGRESS));
+        .thenReturn(request(1L, "yuncui", Status.IN_PROGRESS));
     when(provisioningService.reportBusinessStatus(1L, Status.COMPLETED, 12, null))
-        .thenReturn(request(1L, "guolian", Status.COMPLETED));
+        .thenReturn(request(1L, "yuncui", Status.COMPLETED));
     facade.reportBusinessStatus(1L, Status.COMPLETED, 12, null);
 
     verify(tenantDeprovisionService, never()).deprovision(anyString(), anyLong());
@@ -169,9 +169,9 @@ class BusinessSystemApiFacadeTest {
   @DisplayName("FAILED 回报但 before 非 IN_PROGRESS（APPROVED → FAILED 非在飞失败面）→ 不触发 deprovision")
   void failedReport_beforeApproved_doesNotTrigger() {
     when(provisioningService.getProvisioningRequest(1L))
-        .thenReturn(request(1L, "guolian", Status.APPROVED));
+        .thenReturn(request(1L, "yuncui", Status.APPROVED));
     when(provisioningService.reportBusinessStatus(eq(1L), eq(Status.FAILED), eq(null), eq(null)))
-        .thenReturn(request(1L, "guolian", Status.FAILED));
+        .thenReturn(request(1L, "yuncui", Status.FAILED));
 
     facade.reportBusinessStatus(1L, Status.FAILED, null, null);
 
@@ -181,9 +181,9 @@ class BusinessSystemApiFacadeTest {
   @Test
   @DisplayName("申请单缺 requestedByAdminId 署名（坏行）→ SystemException 500，不猜身份、不触发注销")
   void failedReport_missingRequesterSignature_500() {
-    PltProvisioningRequest unsignedInFlight = request(1L, "guolian", Status.IN_PROGRESS);
+    PltProvisioningRequest unsignedInFlight = request(1L, "yuncui", Status.IN_PROGRESS);
     unsignedInFlight.setRequestedByAdminId(null);
-    PltProvisioningRequest unsignedFailed = request(1L, "guolian", Status.FAILED);
+    PltProvisioningRequest unsignedFailed = request(1L, "yuncui", Status.FAILED);
     unsignedFailed.setRequestedByAdminId(null);
     when(provisioningService.getProvisioningRequest(1L)).thenReturn(unsignedInFlight);
     when(provisioningService.reportBusinessStatus(1L, Status.FAILED, null, null))

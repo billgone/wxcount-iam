@@ -53,11 +53,11 @@ class DevtoolsAclCacheControllerTest {
         .evictAllForCurrentTenant();
 
     DevtoolsAclCacheController.EvictAclCacheResponse response =
-        controller.evictCache(new DevtoolsAclCacheController.EvictAclCacheRequest("guolian"));
+        controller.evictCache(new DevtoolsAclCacheController.EvictAclCacheRequest("yuncui"));
 
     verify(aclCacheService).evictAllForCurrentTenant();
-    assertThat(response.tenantCode()).isEqualTo("guolian");
-    assertThat(tenantAtCall[0]).as("失效调用期间租户上下文 = 请求租户").isEqualTo("guolian");
+    assertThat(response.tenantCode()).isEqualTo("yuncui");
+    assertThat(tenantAtCall[0]).as("失效调用期间租户上下文 = 请求租户").isEqualTo("yuncui");
     assertThatThrownBy(tenantContext::getCurrentTenantCode)
         .as("请求结束后上下文必须清理（ThreadLocal 泄漏防线）")
         .isInstanceOf(TenantContextNotSetException.class);
@@ -75,9 +75,9 @@ class DevtoolsAclCacheControllerTest {
         .evictAllForCurrentTenant();
 
     DevtoolsAclCacheController.EvictAclCacheResponse response =
-        controller.evictCache(new DevtoolsAclCacheController.EvictAclCacheRequest("minsheng"));
+        controller.evictCache(new DevtoolsAclCacheController.EvictAclCacheRequest("remindit"));
 
-    assertThat(response.tenantCode()).isEqualTo("minsheng");
-    assertThat(tenantAtCall[0]).isEqualTo("minsheng");
+    assertThat(response.tenantCode()).isEqualTo("remindit");
+    assertThat(tenantAtCall[0]).isEqualTo("remindit");
   }
 }
