@@ -32,6 +32,8 @@ public class WebhookPusher implements DisposableBean {
 
   private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
+  static final Duration PUSH_ATTEMPT_BUDGET = CONNECT_TIMEOUT.plus(READ_TIMEOUT);
+
   private static final int ERROR_BODY_SNIPPET = 500;
 
   @SuppressWarnings("PMD.FieldNamingConventions")
