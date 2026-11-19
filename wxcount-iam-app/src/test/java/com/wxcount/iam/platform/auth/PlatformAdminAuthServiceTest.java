@@ -178,20 +178,14 @@ class PlatformAdminAuthServiceTest {
   }
 
   @Test
-  @DisplayName("testUpdateLastLoginAt：更新 lastLoginAt 并保存")
+  @DisplayName("testUpdateLastLoginAt：登录簿记走批量 UPDATE（无版本谓词，无实体 save）")
   void testUpdateLastLoginAt() {
     PltAdmin admin = createAdmin("superadmin", "hash123", false, null);
-    OffsetDateTime originalTime = admin.getLastLoginAt();
 
-    authService.updateLastLoginAt(admin);
+    authService.updateLastLoginAt(admin.getId());
 
-    assertNotNull(admin.getLastLoginAt());
-    if (originalTime != null) {
-      assertTrue(
-          admin.getLastLoginAt().isAfter(originalTime)
-              || admin.getLastLoginAt().isEqual(originalTime));
-    }
-    verify(pltAdminRepository).save(admin);
+    verify(pltAdminRepository).updateLastLoginAt(eq(admin.getId()), any(OffsetDateTime.class));
+    verify(pltAdminRepository, never()).save(any(PltAdmin.class));
   }
 
   @Test

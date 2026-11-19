@@ -91,7 +91,7 @@ public class PlatformAdminLoginFlowService implements PlatformLoginFlowService {
     pltAdminRepository
         .findByUsername(adminUsername)
         .ifPresentOrElse(
-            authService::updateLastLoginAt,
+            admin -> authService.updateLastLoginAt(admin.getId()),
             () -> {
 
               log.warn(

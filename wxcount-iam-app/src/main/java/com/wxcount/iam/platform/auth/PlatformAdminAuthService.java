@@ -62,9 +62,8 @@ public class PlatformAdminAuthService {
     return passwordPolicyValidator.isPasswordExpired(admin.getPasswordChangedAt());
   }
 
-  public void updateLastLoginAt(PltAdmin admin) {
-    admin.setLastLoginAt(OffsetDateTime.now());
-    pltAdminRepository.save(admin);
+  public void updateLastLoginAt(long adminId) {
+    pltAdminRepository.updateLastLoginAt(adminId, OffsetDateTime.now());
   }
 
   public void changePassword(PltAdmin admin, String currentPassword, String newPassword) {
