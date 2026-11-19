@@ -25,9 +25,10 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class PlatformAdminManagementServiceTest {
@@ -63,7 +64,8 @@ class PlatformAdminManagementServiceTest {
     assertThat(created.getPltAdminRole()).isEqualTo(PltAdminRole.OPERATOR);
     assertThat(created.getStatus()).isEqualTo("active");
     assertThat(created.getPasswordChangedAt()).as("建号即改密时钟起算（不做首登强制改密）").isNotNull();
-    verify(pltAdminRepository).save(any(PltAdmin.class));
+
+    verify(pltAdminRepository).save(created);
   }
 
   @Test
@@ -75,7 +77,6 @@ class PlatformAdminManagementServiceTest {
             () -> service.create("dup", "dup@tangka.com", "StrongPass123!@#", PltAdminRole.ADMIN))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("username_conflict");
-    verify(pltAdminRepository, never()).save(any(PltAdmin.class));
 
     when(pltAdminRepository.existsByUsername("dup2")).thenReturn(false);
     when(pltAdminRepository.existsByEmail("dup@tangka.com")).thenReturn(true);
@@ -83,7 +84,11 @@ class PlatformAdminManagementServiceTest {
             () -> service.create("dup2", "dup@tangka.com", "StrongPass123!@#", PltAdminRole.ADMIN))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("email_conflict");
-    verify(pltAdminRepository, never()).save(any(PltAdmin.class));
+
+    verify(pltAdminRepository).existsByUsername("dup");
+    verify(pltAdminRepository).existsByUsername("dup2");
+    verify(pltAdminRepository).existsByEmail("dup@tangka.com");
+    verifyNoMoreInteractions(pltAdminRepository);
 
     when(pltAdminRepository.existsByUsername("race1")).thenReturn(false);
     when(pltAdminRepository.existsByEmail("race1@tangka.com")).thenReturn(false);
@@ -110,6 +115,18 @@ class PlatformAdminManagementServiceTest {
                     "race2", "race2@tangka.com", "StrongPass123!@#", PltAdminRole.OPERATOR))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("email_conflict");
+
+    org.mockito.ArgumentCaptor<PltAdmin> raceCaptor =
+        org.mockito.ArgumentCaptor.forClass(PltAdmin.class);
+    verify(pltAdminRepository, times(2)).save(raceCaptor.capture());
+    assertThat(raceCaptor.getAllValues())
+        .extracting(PltAdmin::getUsername)
+        .containsExactly("race1", "race2");
+    verify(pltAdminRepository).existsByUsername("race1");
+    verify(pltAdminRepository).existsByUsername("race2");
+    verify(pltAdminRepository).existsByEmail("race1@tangka.com");
+    verify(pltAdminRepository).existsByEmail("race2@tangka.com");
+    verifyNoMoreInteractions(pltAdminRepository);
   }
 
   @Test
@@ -121,7 +138,7 @@ class PlatformAdminManagementServiceTest {
         .isInstanceOf(BusinessException.class)
         .hasMessageContaining("cannot_disable_self");
 
-    verify(pltAdminRepository, never()).save(any());
+    verifyNoInteractions(pltAdminRepository);
   }
 
   @Test
@@ -133,7 +150,8 @@ class PlatformAdminManagementServiceTest {
 
     PltAdmin first = service.disable(2L, 1L);
     assertThat(first.getStatus()).isEqualTo("inactive");
-    verify(pltAdminRepository, times(1)).save(any(PltAdmin.class));
+
+    verify(pltAdminRepository, times(1)).save(target);
 
     PltAdmin alreadyInactive = active(2L, "operator1");
     alreadyInactive.setStatus("inactive");
@@ -141,7 +159,10 @@ class PlatformAdminManagementServiceTest {
 
     PltAdmin second = service.disable(2L, 1L);
     assertThat(second.getStatus()).isEqualTo("inactive");
-    verify(pltAdminRepository, times(1)).save(any(PltAdmin.class));
+
+    verify(pltAdminRepository, times(1)).save(target);
+    verify(pltAdminRepository, times(2)).findById(2L);
+    verifyNoMoreInteractions(pltAdminRepository);
   }
 
   @Test
@@ -164,7 +185,8 @@ class PlatformAdminManagementServiceTest {
         .as("覆盖旧 hash 前旧 hash 必须追加进 password_history（M-1）")
         .isEqualTo(history);
     verify(passwordPolicyValidator).appendToHistory("old-hash", null);
-    verify(pltAdminRepository).save(any(PltAdmin.class));
+
+    verify(pltAdminRepository).save(result);
   }
 
   @Test

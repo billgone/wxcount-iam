@@ -239,7 +239,8 @@ class UserControllerTest {
     RegisterResponse result = controller.acceptInvite(request);
 
     org.assertj.core.api.Assertions.assertThat(result.userId()).isEqualTo("100");
-    verify(userApi).acceptInvite(any(InviteAcceptRequest.class));
+
+    verify(userApi).acceptInvite(request);
   }
 
   @Test

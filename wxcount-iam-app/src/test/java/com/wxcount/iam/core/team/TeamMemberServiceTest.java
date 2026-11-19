@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class TeamMemberServiceTest {
@@ -110,7 +110,14 @@ class TeamMemberServiceTest {
 
     MemberResponse result = service.bindMember("10", "20", "30", false);
 
-    verify(userTeamRepo).save(any(IamUserTeam.class));
+    org.mockito.ArgumentCaptor<IamUserTeam> bindCaptor =
+        org.mockito.ArgumentCaptor.forClass(IamUserTeam.class);
+    verify(userTeamRepo).save(bindCaptor.capture());
+    IamUserTeam bound = bindCaptor.getValue();
+    org.junit.jupiter.api.Assertions.assertEquals("10", bound.getUser().getId());
+    org.junit.jupiter.api.Assertions.assertEquals("20", bound.getTeam().getId());
+    org.junit.jupiter.api.Assertions.assertEquals("30", bound.getPosition().getId());
+    org.junit.jupiter.api.Assertions.assertEquals(Boolean.FALSE, bound.getIsPrimary());
     assertEquals("10", result.userId());
     assertEquals("20", result.teamId());
     assertEquals("30", result.positionId());
@@ -129,7 +136,9 @@ class TeamMemberServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.bindMember("10", "20", "30", false));
     assertEquals(TeamErrorCode.MEMBER_ALREADY_BOUND.code(), ex.getErrorCode().code());
-    verify(userTeamRepo, never()).save(any(IamUserTeam.class));
+
+    verify(userTeamRepo).findByTenantIdAndUserIdAndTeamId("t", "10", "20");
+    verifyNoMoreInteractions(userTeamRepo);
   }
 
   @Test
@@ -147,7 +156,10 @@ class TeamMemberServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.bindMember("10", "20", "30", true));
     assertEquals(TeamErrorCode.PRIMARY_TEAM_CONFLICT.code(), ex.getErrorCode().code());
-    verify(userTeamRepo, never()).save(any(IamUserTeam.class));
+
+    verify(userTeamRepo).findByTenantIdAndUserIdAndTeamId("t", "10", "20");
+    verify(userTeamRepo).findByTenantIdAndUserIdAndIsPrimary("t", "10", true);
+    verifyNoMoreInteractions(userTeamRepo);
   }
 
   @Test
@@ -180,7 +192,9 @@ class TeamMemberServiceTest {
     NotFoundException ex =
         assertThrows(NotFoundException.class, () -> service.unbindMember("10", "20"));
     assertEquals(TeamErrorCode.MEMBER_NOT_FOUND.code(), ex.getErrorCode().code());
-    verify(userTeamRepo, never()).save(any(IamUserTeam.class));
+
+    verify(userTeamRepo).findByTenantIdAndUserIdAndTeamId("t", "10", "20");
+    verifyNoMoreInteractions(userTeamRepo);
   }
 
   @Test

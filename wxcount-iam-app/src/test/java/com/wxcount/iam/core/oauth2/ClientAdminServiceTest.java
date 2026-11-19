@@ -17,13 +17,16 @@ import com.wxcount.iam.core.repository.IamOauth2ClientRepository;
 import com.wxcount.iam.core.repository.IamUserTeamRepository;
 import com.wxcount.iam.sdk.dto.iam.client.ClientListResponse;
 import com.wxcount.iam.sdk.enums.AccountStatus;
+import com.wxcount.iam.sdk.enums.ChainNode;
 import com.wxcount.iam.sdk.error.IamErrorCode;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -31,8 +34,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -133,10 +136,19 @@ class ClientAdminServiceTest {
 
     verify(clientRepo).save(client);
     assertThat(client.getDeletedAt()).isNotNull();
-    verify(aclEntryRepo).softDeleteBySubject(any(), any(), any(), any());
-    verify(aclEntryRepo).softDeleteByResource(any(), any(), any(), any());
 
-    verify(aclCacheService).invalidateOnDelete(any(), any());
+    verify(aclEntryRepo).softDeleteBySubject(eq("t"), eq(SubjectType.CLIENT), eq("1"), any());
+    verify(aclEntryRepo)
+        .softDeleteByResource(eq("t"), eq(ResourceType.OAUTH2_CLIENT), eq("1"), any());
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<ChainNode>> nodesCaptor = ArgumentCaptor.forClass(List.class);
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<Set<String>> usersCaptor = ArgumentCaptor.forClass(Set.class);
+    verify(aclCacheService).invalidateOnDelete(nodesCaptor.capture(), usersCaptor.capture());
+    org.assertj.core.api.Assertions.assertThat(nodesCaptor.getValue()).hasSize(2);
+    org.assertj.core.api.Assertions.assertThat(usersCaptor.getValue())
+        .containsExactlyInAnyOrder("100", "200");
   }
 
   @Test
@@ -147,7 +159,8 @@ class ClientAdminServiceTest {
     NotFoundException ex =
         assertThrows(NotFoundException.class, () -> clientAdminService.softDeleteByClientId("1"));
     assertThat(ex.getErrorCode()).isEqualTo(IamErrorCode.OAUTH2_CLIENT_NOT_FOUND);
-    verify(clientRepo, never()).save(any());
+    verify(clientRepo).findById("1");
+    verifyNoMoreInteractions(clientRepo);
   }
 
   @Test
@@ -170,6 +183,13 @@ class ClientAdminServiceTest {
     clientAdminService.softDeleteByClientId("1");
 
     verify(clientRepo).save(client);
-    verify(aclCacheService).invalidateOnDelete(any(), any());
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<ChainNode>> nodesCaptor = ArgumentCaptor.forClass(List.class);
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<Set<String>> usersCaptor = ArgumentCaptor.forClass(Set.class);
+    verify(aclCacheService).invalidateOnDelete(nodesCaptor.capture(), usersCaptor.capture());
+    org.assertj.core.api.Assertions.assertThat(nodesCaptor.getValue()).isEmpty();
+    org.assertj.core.api.Assertions.assertThat(usersCaptor.getValue()).isEmpty();
   }
 }

@@ -66,7 +66,13 @@ class SysConfigProvisioningServiceTest {
                 sc ->
                     sc.getConfigKey().equals("llm_model")
                         && sc.getSource() == ConfigSource.PLATFORM_DEFAULT));
-    verify(sysConfigRepository, times(2)).save(any(SysConfig.class));
+
+    org.mockito.ArgumentCaptor<SysConfig> saveCaptor =
+        org.mockito.ArgumentCaptor.forClass(SysConfig.class);
+    verify(sysConfigRepository, times(2)).save(saveCaptor.capture());
+    assertEquals(
+        List.of("llm_provider", "llm_model"),
+        saveCaptor.getAllValues().stream().map(SysConfig::getConfigKey).toList());
   }
 
   @Test
@@ -77,7 +83,8 @@ class SysConfigProvisioningServiceTest {
     SystemException ex =
         assertThrows(SystemException.class, () -> service.initFromPlatformDefault());
     assertEquals(SysConfigErrorCode.PROVISIONING_PLT_CONFIG_EMPTY, ex.getErrorCode());
-    verify(sysConfigRepository, never()).save(any());
+
+    verifyNoInteractions(sysConfigRepository);
   }
 
   @Test
@@ -91,7 +98,8 @@ class SysConfigProvisioningServiceTest {
 
     service.initFromPlatformDefault();
 
-    verify(sysConfigRepository, never()).save(any());
+    verify(sysConfigRepository).existsByConfigKey("llm_provider");
+    verifyNoMoreInteractions(sysConfigRepository);
   }
 
   @Test

@@ -33,9 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class TeamTreeServiceTest {
@@ -81,10 +81,13 @@ class TeamTreeServiceTest {
   @DisplayName("createNode 根节点（parentId=NULL）：path=NULL，save 1 次")
   void createNode_root_pathNull() {
     when(teamRepo.findByTenantIdAndCode("t", "r1")).thenReturn(Optional.empty());
+
+    java.util.List<String> savedPathsAtFlush = new java.util.ArrayList<>();
     when(teamRepo.saveAndFlush(any(IamTeam.class)))
         .thenAnswer(
             inv -> {
               IamTeam t = inv.getArgument(0);
+              savedPathsAtFlush.add(t.getPath());
               if (t.getId() == null) {
                 t.setId("10");
               }
@@ -99,7 +102,13 @@ class TeamTreeServiceTest {
     assertEquals("10", created.path(), "根节点 path 应为 self.id");
     assertNull(created.parentId(), "根节点 parentId 为 NULL");
 
-    verify(teamRepo, org.mockito.Mockito.times(2)).saveAndFlush(any(IamTeam.class));
+    org.mockito.ArgumentCaptor<IamTeam> flushCaptor =
+        org.mockito.ArgumentCaptor.forClass(IamTeam.class);
+    verify(teamRepo, org.mockito.Mockito.times(2)).saveAndFlush(flushCaptor.capture());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        java.util.Arrays.asList(null, "10"),
+        savedPathsAtFlush,
+        "先 INSERT（path=NULL）再 UPDATE（path=self.id）");
   }
 
   @Test
@@ -108,10 +117,13 @@ class TeamTreeServiceTest {
     IamTeam root = team("1", "root", null, null, false);
     when(teamRepo.findByTenantIdAndCode("t", "c1")).thenReturn(Optional.empty());
     when(teamRepo.findById("1")).thenReturn(Optional.of(root));
+
+    java.util.List<String> savedPathsAtFlush = new java.util.ArrayList<>();
     when(teamRepo.saveAndFlush(any(IamTeam.class)))
         .thenAnswer(
             inv -> {
               IamTeam t = inv.getArgument(0);
+              savedPathsAtFlush.add(t.getPath());
               if (t.getId() == null) {
                 t.setId("20");
               }
@@ -123,7 +135,13 @@ class TeamTreeServiceTest {
     assertEquals("20", created.path(), "根的子节点 path=self.id");
     assertEquals("1", created.parentId());
 
-    verify(teamRepo, org.mockito.Mockito.times(2)).saveAndFlush(any(IamTeam.class));
+    org.mockito.ArgumentCaptor<IamTeam> flushCaptor =
+        org.mockito.ArgumentCaptor.forClass(IamTeam.class);
+    verify(teamRepo, org.mockito.Mockito.times(2)).saveAndFlush(flushCaptor.capture());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        java.util.Arrays.asList(null, "20"),
+        savedPathsAtFlush,
+        "先 INSERT（path=NULL）再 UPDATE（path=self.id）");
   }
 
   @Test
@@ -167,7 +185,9 @@ class TeamTreeServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.createNode("existing", "已存在", null));
     assertEquals(TeamErrorCode.CODE_CONFLICT.code(), ex.getErrorCode().code());
-    verify(teamRepo, never()).save(any(IamTeam.class));
+
+    verify(teamRepo).findByTenantIdAndCode("t", "existing");
+    verifyNoMoreInteractions(teamRepo);
   }
 
   @Test
@@ -179,7 +199,9 @@ class TeamTreeServiceTest {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> service.moveNode("10", "10"));
     assertEquals(TeamErrorCode.CYCLE.code(), ex.getErrorCode().code());
-    verify(teamRepo, never()).moveSubtree(any(), any(), any());
+
+    verify(teamRepo, org.mockito.Mockito.times(2)).findById("10");
+    verifyNoMoreInteractions(teamRepo);
   }
 
   @Test
@@ -193,7 +215,10 @@ class TeamTreeServiceTest {
     BadRequestException ex =
         assertThrows(BadRequestException.class, () -> service.moveNode("10", "20"));
     assertEquals(TeamErrorCode.CYCLE.code(), ex.getErrorCode().code());
-    verify(teamRepo, never()).moveSubtree(any(), any(), any());
+
+    verify(teamRepo).findById("10");
+    verify(teamRepo).findById("20");
+    verifyNoMoreInteractions(teamRepo);
   }
 
   @Test
@@ -295,7 +320,10 @@ class TeamTreeServiceTest {
 
     ConflictException ex = assertThrows(ConflictException.class, () -> service.deleteNode("10"));
     assertEquals(TeamErrorCode.HAS_CHILDREN.code(), ex.getErrorCode().code());
-    verify(teamRepo, never()).save(any(IamTeam.class));
+
+    verify(teamRepo).findById("10");
+    verify(teamRepo).findChildren("t", "10");
+    verifyNoMoreInteractions(teamRepo);
     verifyNoInteractions(userTeamRepo);
   }
 
@@ -335,7 +363,10 @@ class TeamTreeServiceTest {
 
     ConflictException ex = assertThrows(ConflictException.class, () -> service.deleteNode("10"));
     assertEquals(TeamErrorCode.HAS_OWNED_RESOURCES.code(), ex.getErrorCode().code());
-    verify(teamRepo, never()).save(any(IamTeam.class));
+
+    verify(teamRepo).findById("10");
+    verify(teamRepo).findChildren("t", "10");
+    verifyNoMoreInteractions(teamRepo);
     verifyNoInteractions(userTeamRepo);
   }
 

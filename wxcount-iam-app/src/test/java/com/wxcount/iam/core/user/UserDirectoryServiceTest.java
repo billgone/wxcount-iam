@@ -38,12 +38,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class UserDirectoryServiceTest {
@@ -146,7 +148,16 @@ class UserDirectoryServiceTest {
 
     assertNotNull(result.tempPassword(), "应返回临时密码");
     assertEquals(12, result.tempPassword().length(), "临时密码 12 位");
-    verify(accountRepo).save(any(IamAccount.class));
+
+    org.mockito.ArgumentCaptor<IamAccount> accountCaptor =
+        org.mockito.ArgumentCaptor.forClass(IamAccount.class);
+    verify(accountRepo).save(accountCaptor.capture());
+    IamAccount saved = accountCaptor.getValue();
+    assertTrue(
+        new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+            .matches(result.tempPassword(), saved.getPasswordHash()),
+        "password_hash 应是返回明文临时密码的 bcrypt 摘要");
+    assertEquals(AccountStatus.ACTIVE, saved.getStatus());
   }
 
   @Test
@@ -305,8 +316,9 @@ class UserDirectoryServiceTest {
 
     assertNotNull(u.getDeletedAt(), "deleted_at 置位");
     verify(userRepo).save(u);
-    verify(aclEntryRepo).softDeleteBySubject(any(), any(), any(), any());
-    verify(aclEntryRepo).softDeleteByResource(any(), any(), any(), any());
+
+    verify(aclEntryRepo).softDeleteBySubject(eq("t"), eq(SubjectType.USER), eq("10"), any());
+    verify(aclEntryRepo).softDeleteByResource(eq("t"), eq(ResourceType.IAM_USER), eq("10"), any());
 
     @SuppressWarnings("unchecked")
     ArgumentCaptor<java.util.Set<String>> usersCaptor =
@@ -329,7 +341,9 @@ class UserDirectoryServiceTest {
     ForbiddenException ex =
         assertThrows(ForbiddenException.class, () -> service.softDeleteByUserId("1"));
     assertEquals(IamErrorCode.USER_IS_BUILTIN.code(), ex.getErrorCode().code());
-    verify(userRepo, never()).save(any());
+
+    verify(userRepo).findById("1");
+    verifyNoMoreInteractions(userRepo);
     verifyNoInteractions(personalSpaceTakeoverTrigger);
   }
 

@@ -36,11 +36,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class TenantDeprovisionServiceTest {
@@ -142,9 +145,10 @@ class TenantDeprovisionServiceTest {
     BusinessException ex =
         assertThrows(BusinessException.class, () -> service.deprovision("t1", 9L));
     assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
-    verify(requestRepository, never()).save(any());
-    verify(tenantRepository, never()).save(any());
-    verify(eventHub, never()).publish(any());
+
+    verify(tenantRepository).findByCode("t1");
+    verifyNoMoreInteractions(tenantRepository);
+    verifyNoInteractions(requestRepository, eventHub);
   }
 
   @Test
@@ -155,7 +159,8 @@ class TenantDeprovisionServiceTest {
     NotFoundException ex =
         assertThrows(NotFoundException.class, () -> service.deprovision("nope", 9L));
     assertEquals(PlatformErrorCode.TENANT_NOT_FOUND, ex.getErrorCode());
-    verify(eventHub, never()).publish(any());
+
+    verifyNoInteractions(requestRepository, eventHub);
   }
 
   @Test
@@ -167,12 +172,21 @@ class TenantDeprovisionServiceTest {
     BusinessException ex =
         assertThrows(BusinessException.class, () -> service.deprovision("t1", 9L));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS, ex.getErrorCode());
-    verify(requestRepository, never()).save(any());
+
+    verify(requestRepository).existsByTenantCodeAndStatusIn(eq("t1"), any());
 
     when(requestRepository.existsByTenantCodeAndStatusIn(anyString(), any())).thenReturn(false);
     when(requestRepository.save(any()))
         .thenThrow(new DataIntegrityViolationException("uk_plt_prov_req_open_tenant"));
     assertThrows(ConflictException.class, () -> service.deprovision("t1", 9L));
+
+    verify(requestRepository, times(2)).existsByTenantCodeAndStatusIn(eq("t1"), any());
+    ArgumentCaptor<PltProvisioningRequest> toctouCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository).save(toctouCaptor.capture());
+    assertEquals("t1", toctouCaptor.getValue().getTenantCode());
+    verifyNoMoreInteractions(requestRepository);
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -189,8 +203,9 @@ class TenantDeprovisionServiceTest {
         assertThrows(DataIntegrityViolationException.class, () -> service.deprovision("t1", 9L));
     assertSame(div, ex);
 
-    verify(tenantRepository, never()).save(any());
-    verify(eventHub, never()).publish(any());
+    verify(tenantRepository).findByCode("t1");
+    verifyNoMoreInteractions(tenantRepository);
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -214,7 +229,7 @@ class TenantDeprovisionServiceTest {
     assertEquals(Status.COMPLETED, captor.getValue().getStatus());
     assertNotNull(captor.getValue().getProcessedAt());
 
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -226,10 +241,10 @@ class TenantDeprovisionServiceTest {
 
     service.reportFailed(42L, "tangka", "pg schema drop failed");
 
-    verify(iamBuiltinDataSeeder, never()).delete(anyString());
+    verifyNoInteractions(iamBuiltinDataSeeder);
 
     assertEquals("DEPROVISIONING", deprovisioning.getStatus());
-    verify(tenantRepository, never()).save(any());
+    verifyNoInteractions(tenantRepository);
 
     ArgumentCaptor<PltProvisioningRequest> captor =
         ArgumentCaptor.forClass(PltProvisioningRequest.class);
@@ -246,7 +261,8 @@ class TenantDeprovisionServiceTest {
     NotFoundException ex =
         assertThrows(NotFoundException.class, () -> service.reportDone(99L, "tangka", null));
     assertEquals(PlatformErrorCode.DEPROVISION_REQUEST_NOT_FOUND, ex.getErrorCode());
-    verify(iamBuiltinDataSeeder, never()).delete(anyString());
+
+    verifyNoInteractions(iamBuiltinDataSeeder);
   }
 
   @Test
@@ -259,7 +275,8 @@ class TenantDeprovisionServiceTest {
     BusinessException ex =
         assertThrows(BusinessException.class, () -> service.reportDone(42L, "tangka", null));
     assertEquals(PlatformErrorCode.DEPROVISION_REPORT_INVALID, ex.getErrorCode());
-    verify(iamBuiltinDataSeeder, never()).delete(anyString());
+
+    verifyNoInteractions(iamBuiltinDataSeeder);
   }
 
   @Test
@@ -270,9 +287,9 @@ class TenantDeprovisionServiceTest {
 
     service.reportDone(42L, "tangka", null);
 
-    verify(iamBuiltinDataSeeder, never()).delete(anyString());
-    verify(tenantRepository, never()).save(any());
-    verify(requestRepository, never()).save(any());
+    verifyNoInteractions(iamBuiltinDataSeeder, tenantRepository);
+    verify(requestRepository).findById(42L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -297,8 +314,9 @@ class TenantDeprovisionServiceTest {
 
     service.disable("t1", 9L);
 
-    verify(tenantRepository, never()).save(any());
-    verify(eventHub, never()).publish(any());
+    verify(tenantRepository).findByCode("t1");
+    verifyNoMoreInteractions(tenantRepository);
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -308,7 +326,8 @@ class TenantDeprovisionServiceTest {
 
     BusinessException ex = assertThrows(BusinessException.class, () -> service.disable("t1", 9L));
     assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
-    verify(eventHub, never()).publish(any());
+
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -321,7 +340,8 @@ class TenantDeprovisionServiceTest {
 
     assertEquals("active", suspended.getStatus());
     verify(tenantRepository).save(suspended);
-    verify(eventHub, never()).publish(any());
+
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -375,8 +395,10 @@ class TenantDeprovisionServiceTest {
     int republished = service.reconcileStuckDeprovisioning(Duration.ofMinutes(30));
 
     assertEquals(0, republished);
-    verify(eventHub, never()).publish(any());
-    verify(tenantRepository, never()).save(any());
+
+    verifyNoInteractions(eventHub);
+    verify(tenantRepository).findByStatus("DEPROVISIONING");
+    verifyNoMoreInteractions(tenantRepository);
   }
 
   @Test
@@ -390,8 +412,10 @@ class TenantDeprovisionServiceTest {
     int republished = service.reconcileStuckDeprovisioning(Duration.ofMinutes(30));
 
     assertEquals(0, republished);
-    verify(eventHub, never()).publish(any());
-    verify(tenantRepository, never()).save(any());
+
+    verifyNoInteractions(eventHub);
+    verify(tenantRepository).findByStatus("DEPROVISIONING");
+    verifyNoMoreInteractions(tenantRepository);
   }
 
   @Test
@@ -432,6 +456,7 @@ class TenantDeprovisionServiceTest {
     NotFoundException ex =
         assertThrows(NotFoundException.class, () -> service.reportDone(42L, "tangka", null));
     assertEquals(PlatformErrorCode.TENANT_NOT_FOUND, ex.getErrorCode());
-    verify(iamBuiltinDataSeeder, never()).delete(anyString());
+
+    verifyNoInteractions(iamBuiltinDataSeeder);
   }
 }

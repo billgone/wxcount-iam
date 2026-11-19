@@ -226,7 +226,8 @@ class JwtAuthenticatedContextFilterTest {
 
     verify(userFacade).newUserContext("123", "");
     verify(filterChain).doFilter(request, response);
-    verify(response, never()).sendError(anyInt());
+
+    verifyNoInteractions(response);
   }
 
   @Test
@@ -242,7 +243,8 @@ class JwtAuthenticatedContextFilterTest {
 
     verify(userFacade).newUserContext("123", null);
     verify(filterChain).doFilter(request, response);
-    verify(response, never()).sendError(anyInt());
+
+    verifyNoInteractions(response);
   }
 
   @Test

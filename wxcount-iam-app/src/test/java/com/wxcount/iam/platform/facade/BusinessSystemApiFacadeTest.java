@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class BusinessSystemApiFacadeTest {
@@ -162,7 +162,7 @@ class BusinessSystemApiFacadeTest {
         .thenReturn(request(1L, "yuncui", Status.COMPLETED));
     facade.reportBusinessStatus(1L, Status.COMPLETED, 12, null);
 
-    verify(tenantDeprovisionService, never()).deprovision(anyString(), anyLong());
+    verifyNoInteractions(tenantDeprovisionService);
   }
 
   @Test
@@ -175,7 +175,7 @@ class BusinessSystemApiFacadeTest {
 
     facade.reportBusinessStatus(1L, Status.FAILED, null, null);
 
-    verify(tenantDeprovisionService, never()).deprovision(anyString(), anyLong());
+    verifyNoInteractions(tenantDeprovisionService);
   }
 
   @Test
@@ -191,6 +191,7 @@ class BusinessSystemApiFacadeTest {
 
     assertThrows(
         SystemException.class, () -> facade.reportBusinessStatus(1L, Status.FAILED, null, null));
-    verify(tenantDeprovisionService, never()).deprovision(anyString(), anyLong());
+
+    verifyNoInteractions(tenantDeprovisionService);
   }
 }

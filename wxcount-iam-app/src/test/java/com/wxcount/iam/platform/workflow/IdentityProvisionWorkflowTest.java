@@ -30,7 +30,6 @@ import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -38,6 +37,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class IdentityProvisionWorkflowTest {
@@ -143,8 +143,9 @@ class IdentityProvisionWorkflowTest {
     assertThat(saved.getName()).isEqualTo(TENANT_NAME);
     assertThat(saved.getStatus()).isEqualTo("active");
     assertThat(saved.getBrandConfig()).isNotNull();
+
     InOrder inOrder = inOrder(pltTenantRepository, iamBuiltinDataSeeder);
-    inOrder.verify(pltTenantRepository).save(any(PltTenant.class));
+    inOrder.verify(pltTenantRepository).save(captor.capture());
     inOrder.verify(iamBuiltinDataSeeder).seed(TENANT_CODE);
   }
 
@@ -170,13 +171,12 @@ class IdentityProvisionWorkflowTest {
     PltTenant saved = new PltTenant();
     saved.setCode(TENANT_CODE);
     when(pltTenantRepository.findByCode(TENANT_CODE)).thenReturn(Optional.of(saved));
-    doThrow(new RuntimeException("iam seed failed")).when(iamBuiltinDataSeeder).seed(anyString());
+    RuntimeException seedFailure = new RuntimeException("iam seed failed");
+    doThrow(seedFailure).when(iamBuiltinDataSeeder).seed(anyString());
 
     StepContext ctx = ctxForStep2(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 1));
 
-    assertThatThrownBy(() -> workflow.createTenantRecord(ctx))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("iam seed failed");
+    assertThatThrownBy(() -> workflow.createTenantRecord(ctx)).isSameAs(seedFailure);
 
     verify(iamBuiltinDataSeeder).delete(TENANT_CODE);
     verify(pltTenantRepository).delete(saved);
@@ -246,7 +246,7 @@ class IdentityProvisionWorkflowTest {
     stepOrder
         .verify(provisioningService)
         .updateProvisioningRequestStatus(eq(REQUEST_ID), eq(Status.IN_PROGRESS), eq(3), eq(null));
-    stepOrder.verify(eventHub).publish(any());
+    stepOrder.verify(eventHub).publish(captor.capture());
   }
 
   @Test
@@ -255,17 +255,16 @@ class IdentityProvisionWorkflowTest {
     PltTenant tenant = new PltTenant();
     tenant.setCode(TENANT_CODE);
     when(pltTenantRepository.findByCode(TENANT_CODE)).thenReturn(Optional.of(tenant));
-    Mockito.doThrow(new RuntimeException("db down"))
+    RuntimeException dbDown = new RuntimeException("db down");
+    Mockito.doThrow(dbDown)
         .when(provisioningService)
         .updateProvisioningRequestStatus(eq(REQUEST_ID), eq(Status.IN_PROGRESS), eq(3), eq(null));
 
     StepContext ctx = ctxForStep3(new ProvisionStepOutput(TENANT_CODE, TENANT_NAME, 2));
 
-    assertThatThrownBy(() -> workflow.publishProvisionedEvent(ctx))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("db down");
+    assertThatThrownBy(() -> workflow.publishProvisionedEvent(ctx)).isSameAs(dbDown);
 
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
     verify(provisioningService)
         .updateProvisioningRequestStatus(eq(REQUEST_ID), eq(Status.FAILED), eq(3), anyString());
   }

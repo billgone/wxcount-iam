@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.ObjectProvider;
@@ -66,8 +67,14 @@ class EsIndexProvisionerTest {
     assertTrue(result.contains("tenant_mytenant_knowledge"));
     assertTrue(result.contains("tenant_mytenant_wiki"));
 
-    verify(indicesClient, times(2))
-        .create(any(co.elastic.clients.elasticsearch.indices.CreateIndexRequest.class));
+    ArgumentCaptor<co.elastic.clients.elasticsearch.indices.CreateIndexRequest> createCaptor =
+        ArgumentCaptor.forClass(co.elastic.clients.elasticsearch.indices.CreateIndexRequest.class);
+    verify(indicesClient, times(2)).create(createCaptor.capture());
+    assertEquals(
+        List.of("tenant_mytenant_knowledge", "tenant_mytenant_wiki"),
+        createCaptor.getAllValues().stream()
+            .map(co.elastic.clients.elasticsearch.indices.CreateIndexRequest::index)
+            .toList());
   }
 
   @Test
@@ -120,7 +127,27 @@ class EsIndexProvisionerTest {
     assertTrue(result.contains("tenant_mytenant_knowledge"));
     assertTrue(result.contains("tenant_mytenant_wiki"));
 
-    verify(indicesClient, times(2)).delete(any(java.util.function.Function.class));
+    @SuppressWarnings("rawtypes")
+    ArgumentCaptor<java.util.function.Function> deleteCaptor =
+        ArgumentCaptor.forClass(java.util.function.Function.class);
+    verify(indicesClient, times(2)).delete(deleteCaptor.capture());
+    assertEquals(
+        List.of("tenant_mytenant_knowledge", "tenant_mytenant_wiki"),
+        deleteCaptor.getAllValues().stream()
+            .map(
+                fn -> {
+                  Object builder =
+                      fn.apply(
+                          new co.elastic.clients.elasticsearch.indices.DeleteIndexRequest
+                              .Builder());
+                  return ((co.elastic.clients.util.ObjectBuilder<
+                              co.elastic.clients.elasticsearch.indices.DeleteIndexRequest>)
+                          builder)
+                      .build()
+                      .index();
+                })
+            .flatMap(java.util.List::stream)
+            .toList());
   }
 
   @Test
@@ -168,7 +195,14 @@ class EsIndexProvisionerTest {
     assertEquals(2, result.size());
     assertTrue(result.contains("kg-a1b2c3d4-tenant_mytenant_knowledge_s1"));
     assertTrue(result.contains("kg-a1b2c3d4-tenant_mytenant_wiki_s1"));
-    verify(indicesClient, times(2))
-        .create(any(co.elastic.clients.elasticsearch.indices.CreateIndexRequest.class));
+
+    ArgumentCaptor<co.elastic.clients.elasticsearch.indices.CreateIndexRequest> createCaptor =
+        ArgumentCaptor.forClass(co.elastic.clients.elasticsearch.indices.CreateIndexRequest.class);
+    verify(indicesClient, times(2)).create(createCaptor.capture());
+    assertEquals(
+        List.of("kg-a1b2c3d4-tenant_mytenant_knowledge_s1", "kg-a1b2c3d4-tenant_mytenant_wiki_s1"),
+        createCaptor.getAllValues().stream()
+            .map(co.elastic.clients.elasticsearch.indices.CreateIndexRequest::index)
+            .toList());
   }
 }

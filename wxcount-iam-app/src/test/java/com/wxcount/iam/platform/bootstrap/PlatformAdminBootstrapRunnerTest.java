@@ -53,13 +53,17 @@ class PlatformAdminBootstrapRunnerTest {
   void nonEmptyTable_skips() {
     when(repo.count()).thenReturn(3L);
     runner().run(null);
-    verify(repo, never()).save(any());
+
+    verify(repo).count();
+    verifyNoMoreInteractions(repo);
   }
 
   @Test
   void missingConfig_warnsAndSkips() {
     when(repo.count()).thenReturn(0L);
     runner().run(null);
-    verify(repo, never()).save(any());
+
+    verify(repo).count();
+    verifyNoMoreInteractions(repo);
   }
 }

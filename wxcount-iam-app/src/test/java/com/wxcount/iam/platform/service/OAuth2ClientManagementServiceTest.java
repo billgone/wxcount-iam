@@ -33,9 +33,10 @@ import org.springframework.security.oauth2.server.authorization.settings.ClientS
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class OAuth2ClientManagementServiceTest {
@@ -91,7 +92,10 @@ class OAuth2ClientManagementServiceTest {
     assertThat(row.getScopes()).containsExactly("read", "write");
     assertThat(row.getStatus()).isEqualTo(AccountStatus.ACTIVE);
     assertThat(row.getOwnerTeamId()).isEqualTo("team-root-1");
-    verify(iamOauth2ClientRepository, times(1)).save(any(IamOauth2Client.class));
+
+    ArgumentCaptor<IamOauth2Client> iamCaptor = ArgumentCaptor.forClass(IamOauth2Client.class);
+    verify(iamOauth2ClientRepository, times(1)).save(iamCaptor.capture());
+    assertThat(iamCaptor.getValue()).isSameAs(row);
 
     ArgumentCaptor<RegisteredClient> captor = ArgumentCaptor.forClass(RegisteredClient.class);
     verify(registeredClientRepository).save(captor.capture());
@@ -153,7 +157,8 @@ class OAuth2ClientManagementServiceTest {
     assertThat(existing.getClientSecretHash()).isEqualTo("new-bcrypt-hash");
     assertThat(existing.getScopes()).containsExactly("openid");
     assertThat(existing.getOwnerTeamId()).as("更新不重写归属（root 团队不重复查）").isEqualTo("team-existing");
-    verify(iamTeamRepository, never()).findByTenantIdAndCode(any(), any());
+
+    verifyNoInteractions(iamTeamRepository);
     verify(iamOauth2ClientRepository, times(1)).save(existing);
 
     ArgumentCaptor<RegisteredClient> captor = ArgumentCaptor.forClass(RegisteredClient.class);
@@ -204,8 +209,10 @@ class OAuth2ClientManagementServiceTest {
     assertThat(ex.getErrorCode()).isEqualTo(PlatformErrorCode.TENANT_NOT_FOUND);
     assertThat(ex.getMessage()).contains("root team");
 
-    verify(iamOauth2ClientRepository, never()).save(any());
-    verify(registeredClientRepository, never()).save(any());
+    verify(registeredClientRepository).findByClientId(CLIENT_ID);
+    verifyNoMoreInteractions(registeredClientRepository);
+    verify(iamOauth2ClientRepository).findByTenantIdAndClientId(TENANT, CLIENT_ID);
+    verifyNoMoreInteractions(iamOauth2ClientRepository);
   }
 
   @Test
@@ -238,8 +245,9 @@ class OAuth2ClientManagementServiceTest {
 
     assertThat(ex.getMessage()).isEqualTo("plt.oauth2_client.tenant_mismatch");
 
-    verify(iamOauth2ClientRepository, never()).save(any());
-    verify(registeredClientRepository, never()).save(any());
+    verifyNoInteractions(iamOauth2ClientRepository);
+    verify(registeredClientRepository).findByClientId(CLIENT_ID);
+    verifyNoMoreInteractions(registeredClientRepository);
   }
 
   private IamTeam rootTeam(String id) {

@@ -54,6 +54,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class ProvisioningServiceTest {
@@ -123,7 +125,12 @@ class ProvisioningServiceTest {
 
     assertEquals("Tenant One", request.getTenantName());
     assertEquals(payload, request.getPayload());
-    verify(requestRepository, times(1)).save(any());
+
+    ArgumentCaptor<PltProvisioningRequest> savedCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).save(savedCaptor.capture());
+    assertEquals(Status.PENDING, savedCaptor.getValue().getStatus());
+    assertEquals("t1", savedCaptor.getValue().getTenantCode());
   }
 
   @Test
@@ -138,7 +145,8 @@ class ProvisioningServiceTest {
                 service.createProvisioningRequest(
                     7L, "t1", "Name", RequestType.CREATE_TENANT, null));
     assertEquals(PlatformErrorCode.TENANT_CODE_ALREADY_EXISTS, ex.getErrorCode());
-    verify(requestRepository, never()).save(any());
+
+    verifyNoInteractions(requestRepository);
   }
 
   @Test
@@ -156,7 +164,11 @@ class ProvisioningServiceTest {
                 service.createProvisioningRequest(
                     7L, "t1", "Name", RequestType.CREATE_TENANT, null));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS, ex.getErrorCode());
-    verify(requestRepository, never()).save(any());
+
+    verify(requestRepository)
+        .existsByTenantCodeAndStatusIn(
+            "t1", List.of(Status.PENDING, Status.APPROVED, Status.IN_PROGRESS));
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -197,7 +209,13 @@ class ProvisioningServiceTest {
       sync.afterCommit();
     }
     verify(hatchetClient, times(1)).trigger(ProvisioningService.IDENTITY_PROVISION_WORKFLOW_NAME);
-    verify(triggerBuilder, times(1)).withInput(any(ProvisioningInput.class));
+    ArgumentCaptor<ProvisioningInput> inputCaptor =
+        ArgumentCaptor.forClass(ProvisioningInput.class);
+    verify(triggerBuilder, times(1)).withInput(inputCaptor.capture());
+
+    assertEquals("t1", inputCaptor.getValue().tenantCode());
+    assertEquals("Test Tenant", inputCaptor.getValue().tenantName());
+    assertEquals(101L, inputCaptor.getValue().requestId());
     verify(triggerBuilder, times(1)).run();
   }
 
@@ -209,7 +227,7 @@ class ProvisioningServiceTest {
     BusinessException ex =
         assertThrows(BusinessException.class, () -> service.approveProvisioningRequest(404L, 9L));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND, ex.getErrorCode());
-    verify(hatchetClient, never()).trigger(anyString());
+    verifyNoInteractions(hatchetClient);
   }
 
   @Test
@@ -222,7 +240,7 @@ class ProvisioningServiceTest {
     BusinessException ex =
         assertThrows(BusinessException.class, () -> service.approveProvisioningRequest(101L, 9L));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
-    verify(hatchetClient, never()).trigger(anyString());
+    verifyNoInteractions(hatchetClient);
   }
 
   @Test
@@ -236,8 +254,9 @@ class ProvisioningServiceTest {
         assertThrows(BusinessException.class, () -> service.approveProvisioningRequest(101L, 7L));
     assertEquals(PlatformErrorCode.APPROVER_SAME_AS_REQUESTER, ex.getErrorCode());
 
-    verify(requestRepository, never()).save(any());
-    verify(hatchetClient, never()).trigger(anyString());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
+    verifyNoInteractions(hatchetClient);
   }
 
   @Test
@@ -252,7 +271,11 @@ class ProvisioningServiceTest {
 
     assertEquals(Status.APPROVED, approved.getStatus());
     assertEquals(9L, approved.getProcessedByAdminId());
-    verify(requestRepository, times(1)).save(any());
+    ArgumentCaptor<PltProvisioningRequest> savedCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).save(savedCaptor.capture());
+    assertEquals(Status.APPROVED, savedCaptor.getValue().getStatus());
+    assertEquals(9L, savedCaptor.getValue().getProcessedByAdminId());
   }
 
   @Test
@@ -269,7 +292,11 @@ class ProvisioningServiceTest {
 
     assertEquals(Status.APPROVED, approved.getStatus());
     assertEquals(9L, approved.getProcessedByAdminId());
-    verify(requestRepository, times(1)).save(any());
+    ArgumentCaptor<PltProvisioningRequest> savedCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).save(savedCaptor.capture());
+    assertEquals(Status.APPROVED, savedCaptor.getValue().getStatus());
+    assertEquals(9L, savedCaptor.getValue().getProcessedByAdminId());
 
     verify(hatchetClient, never()).trigger(anyString());
     for (TransactionSynchronization sync :
@@ -277,7 +304,12 @@ class ProvisioningServiceTest {
       sync.afterCommit();
     }
     verify(hatchetClient, times(1)).trigger(ProvisioningService.IDENTITY_PROVISION_WORKFLOW_NAME);
-    verify(triggerBuilder, times(1)).withInput(any(ProvisioningInput.class));
+    ArgumentCaptor<ProvisioningInput> inputCaptor =
+        ArgumentCaptor.forClass(ProvisioningInput.class);
+    verify(triggerBuilder, times(1)).withInput(inputCaptor.capture());
+    assertEquals("t1", inputCaptor.getValue().tenantCode());
+    assertEquals("Test Tenant", inputCaptor.getValue().tenantName());
+    assertEquals(101L, inputCaptor.getValue().requestId());
     verify(triggerBuilder, times(1)).run();
   }
 
@@ -305,7 +337,7 @@ class ProvisioningServiceTest {
         assertThrows(ConflictException.class, () -> service.approveProvisioningRequest(101L, 9L));
     assertEquals(SystemErrorCode.CONCURRENT_MODIFICATION, ex.getErrorCode());
 
-    verify(hatchetClient, never()).trigger(anyString());
+    verifyNoInteractions(hatchetClient);
   }
 
   @Test
@@ -319,7 +351,7 @@ class ProvisioningServiceTest {
         assertThrows(BusinessException.class, () -> service.approveProvisioningRequest(101L, 9L));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
 
-    verify(hatchetClient, never()).trigger(anyString());
+    verifyNoInteractions(hatchetClient);
   }
 
   @Test
@@ -406,7 +438,8 @@ class ProvisioningServiceTest {
 
     assertEquals(403, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -423,7 +456,12 @@ class ProvisioningServiceTest {
     assertEquals(Status.REJECTED, rejected.getStatus());
     assertEquals("duplicate", rejected.getErrorMessage());
     assertEquals(9L, rejected.getProcessedByAdminId());
-    verify(requestRepository, times(1)).save(any());
+    ArgumentCaptor<PltProvisioningRequest> savedCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).save(savedCaptor.capture());
+    assertEquals(Status.REJECTED, savedCaptor.getValue().getStatus());
+    assertEquals("duplicate", savedCaptor.getValue().getErrorMessage());
+    assertEquals(9L, savedCaptor.getValue().getProcessedByAdminId());
   }
 
   @Test
@@ -441,7 +479,11 @@ class ProvisioningServiceTest {
     assertEquals(Status.REJECTED, rejected.getStatus());
     assertEquals("duplicate", rejected.getErrorMessage());
     assertEquals(9L, rejected.getProcessedByAdminId());
-    verify(requestRepository, times(1)).save(any());
+    ArgumentCaptor<PltProvisioningRequest> savedCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).save(savedCaptor.capture());
+    assertEquals(Status.REJECTED, savedCaptor.getValue().getStatus());
+    assertEquals("duplicate", savedCaptor.getValue().getErrorMessage());
   }
 
   @Test
@@ -456,7 +498,11 @@ class ProvisioningServiceTest {
         service.updateProvisioningRequestStatus(101L, Status.IN_PROGRESS, 1, null);
 
     assertEquals(Status.IN_PROGRESS, updated.getStatus());
-    verify(requestRepository, times(1)).save(any());
+    ArgumentCaptor<PltProvisioningRequest> savedCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).save(savedCaptor.capture());
+    assertEquals(Status.IN_PROGRESS, savedCaptor.getValue().getStatus());
+    assertEquals(1, savedCaptor.getValue().getPayload().path("currentStep").asInt());
   }
 
   @Test
@@ -469,7 +515,9 @@ class ProvisioningServiceTest {
     PltProvisioningRequest result =
         service.updateProvisioningRequestStatus(101L, Status.IN_PROGRESS, 1, null);
     assertEquals(Status.COMPLETED, result.getStatus());
-    verify(requestRepository, never()).save(any());
+
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -484,7 +532,8 @@ class ProvisioningServiceTest {
             BusinessException.class,
             () -> service.updateProvisioningRequestStatus(101L, Status.IN_PROGRESS, 1, null));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -718,7 +767,8 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_BUSINESS_REQUEST_TYPE_INVALID, ex.getErrorCode());
 
     assertEquals(Status.IN_PROGRESS, deleteRequest.getStatus());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -741,7 +791,14 @@ class ProvisioningServiceTest {
 
     assertNotNull(saved);
     assertEquals(Status.COMPLETED, saved.getStatus());
-    verify(requestRepository, times(2)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(2)).saveAndFlush(flushCaptor.capture());
+
+    assertEquals(Status.COMPLETED, flushCaptor.getAllValues().get(0).getStatus());
+    assertEquals(Status.COMPLETED, flushCaptor.getAllValues().get(1).getStatus());
+    assertEquals(5, flushCaptor.getAllValues().get(0).getVersion());
+    assertEquals(6, flushCaptor.getAllValues().get(1).getVersion());
   }
 
   @Test
@@ -764,7 +821,13 @@ class ProvisioningServiceTest {
             ConflictException.class,
             () -> service.reportBusinessStatus(101L, Status.COMPLETED, 12, "业务段收口"));
     assertEquals(SystemErrorCode.CONCURRENT_MODIFICATION, ex.getErrorCode());
-    verify(requestRepository, times(3)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(3)).saveAndFlush(flushCaptor.capture());
+
+    for (PltProvisioningRequest attempt : flushCaptor.getAllValues()) {
+      assertEquals(Status.COMPLETED, attempt.getStatus());
+    }
   }
 
   @Test
@@ -783,7 +846,11 @@ class ProvisioningServiceTest {
 
     assertEquals(Status.COMPLETED, saved.getStatus());
 
-    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).saveAndFlush(flushCaptor.capture());
+    assertEquals(Status.COMPLETED, flushCaptor.getValue().getStatus());
+    assertEquals("业务段收口", flushCaptor.getValue().getErrorMessage());
   }
 
   @Test
@@ -803,7 +870,12 @@ class ProvisioningServiceTest {
     assertEquals(4, saved.getPayload().path("currentStep").asInt());
 
     assertNull(saved.getProcessedAt());
-    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).saveAndFlush(flushCaptor.capture());
+    assertEquals(Status.TRIGGERED, flushCaptor.getValue().getStatus());
+    assertEquals(4, flushCaptor.getValue().getPayload().path("currentStep").asInt());
+    assertNull(flushCaptor.getValue().getProcessedAt());
   }
 
   @Test
@@ -828,7 +900,12 @@ class ProvisioningServiceTest {
 
     assertNull(saved.getErrorMessage());
     assertNull(saved.getProcessedAt());
-    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).saveAndFlush(flushCaptor.capture());
+    assertEquals(Status.TRIGGERED, flushCaptor.getValue().getStatus());
+    assertSame(originalPayload, flushCaptor.getValue().getPayload());
+    assertNull(flushCaptor.getValue().getProcessedAt());
   }
 
   @Test
@@ -846,7 +923,11 @@ class ProvisioningServiceTest {
     assertEquals(Status.COMPLETED, saved.getStatus());
     assertEquals("业务段收口", saved.getErrorMessage());
     assertNotNull(saved.getProcessedAt());
-    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).saveAndFlush(flushCaptor.capture());
+    assertEquals(Status.COMPLETED, flushCaptor.getValue().getStatus());
+    assertEquals("业务段收口", flushCaptor.getValue().getErrorMessage());
   }
 
   @Test
@@ -864,7 +945,11 @@ class ProvisioningServiceTest {
     assertEquals(Status.FAILED, saved.getStatus());
     assertEquals("ES index create failed", saved.getErrorMessage());
     assertNotNull(saved.getProcessedAt());
-    verify(requestRepository, times(1)).saveAndFlush(any(PltProvisioningRequest.class));
+    ArgumentCaptor<PltProvisioningRequest> flushCaptor =
+        ArgumentCaptor.forClass(PltProvisioningRequest.class);
+    verify(requestRepository, times(1)).saveAndFlush(flushCaptor.capture());
+    assertEquals(Status.FAILED, flushCaptor.getValue().getStatus());
+    assertEquals("ES index create failed", flushCaptor.getValue().getErrorMessage());
   }
 
   @Test
@@ -881,7 +966,8 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
 
     assertEquals(Status.TRIGGERED, triggered.getStatus());
-    verify(requestRepository, never()).saveAndFlush(any(PltProvisioningRequest.class));
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -897,7 +983,8 @@ class ProvisioningServiceTest {
             () -> service.reportBusinessStatus(101L, Status.REJECTED, 4, null));
     assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
     assertEquals(Status.TRIGGERED, triggered.getStatus());
-    verify(requestRepository, never()).saveAndFlush(any(PltProvisioningRequest.class));
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -915,7 +1002,8 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
 
     assertEquals(Status.IN_PROGRESS, inProgress.getStatus());
-    verify(requestRepository, never()).saveAndFlush(any(PltProvisioningRequest.class));
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -933,7 +1021,8 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
 
     assertEquals(400, ex.getErrorCode().httpStatus());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -962,8 +1051,8 @@ class ProvisioningServiceTest {
             any());
     assertEquals(List.of(Status.APPROVED, Status.IN_PROGRESS), List.copyOf(triggerable.getValue()));
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -984,8 +1073,8 @@ class ProvisioningServiceTest {
         .claimTriggered(
             eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1011,8 +1100,8 @@ class ProvisioningServiceTest {
             eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
     assertEquals(Status.TRIGGERED, triggered.getStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1033,8 +1122,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository)
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1052,8 +1144,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository)
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1071,8 +1166,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository)
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1090,8 +1188,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository)
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1109,8 +1210,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository)
+        .claimTriggered(
+            eq(101L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1126,8 +1230,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND, ex.getErrorCode());
     assertEquals(404, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).saveAndFlush(any());
-    verify(requestRepository, never()).save(any());
+    verify(requestRepository)
+        .claimTriggered(
+            eq(404L), eq(Status.TRIGGERED), eq(RequestType.CREATE_TENANT), any(), any());
+    verify(requestRepository).findById(404L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1148,8 +1255,10 @@ class ProvisioningServiceTest {
     assertEquals(Status.IN_PROGRESS, result.getStatus());
     verify(eventHub).publish(argThat(ev -> ev instanceof TenantProvisionedEvent));
 
-    verify(requestRepository, never()).save(any());
-    verify(requestRepository, never()).saveAndFlush(any());
+    verify(requestRepository)
+        .resetTriggeredToInProgress(eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1200,10 +1309,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(tenantRepository, never()).findForUpdate(any());
-    verify(eventHub, never()).publish(any());
-    verify(requestRepository, never()).save(any());
-    verify(requestRepository, never()).saveAndFlush(any());
+    verifyNoInteractions(tenantRepository, eventHub);
+    verify(requestRepository)
+        .resetTriggeredToInProgress(eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1223,10 +1333,11 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
 
-    verify(tenantRepository, never()).findForUpdate(any());
-    verify(eventHub, never()).publish(any());
-    verify(requestRepository, never()).save(any());
-    verify(requestRepository, never()).saveAndFlush(any());
+    verifyNoInteractions(tenantRepository, eventHub);
+    verify(requestRepository)
+        .resetTriggeredToInProgress(eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any());
+    verify(requestRepository).findById(101L);
+    verifyNoMoreInteractions(requestRepository);
   }
 
   @Test
@@ -1245,7 +1356,7 @@ class ProvisioningServiceTest {
         assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_INVALID_STATUS, ex.getErrorCode());
     assertEquals(400, ex.getErrorCode().httpStatus());
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -1260,7 +1371,7 @@ class ProvisioningServiceTest {
         assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(404L));
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_NOT_FOUND, ex.getErrorCode());
     assertEquals(404, ex.getErrorCode().httpStatus());
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -1279,7 +1390,7 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.TENANT_NOT_FOUND, ex.getErrorCode());
     assertEquals(404, ex.getErrorCode().httpStatus());
 
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -1301,7 +1412,7 @@ class ProvisioningServiceTest {
         assertThrows(BusinessException.class, () -> service.retryBusinessProvisioning(101L));
     assertEquals(PlatformErrorCode.TENANT_STATUS_INVALID, ex.getErrorCode());
     assertEquals(409, ex.getErrorCode().httpStatus());
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -1320,9 +1431,10 @@ class ProvisioningServiceTest {
     assertEquals(PlatformErrorCode.PROVISIONING_REQUEST_OPEN_EXISTS, ex.getErrorCode());
     assertEquals(409, ex.getErrorCode().httpStatus());
 
-    verify(requestRepository, never()).findById(any());
-    verify(tenantRepository, never()).findForUpdate(any());
-    verify(eventHub, never()).publish(any());
+    verify(requestRepository)
+        .resetTriggeredToInProgress(eq(101L), eq(Status.TRIGGERED), eq(Status.IN_PROGRESS), any());
+    verifyNoMoreInteractions(requestRepository);
+    verifyNoInteractions(tenantRepository, eventHub);
   }
 
   @Test
@@ -1340,8 +1452,7 @@ class ProvisioningServiceTest {
         assertThrows(
             DataIntegrityViolationException.class, () -> service.retryBusinessProvisioning(101L));
     assertSame(cause, ex);
-    verify(tenantRepository, never()).findForUpdate(any());
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(tenantRepository, eventHub);
   }
 
   private PltProvisioningRequest buildPendingRequest() {

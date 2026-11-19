@@ -35,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class InviteServiceTest {
@@ -96,7 +96,9 @@ class InviteServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.invite("u@x.com", "10", null));
     assertEquals(IamErrorCode.INVITE_EMAIL_CONFLICT.code(), ex.getErrorCode().code());
-    verify(invitationRepo, never()).save(any());
+
+    verify(invitationRepo).findActiveByEmail(eq("t"), eq("u@x.com"), any());
+    verifyNoMoreInteractions(invitationRepo);
   }
 
   @Test
@@ -138,8 +140,25 @@ class InviteServiceTest {
     assertEquals(List.of(), result.roles());
 
     assertNotNull(inv.getAcceptedAt(), "acceptedAt 应被设置（一次性）");
-    verify(accountRepo).save(any(IamAccount.class));
-    verify(userTeamRepo).save(any());
+
+    org.mockito.ArgumentCaptor<IamAccount> accountCaptor =
+        org.mockito.ArgumentCaptor.forClass(IamAccount.class);
+    verify(accountRepo).save(accountCaptor.capture());
+    IamAccount savedAccount = accountCaptor.getValue();
+    assertEquals("yuncui", savedAccount.getTenantId());
+    assertEquals(AccountType.EMAIL, savedAccount.getAccountType());
+    assertEquals("u@x.com", savedAccount.getIdentifier());
+    assertEquals("50", savedAccount.getUser().getId());
+    assertEquals(com.wxcount.iam.sdk.enums.AccountStatus.ACTIVE, savedAccount.getStatus());
+    assertTrue(savedAccount.getPasswordHash() != null && !savedAccount.getPasswordHash().isBlank());
+    assertTrue(!savedAccount.getPasswordHash().contains("password123"), "密码必须是 bcrypt 摘要，不落明文");
+
+    org.mockito.ArgumentCaptor<com.wxcount.iam.core.entity.IamUserTeam> utCaptor =
+        org.mockito.ArgumentCaptor.forClass(com.wxcount.iam.core.entity.IamUserTeam.class);
+    verify(userTeamRepo).save(utCaptor.capture());
+    assertEquals("50", utCaptor.getValue().getUser().getId());
+    assertEquals("10", utCaptor.getValue().getTeam().getId());
+    assertEquals(Boolean.TRUE, utCaptor.getValue().getIsPrimary());
   }
 
   @Test

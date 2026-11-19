@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -322,7 +323,16 @@ class AclControllerTest {
                         .formatted(NANO_ID, NANO_ID, NANO_ID)))
         .andExpect(status().isNoContent());
 
-    verify(aclFacade).grant(anyGrantRequest());
+    ArgumentCaptor<AclGrantRequest> grantCaptor = ArgumentCaptor.forClass(AclGrantRequest.class);
+    verify(aclFacade).grant(grantCaptor.capture());
+    AclGrantRequest granted = grantCaptor.getValue();
+    assertThat(granted.scopeResourceType()).isEqualTo("IAM_TEAM");
+    assertThat(granted.scopeResourceId()).isEqualTo(NANO_ID);
+    assertThat(granted.resourceType()).isEqualTo("KB_CATEGORY");
+    assertThat(granted.resourceId()).isEqualTo("1");
+    assertThat(granted.subjectType()).isEqualTo("USER");
+    assertThat(granted.subjectId()).isEqualTo(NANO_ID);
+    assertThat(granted.roleId()).isEqualTo(NANO_ID);
   }
 
   @Test
@@ -376,7 +386,15 @@ class AclControllerTest {
                         .formatted(NANO_ID)))
         .andExpect(status().isNoContent());
 
-    verify(aclFacade).deny(anyDenyRequest());
+    ArgumentCaptor<AclDenyRequest> denyCaptor = ArgumentCaptor.forClass(AclDenyRequest.class);
+    verify(aclFacade).deny(denyCaptor.capture());
+    AclDenyRequest denied = denyCaptor.getValue();
+    assertThat(denied.scopeResourceType()).isEqualTo("NONE");
+    assertThat(denied.scopeResourceId()).isEqualTo("0");
+    assertThat(denied.resourceType()).isEqualTo("KB_CATEGORY");
+    assertThat(denied.resourceId()).isEqualTo("1");
+    assertThat(denied.subjectType()).isEqualTo("USER");
+    assertThat(denied.subjectId()).isEqualTo(NANO_ID);
   }
 
   @Test
@@ -453,18 +471,17 @@ class AclControllerTest {
                         .formatted(NANO_ID, NANO_ID)))
         .andExpect(status().isNoContent());
 
-    verify(aclFacade).batch(anyBatchRequest());
-  }
-
-  private AclGrantRequest anyGrantRequest() {
-    return org.mockito.ArgumentMatchers.any(AclGrantRequest.class);
-  }
-
-  private AclDenyRequest anyDenyRequest() {
-    return org.mockito.ArgumentMatchers.any(AclDenyRequest.class);
-  }
-
-  private AclBatchRequest anyBatchRequest() {
-    return org.mockito.ArgumentMatchers.any(AclBatchRequest.class);
+    ArgumentCaptor<AclBatchRequest> batchCaptor = ArgumentCaptor.forClass(AclBatchRequest.class);
+    verify(aclFacade).batch(batchCaptor.capture());
+    assertThat(batchCaptor.getValue().operations()).hasSize(1);
+    var op = batchCaptor.getValue().operations().get(0);
+    assertThat(op.operation()).isEqualTo("grant");
+    assertThat(op.scopeResourceType()).isEqualTo("NONE");
+    assertThat(op.scopeResourceId()).isEqualTo("0");
+    assertThat(op.resourceType()).isEqualTo("KB_CATEGORY");
+    assertThat(op.resourceId()).isEqualTo("1");
+    assertThat(op.subjectType()).isEqualTo("USER");
+    assertThat(op.subjectId()).isEqualTo(NANO_ID);
+    assertThat(op.roleId()).isEqualTo(NANO_ID);
   }
 }

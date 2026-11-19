@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class PositionServiceTest {
@@ -77,7 +77,9 @@ class PositionServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.create("pm", "项目经理", null));
     assertEquals(PositionErrorCode.CODE_CONFLICT.code(), ex.getErrorCode().code());
-    verify(repo, never()).save(any(IamPosition.class));
+
+    verify(repo).existsByTenantIdAndCode("t", "pm");
+    verifyNoMoreInteractions(repo);
   }
 
   @Test
@@ -93,7 +95,10 @@ class PositionServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.create("pm", "项目经理", null));
     assertEquals(PositionErrorCode.NAME_CONFLICT.code(), ex.getErrorCode().code());
-    verify(repo, never()).save(any(IamPosition.class));
+
+    verify(repo).existsByTenantIdAndCode("t", "pm");
+    verify(repo).existsByTenantIdAndOwnerTeamIdAndName("t", "1", "项目经理");
+    verifyNoMoreInteractions(repo);
   }
 
   @Test
@@ -148,7 +153,10 @@ class PositionServiceTest {
     ConflictException ex =
         assertThrows(ConflictException.class, () -> service.update("10", "pm", "技术负责人", null));
     assertEquals(PositionErrorCode.NAME_CONFLICT.code(), ex.getErrorCode().code());
-    verify(repo, never()).save(any(IamPosition.class));
+
+    verify(repo).findById("10");
+    verify(repo).existsByTenantIdAndOwnerTeamIdAndName("t", "1", "技术负责人");
+    verifyNoMoreInteractions(repo);
   }
 
   @Test
@@ -196,7 +204,10 @@ class PositionServiceTest {
     when(repo.isInUse("t", "10")).thenReturn(true);
     ConflictException ex = assertThrows(ConflictException.class, () -> service.delete("10"));
     assertEquals(PositionErrorCode.IN_USE.code(), ex.getErrorCode().code());
-    verify(repo, never()).save(any(IamPosition.class));
+
+    verify(repo).findById("10");
+    verify(repo).isInUse("t", "10");
+    verifyNoMoreInteractions(repo);
   }
 
   @Test
@@ -214,7 +225,8 @@ class PositionServiceTest {
     Page<IamPosition> mockPage = Page.empty(pageable);
     when(repo.search(any(), any(), any())).thenReturn(mockPage);
     service.list(null, pageable);
-    verify(repo).search(any(), any(), any());
+
+    verify(repo).search("t", null, pageable);
   }
 
   private static IamPosition position(String id, String code, String name) {

@@ -24,10 +24,9 @@ import org.mockito.quality.Strictness;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -83,7 +82,7 @@ class AclChangedPublisherTest {
 
     publisher.publishSubjectAffected("t1", SubjectType.TEAM, "team7");
 
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -91,8 +90,7 @@ class AclChangedPublisherTest {
   void clientSubject_noEvent() {
     publisher.publishSubjectAffected("t1", SubjectType.CLIENT, "c1");
 
-    verify(eventHub, never()).publish(any());
-    verify(userTeamRepository, never()).findByTenantIdAndTeamId(any(), any());
+    verifyNoInteractions(eventHub, userTeamRepository);
   }
 
   @Test
@@ -120,7 +118,7 @@ class AclChangedPublisherTest {
   void publishAffectedUsers_emptyCollection_noEvent() {
     publisher.publishAffectedUsers("t1", java.util.Set.of());
 
-    verify(eventHub, never()).publish(any());
+    verifyNoInteractions(eventHub);
   }
 
   @Test
@@ -135,7 +133,7 @@ class AclChangedPublisherTest {
     assertEquals(List.of("u1", "u2"), subjects);
     assertTrue(captor.getAllValues().stream().allMatch(e -> "t1".equals(e.tenantCode())));
 
-    verify(userTeamRepository, never()).findByTenantIdAndTeamId(any(), any());
+    verifyNoInteractions(userTeamRepository);
   }
 
   private static IamUserTeam member(String userId) {

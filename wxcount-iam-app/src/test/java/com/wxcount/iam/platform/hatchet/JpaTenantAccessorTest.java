@@ -144,7 +144,8 @@ class JpaTenantAccessorTest {
             IllegalArgumentException.class,
             () -> accessor.updateHatchetCredentials("unknown", "ht", "tok"));
     assertTrue(ex.getMessage().contains("unknown"));
-    verify(infraLocationRepository, never()).save(any());
+
+    verifyNoInteractions(infraLocationRepository);
   }
 
   @Test
@@ -159,7 +160,9 @@ class JpaTenantAccessorTest {
             IllegalArgumentException.class,
             () -> accessor.updateHatchetCredentials("yuncui", "ht", "tok"));
     assertTrue(ex.getMessage().contains("tangka_infra_location"));
-    verify(infraLocationRepository, never()).save(any());
+
+    verify(infraLocationRepository).findById("yuncui");
+    verifyNoMoreInteractions(infraLocationRepository);
   }
 
   private PltTenant createTenant(String code, String name) {

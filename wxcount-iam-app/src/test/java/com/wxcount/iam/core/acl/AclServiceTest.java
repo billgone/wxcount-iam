@@ -38,18 +38,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -152,18 +153,8 @@ class AclServiceTest {
             ForbiddenException.class,
             () -> aclService.grant(caller, target, SubjectType.USER, "20", "100"));
     assertThat(ex.getErrorCode()).isEqualTo(AclErrorCode.ACL_FORBIDDEN);
-    verify(aclEntryRepository, never())
-        .upsert(
-            anyString(),
-            any(),
-            any(),
-            any(),
-            any(),
-            any(),
-            any(),
-            anyString(),
-            any(),
-            anyBoolean());
+
+    verifyNoInteractions(aclEntryRepository);
   }
 
   @Test
@@ -514,18 +505,10 @@ class AclServiceTest {
             ForbiddenException.class,
             () -> aclService.deny(caller, target, SubjectType.USER, "20"));
     assertThat(ex.getErrorCode()).isEqualTo(AclErrorCode.ACL_FORBIDDEN);
-    verify(aclEntryRepository, never())
-        .upsert(
-            anyString(),
-            any(),
-            any(),
-            any(),
-            any(),
-            any(),
-            any(),
-            anyString(),
-            any(),
-            anyBoolean());
+
+    verify(aclEntryRepository)
+        .findByTenantIdAndSubjectTypeAndSubjectId("t", SubjectType.USER, "20");
+    verifyNoMoreInteractions(aclEntryRepository);
   }
 
   @Test
@@ -557,7 +540,7 @@ class AclServiceTest {
             eq(true));
 
     verify(cacheService).invalidateNodeEntries(target);
-    verify(cacheService, never()).invalidateAllowedCategories(anyString());
+    verifyNoMoreInteractions(cacheService);
   }
 
   @Test
@@ -617,7 +600,16 @@ class AclServiceTest {
 
     assertThat(result.getId()).isEqualTo("500");
     assertThat(result.getIsSuper()).isEqualTo(Boolean.FALSE);
-    verify(rolePermissionRepository).saveAll(any());
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<IamRolePermission>> permsCaptor = ArgumentCaptor.forClass(List.class);
+    verify(rolePermissionRepository).saveAll(permsCaptor.capture());
+    List<IamRolePermission> relations = permsCaptor.getValue();
+    org.assertj.core.api.Assertions.assertThat(relations).hasSize(1);
+    assertThat(relations.get(0).getId().getRoleId()).isEqualTo("500");
+    assertThat(relations.get(0).getId().getPermissionCode())
+        .isEqualTo(PermissionCode.IAM_USER_MANAGE.name());
+    assertThat(relations.get(0).getTenantId()).isEqualTo("t");
   }
 
   @Test
@@ -775,7 +767,18 @@ class AclServiceTest {
         caller, "500", Set.of(PermissionCode.IAM_USER_MANAGE, PermissionCode.IAM_USER_VIEW));
 
     verify(rolePermissionRepository).deleteByRoleId("t", "500");
-    verify(rolePermissionRepository).saveAll(any());
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<IamRolePermission>> permsCaptor = ArgumentCaptor.forClass(List.class);
+    verify(rolePermissionRepository).saveAll(permsCaptor.capture());
+    List<String> permCodes =
+        permsCaptor.getValue().stream()
+            .map(r -> r.getId().getPermissionCode())
+            .sorted()
+            .collect(java.util.stream.Collectors.toList());
+    org.assertj.core.api.Assertions.assertThat(permCodes)
+        .containsExactly(
+            PermissionCode.IAM_USER_MANAGE.name(), PermissionCode.IAM_USER_VIEW.name());
     verify(cacheService).invalidateRolePerms("500");
   }
 
@@ -1003,7 +1006,8 @@ class AclServiceTest {
 
     IamRole result = aclService.createRole(caller, "empty", "Empty", "1", null, "desc", false);
     assertThat(result.getId()).isEqualTo("502");
-    verify(rolePermissionRepository, never()).saveAll(any());
+
+    verifyNoInteractions(rolePermissionRepository);
   }
 
   @Test
@@ -1103,7 +1107,7 @@ class AclServiceTest {
     aclService.updateRolePerms(caller, "500", Set.of(PermissionCode.IAM_USER_MANAGE));
 
     verify(cacheService).invalidateRolePerms("500");
-    verify(cacheService, never()).invalidateAllowedCategories(anyString());
+    verifyNoMoreInteractions(cacheService);
   }
 
   @Test
@@ -1205,7 +1209,7 @@ class AclServiceTest {
 
     aclService.deny(caller, target, SubjectType.USER, "20");
 
-    verify(roleRepository, never()).findSuperRoleIds(any(), any());
+    verifyNoInteractions(roleRepository);
     verify(aclEntryRepository)
         .upsert(
             anyString(),
@@ -1338,8 +1342,20 @@ class AclServiceTest {
     when(teamRepository.findById("30")).thenReturn(Optional.of(stubTeam()));
 
     aclService.deny(caller, target, SubjectType.TEAM, "30");
-    verify(aclEntryRepository, never())
-        .findByTenantIdAndSubjectTypeAndSubjectId(any(), any(), any());
+
+    verify(aclEntryRepository)
+        .upsert(
+            anyString(),
+            eq("t"),
+            eq("NONE"),
+            eq("0"),
+            eq("IAM_USER"),
+            eq("10"),
+            eq("TEAM"),
+            eq("30"),
+            eq(null),
+            eq(true));
+    verifyNoMoreInteractions(aclEntryRepository);
   }
 
   @Test
@@ -1362,7 +1378,7 @@ class AclServiceTest {
     aclService.updateRolePerms(caller, "500", null);
 
     verify(rolePermissionRepository).deleteByRoleId("t", "500");
-    verify(rolePermissionRepository, never()).saveAll(any());
+    verifyNoMoreInteractions(rolePermissionRepository);
   }
 
   @Test
@@ -1385,7 +1401,7 @@ class AclServiceTest {
     aclService.updateRolePerms(caller, "500", Set.of());
 
     verify(rolePermissionRepository).deleteByRoleId("t", "500");
-    verify(rolePermissionRepository, never()).saveAll(any());
+    verifyNoMoreInteractions(rolePermissionRepository);
   }
 
   @Test

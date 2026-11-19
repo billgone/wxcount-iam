@@ -55,7 +55,8 @@ class PlatformAdminAuthFacadeTest {
         assertThrows(
             UnauthorizedException.class, () -> facade.changePassword("unknown", "current", "new"));
     assertEquals(PlatformErrorCode.ADMIN_NOT_FOUND, ex.getErrorCode());
-    verify(authService, never()).changePassword(any(), anyString(), anyString());
+
+    verifyNoInteractions(authService);
   }
 
   @Test
@@ -137,7 +138,8 @@ class PlatformAdminAuthFacadeTest {
         assertThrows(
             UnauthorizedException.class, () -> facade.confirmTotp("unknown", "secret", "123456"));
     assertEquals(PlatformErrorCode.ADMIN_NOT_FOUND, ex.getErrorCode());
-    verify(authService, never()).confirmTotpBinding(any(), anyString(), anyString());
+
+    verifyNoInteractions(authService);
   }
 
   @Test

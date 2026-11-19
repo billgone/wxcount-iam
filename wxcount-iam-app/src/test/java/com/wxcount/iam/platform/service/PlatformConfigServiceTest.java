@@ -99,8 +99,9 @@ class PlatformConfigServiceTest {
                 service.updatePlatformConfig(
                     "unknown", new PlatformConfigUpdateRequest("{}", "desc")));
     assertEquals("SYSCFG-1001", ex.getCode());
+
     verify(pltConfigRepository).findByConfigKey("unknown");
-    verify(pltConfigRepository, never()).save(any());
+    verifyNoMoreInteractions(pltConfigRepository);
   }
 
   @Test
@@ -121,7 +122,9 @@ class PlatformConfigServiceTest {
                 service.updatePlatformConfig(
                     "llm_provider", new PlatformConfigUpdateRequest("{invalid json}", "desc")));
     assertEquals("SYSCFG-1002", ex.getCode());
-    verify(pltConfigRepository, never()).save(any());
+
+    verify(pltConfigRepository).findByConfigKey("llm_provider");
+    verifyNoMoreInteractions(pltConfigRepository);
   }
 
   @Test

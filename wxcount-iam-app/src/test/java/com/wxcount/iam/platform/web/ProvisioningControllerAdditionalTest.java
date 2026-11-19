@@ -178,7 +178,8 @@ class ProvisioningControllerAdditionalTest {
                 .with(authentication(platformToken(7L, "OPERATOR"))))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("PLT-5036"));
-    verify(provisioningFacade, never()).approveProvisioningRequest(any(), anyLong());
+
+    verifyNoInteractions(provisioningFacade);
   }
 
   @Test
@@ -190,7 +191,8 @@ class ProvisioningControllerAdditionalTest {
                 .with(authentication(platformToken(null, "ADMIN"))))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("PLT-5037"));
-    verify(provisioningFacade, never()).approveProvisioningRequest(any(), anyLong());
+
+    verifyNoInteractions(provisioningFacade);
   }
 
   @Test
@@ -239,7 +241,8 @@ class ProvisioningControllerAdditionalTest {
                 .with(authentication(platformToken(7L, "OPERATOR"))))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("PLT-5036"));
-    verify(provisioningFacade, never()).rejectProvisioningRequest(any(), anyLong(), any());
+
+    verifyNoInteractions(provisioningFacade);
   }
 
   @Test
@@ -251,6 +254,7 @@ class ProvisioningControllerAdditionalTest {
                 .with(authentication(platformToken(null, "ADMIN"))))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("PLT-5037"));
-    verify(provisioningFacade, never()).rejectProvisioningRequest(any(), anyLong(), any());
+
+    verifyNoInteractions(provisioningFacade);
   }
 }

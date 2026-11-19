@@ -23,7 +23,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -95,8 +94,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
-    verify(tenantContext, never()).clear();
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 
@@ -108,7 +106,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 
@@ -120,7 +118,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 
@@ -132,7 +130,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 
@@ -144,7 +142,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 
@@ -156,7 +154,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 
@@ -170,7 +168,7 @@ class AuthenticatedTenantContextFilterTest {
 
     filter.doFilter(request, response, filterChain);
 
-    verify(tenantContext, never()).setCurrentTenantCode(any());
+    verifyNoInteractions(tenantContext);
     verify(filterChain).doFilter(request, response);
   }
 

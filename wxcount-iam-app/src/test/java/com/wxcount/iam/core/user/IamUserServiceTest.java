@@ -34,9 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class IamUserServiceTest {
@@ -71,8 +71,11 @@ class IamUserServiceTest {
             () -> service.register(new RegisterRequest("t1", "a@b.com", "pw", "alice")));
 
     assertEquals(IamErrorCode.EMAIL_CONFLICT, ex.getErrorCode());
-    verify(userRepo, never()).save(any());
-    verify(accountRepo, never()).save(any());
+
+    verify(accountRepo)
+        .existsByTenantIdAndAccountTypeAndIdentifier("t", AccountType.EMAIL, "a@b.com");
+    verifyNoInteractions(userRepo);
+    verifyNoMoreInteractions(accountRepo);
   }
 
   @Test
@@ -129,7 +132,9 @@ class IamUserServiceTest {
             () -> service.register(new RegisterRequest("t1", "d@e.com", "pw", "dana")));
 
     assertEquals(com.wxcount.common.error.SystemErrorCode.INTERNAL_ERROR, ex.getErrorCode());
-    verify(userRepo, never()).save(any());
+
+    verify(userRepo).existsByTenantIdAndUsername("t", "dana");
+    verifyNoMoreInteractions(userRepo);
   }
 
   @Test
@@ -152,7 +157,10 @@ class IamUserServiceTest {
             () -> service.register(new RegisterRequest("t1", "u@x.com", "pw", "alice")));
 
     assertEquals(IamErrorCode.USERNAME_CONFLICT, ex.getErrorCode());
-    verify(accountRepo, never()).save(any());
+
+    verify(accountRepo)
+        .existsByTenantIdAndAccountTypeAndIdentifier("t", AccountType.EMAIL, "u@x.com");
+    verifyNoMoreInteractions(accountRepo);
   }
 
   @Test
@@ -178,7 +186,10 @@ class IamUserServiceTest {
             () -> service.register(new RegisterRequest("t1", "dup@x.com", "pw", "userB")));
 
     assertEquals(IamErrorCode.EMAIL_CONFLICT, ex.getErrorCode());
-    verify(accountRepo, never()).save(any());
+
+    verify(accountRepo)
+        .existsByTenantIdAndAccountTypeAndIdentifier("t", AccountType.EMAIL, "dup@x.com");
+    verifyNoMoreInteractions(accountRepo);
   }
 
   @Test
