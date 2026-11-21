@@ -1,6 +1,6 @@
 {
   "name": "@wxcount/iam-client",
-  "version": "0.3.27",
+  "version": "0.3.28",
   "private": false,
   "type": "module",
   "main": "./src/index.ts",
