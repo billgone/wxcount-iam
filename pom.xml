@@ -30,9 +30,9 @@
 
         <spring-boot.version>4.1.0</spring-boot.version>
 
-        <wxcount-framework.version>0.4.0</wxcount-framework.version>
+        <wxcount-framework.version>0.4.2</wxcount-framework.version>
 
-        <kailash.version>0.7.0</kailash.version>
+        <kailash.version>0.8.0</kailash.version>
 
         <hypersistence-utils.version>3.15.4</hypersistence-utils.version>
 
