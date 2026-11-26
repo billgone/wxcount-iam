@@ -17,6 +17,8 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.OctetKeyPair;
 import com.nimbusds.jose.jwk.ThumbprintUtils;
 import com.nimbusds.jose.util.Base64URL;
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.InternalErrorException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -65,7 +67,8 @@ public class EventSigningService {
     String jwks = new JWKSet(publicJwkInternal()).toString();
     try {
       if (!EventSignatureVerifier.verify(probe, jws, jwks)) {
-        throw new IllegalStateException(
+        throw new InternalErrorException(
+            SystemErrorCode.ILLEGAL_STATE,
             "event signing key kid="
                 + signingKey.getKeyID()
                 + " self-check failed: a signature made by the persisted private key does not verify"
@@ -74,7 +77,8 @@ public class EventSigningService {
                 + " y-to-x encoding); delete the event_signing_key row and restart to regenerate");
       }
     } catch (ParseException e) {
-      throw new IllegalStateException(
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE,
           "event signing key kid="
               + signingKey.getKeyID()
               + " self-check failed: JWKS produced from publicJwk() is unparseable",
@@ -108,8 +112,10 @@ public class EventSigningService {
     try {
       jwsObject.sign(new Ed25519Signer(signingKey));
     } catch (JOSEException e) {
-      throw new IllegalStateException(
-          "event JWS signing failed (kid=" + signingKey.getKeyID() + ")", e);
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE,
+          "event JWS signing failed (kid=" + signingKey.getKeyID() + ")",
+          e);
     }
     return jwsObject.serialize();
   }
@@ -121,7 +127,8 @@ public class EventSigningService {
     }
     if (active.size() > 1) {
       String[] kids = active.stream().map(EventSigningKey::getKid).toArray(String[]::new);
-      throw new IllegalStateException(
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE,
           "event_signing_key has "
               + active.size()
               + " enabled rows (kid="
@@ -143,11 +150,14 @@ public class EventSigningService {
     try {
       thumbprint = ThumbprintUtils.compute("SHA-256", key).toString();
     } catch (JOSEException e) {
-      throw new IllegalStateException(
-          "event_signing_key row fingerprint verification failed (kid=" + row.getKid() + ")", e);
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE,
+          "event_signing_key row fingerprint verification failed (kid=" + row.getKid() + ")",
+          e);
     }
     if (!thumbprint.equals(row.getKid())) {
-      throw new IllegalStateException(
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE,
           "event_signing_key row kid="
               + row.getKid()
               + " does not match its public key material fingerprint "
@@ -178,8 +188,10 @@ public class EventSigningService {
     try {
       return KeyPairGenerator.getInstance(ED25519).generateKeyPair();
     } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(
-          "Ed25519 key pair generation failed (JDK 15+ built-in algorithm unavailable)", e);
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE,
+          "Ed25519 key pair generation failed (JDK 15+ built-in algorithm unavailable)",
+          e);
     }
   }
 
@@ -189,7 +201,8 @@ public class EventSigningService {
       builder.keyIDFromThumbprint("SHA-256");
       return builder.build();
     } catch (JOSEException e) {
-      throw new IllegalStateException("JWK fingerprint (kid) computation failed", e);
+      throw new InternalErrorException(
+          SystemErrorCode.ILLEGAL_STATE, "JWK fingerprint (kid) computation failed", e);
     }
   }
 
@@ -225,7 +238,8 @@ public class EventSigningService {
         .getBytes()
         .orElseThrow(
             () ->
-                new IllegalStateException(
+                new InternalErrorException(
+                    SystemErrorCode.ILLEGAL_STATE,
                     "Ed25519 private key scalar not available (provider does not support it)"));
   }
 }

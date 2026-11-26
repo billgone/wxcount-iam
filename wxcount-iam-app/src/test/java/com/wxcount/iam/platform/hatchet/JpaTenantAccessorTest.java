@@ -4,6 +4,7 @@
  */
 package com.wxcount.iam.platform.hatchet;
 
+import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.hatchet.TenantAccessor;
 import com.wxcount.iam.platform.entity.PltTenant;
 import com.wxcount.iam.platform.entity.TangkaInfraLocation;
@@ -135,13 +136,13 @@ class JpaTenantAccessorTest {
   }
 
   @Test
-  @DisplayName("updateHatchetCredentials: 租户不存在 → IllegalArgumentException")
+  @DisplayName("updateHatchetCredentials: 租户不存在 → NotFoundException")
   void updateHatchetCredentials_notFound() {
     when(pltTenantRepository.findByCode("unknown")).thenReturn(Optional.empty());
 
-    IllegalArgumentException ex =
+    NotFoundException ex =
         assertThrows(
-            IllegalArgumentException.class,
+            NotFoundException.class,
             () -> accessor.updateHatchetCredentials("unknown", "ht", "tok"));
     assertTrue(ex.getMessage().contains("unknown"));
 
@@ -149,15 +150,15 @@ class JpaTenantAccessorTest {
   }
 
   @Test
-  @DisplayName("updateHatchetCredentials: 五件套行缺失（provision 未完成）→ IllegalArgumentException")
+  @DisplayName("updateHatchetCredentials: 五件套行缺失（provision 未完成）→ NotFoundException")
   void updateHatchetCredentials_infraRowMissing() {
     when(pltTenantRepository.findByCode("yuncui"))
         .thenReturn(Optional.of(createTenant("yuncui", "Yuncui")));
     when(infraLocationRepository.findById("yuncui")).thenReturn(Optional.empty());
 
-    IllegalArgumentException ex =
+    NotFoundException ex =
         assertThrows(
-            IllegalArgumentException.class,
+            NotFoundException.class,
             () -> accessor.updateHatchetCredentials("yuncui", "ht", "tok"));
     assertTrue(ex.getMessage().contains("tangka_infra_location"));
 

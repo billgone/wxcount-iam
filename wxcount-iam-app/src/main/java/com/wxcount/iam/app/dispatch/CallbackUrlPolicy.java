@@ -4,6 +4,8 @@
  */
 package com.wxcount.iam.app.dispatch;
 
+import com.wxcount.common.exception.BadRequestException;
+import com.wxcount.framework.web.ValidationErrorCode;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -32,21 +34,25 @@ public class CallbackUrlPolicy {
 
   public void validate(String rawUrl) {
     if (!StringUtils.hasText(rawUrl)) {
-      throw new IllegalArgumentException("callbackUrl must not be blank");
+      throw rejection("callbackUrl must not be blank");
     }
     URI uri;
     try {
       uri = new URI(rawUrl.trim());
     } catch (URISyntaxException e) {
-      throw new IllegalArgumentException("callbackUrl is not a valid URL: " + rawUrl, e);
+      throw new BadRequestException(
+          ValidationErrorCode.VALIDATION_FAILED,
+          "callbackUrl is not a valid URL: " + rawUrl,
+          new Object[] {"callbackUrl is not a valid URL: " + rawUrl},
+          e);
     }
     String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
     if (!"http".equals(scheme) && !"https".equals(scheme)) {
-      throw new IllegalArgumentException("callbackUrl only allows http/https scheme: " + rawUrl);
+      throw rejection("callbackUrl only allows http/https scheme: " + rawUrl);
     }
     String host = uri.getHost();
     if (!StringUtils.hasText(host)) {
-      throw new IllegalArgumentException("callbackUrl is missing host: " + rawUrl);
+      throw rejection("callbackUrl is missing host: " + rawUrl);
     }
     host = host.toLowerCase(Locale.ROOT);
     if (host.endsWith(".")) {
@@ -56,12 +62,12 @@ public class CallbackUrlPolicy {
       return;
     }
     if ("localhost".equals(host) || host.endsWith(".localhost")) {
-      throw new IllegalArgumentException(
+      throw rejection(
           "callbackUrl rejects loopback name host (localhost) - add to callback-allowlist to allow: "
               + rawUrl);
     }
     if (host.endsWith(".local")) {
-      throw new IllegalArgumentException(
+      throw rejection(
           "callbackUrl rejects mDNS link-local name host (.local) - add to callback-allowlist to allow: "
               + rawUrl);
     }
@@ -69,10 +75,15 @@ public class CallbackUrlPolicy {
     if (host.contains(":")
         || lastLabel.matches(DECIMAL_LABEL)
         || lastLabel.matches(HEX_PREFIX_LABEL)) {
-      throw new IllegalArgumentException(
+      throw rejection(
           "callbackUrl rejects bare IP / IP-encoded form host (SSRF probe surface) - add to callback-allowlist to allow: "
               + rawUrl);
     }
+  }
+
+  private static BadRequestException rejection(String reason) {
+    return new BadRequestException(
+        ValidationErrorCode.VALIDATION_FAILED, reason, new Object[] {reason});
   }
 
   private boolean allowlisted(String host) {

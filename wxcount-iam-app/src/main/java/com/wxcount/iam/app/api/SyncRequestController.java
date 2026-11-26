@@ -8,8 +8,6 @@ import com.wxcount.iam.app.event.SyncRequestService;
 import com.wxcount.iam.sdk.api.SyncRequestApi;
 import com.wxcount.iam.sdk.dto.SyncRequestRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,11 +29,5 @@ public class SyncRequestController implements SyncRequestApi {
   @ResponseStatus(HttpStatus.ACCEPTED)
   public void requestSync(@RequestBody SyncRequestRequest request) {
     syncRequestService.requestSync(request);
-  }
-
-  @ExceptionHandler(IllegalArgumentException.class)
-  public ResponseEntity<String> onValidationFailure(IllegalArgumentException e) {
-    return ResponseEntity.badRequest()
-        .body(e.getMessage() == null ? "invalid request" : e.getMessage());
   }
 }

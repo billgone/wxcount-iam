@@ -4,6 +4,8 @@
  */
 package com.wxcount.iam.app.dispatch;
 
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.InternalErrorException;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.beans.factory.InitializingBean;
@@ -27,7 +29,8 @@ public class EventDispatchProperties implements InitializingBean {
   @Override
   public void afterPropertiesSet() {
     if (retryBackoff == null || retryBackoff.isEmpty()) {
-      throw new IllegalStateException(
+      throw new InternalErrorException(
+          SystemErrorCode.CONFIGURATION_ERROR,
           "wxcount.iam.event.dispatch.retry-backoff must not be empty - the backoff sequence is the retry limit (default 1s/5s/30s/5min/15min); configure a millisecond-level short sequence for compressed-clock scenarios");
     }
 
@@ -35,7 +38,8 @@ public class EventDispatchProperties implements InitializingBean {
     Duration pushBudget = WebhookPusher.PUSH_ATTEMPT_BUDGET.multipliedBy(retryBackoff.size() + 1L);
     Duration worstHold = totalBackoff.plus(pushBudget);
     if (worstHold.compareTo(MAX_MESSAGE_HOLD) >= 0) {
-      throw new IllegalStateException(
+      throw new InternalErrorException(
+          SystemErrorCode.CONFIGURATION_ERROR,
           "wxcount.iam.event.dispatch.retry-backoff holds one un-acked message for "
               + worstHold
               + " at worst (backoff total "

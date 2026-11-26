@@ -4,8 +4,10 @@
  */
 package com.wxcount.iam.app.event;
 
+import com.wxcount.common.exception.BadRequestException;
 import com.wxcount.framework.event.hub.EventHub;
 import com.wxcount.framework.tenant.TenantContext;
+import com.wxcount.framework.web.ValidationErrorCode;
 import com.wxcount.iam.sdk.dto.SyncRequestRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -26,11 +28,17 @@ public class SyncRequestService {
     String scope = request.scope();
     if (!SyncRequestRequest.SCOPE_ALL.equals(scope)
         && !SyncRequestRequest.SCOPE_TENANT.equals(scope)) {
-      throw new IllegalArgumentException("scope must be all or tenant");
+      throw new BadRequestException(
+          ValidationErrorCode.VALIDATION_FAILED,
+          "scope must be all or tenant",
+          new Object[] {"scope must be all or tenant"});
     }
     boolean tenantScoped = SyncRequestRequest.SCOPE_TENANT.equals(scope);
     if (tenantScoped && !StringUtils.hasText(request.tenantCode())) {
-      throw new IllegalArgumentException("tenantCode is required when scope=tenant");
+      throw new BadRequestException(
+          ValidationErrorCode.VALIDATION_FAILED,
+          "tenantCode is required when scope=tenant",
+          new Object[] {"tenantCode is required when scope=tenant"});
     }
     String tenantCode = tenantScoped ? request.tenantCode() : null;
 

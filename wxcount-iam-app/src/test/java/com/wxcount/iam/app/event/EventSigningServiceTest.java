@@ -9,6 +9,7 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.OctetKeyPair;
 import com.nimbusds.jose.jwk.ThumbprintUtils;
 import com.nimbusds.jose.util.Base64URL;
+import com.wxcount.common.exception.InternalErrorException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -104,7 +105,7 @@ class EventSigningServiceTest {
     Mockito.when(repository.findByEnabledTrue()).thenReturn(List.of(row));
 
     assertThatThrownBy(() -> new EventSigningService(repository))
-        .isInstanceOf(IllegalStateException.class)
+        .isInstanceOf(InternalErrorException.class)
         .hasMessageContaining("self-check failed");
   }
 

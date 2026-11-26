@@ -4,6 +4,7 @@
  */
 package com.wxcount.iam.app.dispatch;
 
+import com.wxcount.common.exception.InternalErrorException;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -54,7 +55,7 @@ class EventDispatchPropertiesTest {
             Duration.ofMinutes(5),
             Duration.ofMinutes(30)));
     assertThatThrownBy(props::afterPropertiesSet)
-        .isInstanceOf(IllegalStateException.class)
+        .isInstanceOf(InternalErrorException.class)
         .hasMessageContaining("must stay under PT25M");
   }
 
@@ -65,12 +66,12 @@ class EventDispatchPropertiesTest {
     EventDispatchProperties emptyProps = new EventDispatchProperties();
     emptyProps.setRetryBackoff(List.of());
     assertThatThrownBy(emptyProps::afterPropertiesSet)
-        .isInstanceOf(IllegalStateException.class)
+        .isInstanceOf(InternalErrorException.class)
         .hasMessageContaining("must not be empty");
     EventDispatchProperties nullProps = new EventDispatchProperties();
     nullProps.setRetryBackoff(null);
     assertThatThrownBy(nullProps::afterPropertiesSet)
-        .isInstanceOf(IllegalStateException.class)
+        .isInstanceOf(InternalErrorException.class)
         .hasMessageContaining("must not be empty");
   }
 

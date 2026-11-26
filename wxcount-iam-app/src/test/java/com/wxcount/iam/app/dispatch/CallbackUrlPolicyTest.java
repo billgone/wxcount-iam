@@ -4,10 +4,13 @@
  */
 package com.wxcount.iam.app.dispatch;
 
+import com.wxcount.common.exception.BadRequestException;
+import com.wxcount.framework.web.ValidationErrorCode;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -57,29 +60,35 @@ class CallbackUrlPolicyTest {
         .doesNotThrowAnyException();
 
     assertThatThrownBy(() -> basePolicy.validate("http://127.0.0.1:9100/cb"))
-        .isInstanceOf(IllegalArgumentException.class);
+        .isInstanceOf(BadRequestException.class);
   }
 
   @Test
   @DisplayName("拒绝：空值 / 非法 URL / 非 http(s) scheme / 缺 host")
   void rejectsMalformedUrls() {
     assertThatThrownBy(() -> basePolicy.validate(null))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("callbackUrl must not be blank");
+        .isInstanceOf(BadRequestException.class)
+        .hasMessageContaining("callbackUrl must not be blank")
+        .isInstanceOfSatisfying(
+            BadRequestException.class,
+            e ->
+                assertThat(e.getErrorCode())
+                    .as("拒绝统一走 VALIDATION_FAILED（i18n {0} 渲染原因进 400 响应体）")
+                    .isEqualTo(ValidationErrorCode.VALIDATION_FAILED));
     assertThatThrownBy(() -> basePolicy.validate("   "))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(BadRequestException.class)
         .hasMessageContaining("callbackUrl must not be blank");
     assertThatThrownBy(() -> basePolicy.validate("http://exa mple.com/cb"))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(BadRequestException.class)
         .hasMessageContaining("valid URL");
     assertThatThrownBy(() -> basePolicy.validate("ftp://consumer.example.com/cb"))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(BadRequestException.class)
         .hasMessageContaining("http");
     assertThatThrownBy(() -> basePolicy.validate("file:///etc/passwd"))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(BadRequestException.class)
         .hasMessageContaining("http");
     assertThatThrownBy(() -> basePolicy.validate("http:///no-host"))
-        .isInstanceOf(IllegalArgumentException.class)
+        .isInstanceOf(BadRequestException.class)
         .hasMessageContaining("host");
   }
 
@@ -100,7 +109,7 @@ class CallbackUrlPolicyTest {
         }) {
       assertThatThrownBy(() -> basePolicy.validate(url))
           .as("应拒裸 IP：%s", url)
-          .isInstanceOf(IllegalArgumentException.class)
+          .isInstanceOf(BadRequestException.class)
           .hasMessageContaining("bare IP");
     }
   }
@@ -119,7 +128,7 @@ class CallbackUrlPolicyTest {
         }) {
       assertThatThrownBy(() -> basePolicy.validate(url))
           .as("应拒编码/回环形态：%s", url)
-          .isInstanceOf(IllegalArgumentException.class);
+          .isInstanceOf(BadRequestException.class);
     }
   }
 }

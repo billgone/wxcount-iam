@@ -4,10 +4,12 @@
  */
 package com.wxcount.iam.app.dispatch;
 
+import com.wxcount.common.exception.BadRequestException;
 import com.wxcount.common.json.JacksonHelper;
 import com.wxcount.common.misc.NanoIdGenerator;
 import com.wxcount.framework.event.hub.EventEnvelope;
 import com.wxcount.framework.event.hub.transport.TransportSubscriber;
+import com.wxcount.framework.web.ValidationErrorCode;
 import com.wxcount.iam.sdk.dto.EventSubscriptionRequest;
 import java.time.Duration;
 import java.util.List;
@@ -70,13 +72,18 @@ public class EventDispatcher {
 
   public EventSubscription register(EventSubscriptionRequest request) {
     if (!StringUtils.hasText(request.callbackUrl())) {
-      throw new IllegalArgumentException("callbackUrl must not be blank");
+      throw new BadRequestException(
+          ValidationErrorCode.VALIDATION_FAILED,
+          "callbackUrl must not be blank",
+          new Object[] {"callbackUrl must not be blank"});
     }
     if (request.eventTypes() == null
         || request.eventTypes().isEmpty()
         || request.eventTypes().stream().anyMatch(type -> !StringUtils.hasText(type))) {
-      throw new IllegalArgumentException(
-          "eventTypes must not be empty and every entry must not be blank");
+      throw new BadRequestException(
+          ValidationErrorCode.VALIDATION_FAILED,
+          "eventTypes must not be empty and every entry must not be blank",
+          new Object[] {"eventTypes must not be empty and every entry must not be blank"});
     }
 
     callbackUrlPolicy.validate(request.callbackUrl());

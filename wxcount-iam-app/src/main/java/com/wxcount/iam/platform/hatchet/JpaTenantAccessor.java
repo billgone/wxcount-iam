@@ -4,6 +4,8 @@
  */
 package com.wxcount.iam.platform.hatchet;
 
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.hatchet.TenantAccessor;
 import com.wxcount.iam.platform.entity.PltTenant;
 import com.wxcount.iam.platform.entity.TangkaInfraLocation;
@@ -62,14 +64,16 @@ public class JpaTenantAccessor implements TenantAccessor {
             .findByCode(code)
             .orElseThrow(
                 () ->
-                    new IllegalArgumentException(
+                    new NotFoundException(
+                        SystemErrorCode.RESOURCE_NOT_FOUND,
                         "updateHatchetCredentials: tenant not found by code: " + code));
     TangkaInfraLocation infra =
         infraLocationRepository
             .findById(code)
             .orElseThrow(
                 () ->
-                    new IllegalArgumentException(
+                    new NotFoundException(
+                        SystemErrorCode.RESOURCE_NOT_FOUND,
                         "updateHatchetCredentials: tangka_infra_location row not found by"
                             + " tenant_id: "
                             + code

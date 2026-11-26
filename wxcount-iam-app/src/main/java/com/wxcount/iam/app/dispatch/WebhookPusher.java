@@ -6,6 +6,8 @@ package com.wxcount.iam.app.dispatch;
 
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSObject;
+import com.wxcount.common.error.SystemErrorCode;
+import com.wxcount.common.exception.InternalErrorException;
 import com.wxcount.common.json.JacksonHelper;
 import com.wxcount.framework.event.hub.EventEnvelope;
 import com.wxcount.iam.app.event.EventSigningService;
@@ -114,10 +116,14 @@ public class WebhookPusher implements DisposableBean {
         if (iat instanceof Number iatSeconds && exp instanceof Number expSeconds) {
           return new SignatureStamp(iatSeconds.longValue(), expSeconds.longValue());
         }
-        throw new IllegalStateException(
+        throw new InternalErrorException(
+            SystemErrorCode.ILLEGAL_STATE,
             "event JWS header is missing the iat/exp private parameter (signing contract violation)");
       } catch (ParseException e) {
-        throw new IllegalStateException("event JWS parse failed (signing contract violation)", e);
+        throw new InternalErrorException(
+            SystemErrorCode.ILLEGAL_STATE,
+            "event JWS parse failed (signing contract violation)",
+            e);
       }
     }
 
