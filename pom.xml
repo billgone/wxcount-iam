@@ -18,6 +18,22 @@
     <name>wxcount-iam-parent</name>
     <description>WxCount IAM service - Parent POM</description>
 
+    <url>https://github.com/qiangyt/wxcount-iam</url>
+
+    <developers>
+        <developer>
+            <id>dev</id>
+            <name>Yiting Qiang</name>
+            <email>qiangyt@wxcount.com</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <url>https://github.com/qiangyt/wxcount-iam</url>
+        <connection>scm:git:https://github.com/qiangyt/wxcount-iam.git</connection>
+        <developerConnection>scm:git:https://github.com/qiangyt/wxcount-iam.git</developerConnection>
+    </scm>
+
     <licenses>
         <license>
             <name>Mozilla Public License 2.0</name>
