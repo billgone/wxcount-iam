@@ -19,11 +19,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   AclResolveControllerApi,
-} from '@wxcount/iam-client';
-import type { AclResolveBatchCheckRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclResolveBatchCheckRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclResolveControllerApi();
 
   const body = {
@@ -79,11 +79,11 @@ No authorization required
 import {
   Configuration,
   AclResolveControllerApi,
-} from '@wxcount/iam-client';
-import type { AclResolveCheckRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclResolveCheckRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclResolveControllerApi();
 
   const body = {
@@ -139,11 +139,11 @@ No authorization required
 import {
   Configuration,
   AclResolveControllerApi,
-} from '@wxcount/iam-client';
-import type { AclResolveViewsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclResolveViewsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclResolveControllerApi();
 
   const body = {
@@ -199,11 +199,11 @@ No authorization required
 import {
   Configuration,
   AclResolveControllerApi,
-} from '@wxcount/iam-client';
-import type { AclResolveVisibleCategoriesRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclResolveVisibleCategoriesRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclResolveControllerApi();
 
   const body = {

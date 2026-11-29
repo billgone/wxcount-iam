@@ -22,11 +22,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleErrorRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleErrorRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {
@@ -75,11 +75,11 @@ No authorization required
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleError1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleError1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {
@@ -128,11 +128,11 @@ No authorization required
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleError2Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleError2Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {
@@ -181,11 +181,11 @@ No authorization required
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleError3Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleError3Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {
@@ -234,11 +234,11 @@ No authorization required
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleError4Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleError4Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {
@@ -287,11 +287,11 @@ No authorization required
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleError5Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleError5Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {
@@ -340,11 +340,11 @@ No authorization required
 import {
   Configuration,
   GlobalErrorControllerApi,
-} from '@wxcount/iam-client';
-import type { HandleError6Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { HandleError6Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new GlobalErrorControllerApi();
 
   try {

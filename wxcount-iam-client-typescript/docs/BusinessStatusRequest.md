@@ -11,7 +11,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { BusinessStatusRequest } from '@wxcount/iam-client'
+import type { BusinessStatusRequest } from 'wxcount-iam-client'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -20,11 +20,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   PlatformAdminControllerApi,
-} from '@wxcount/iam-client';
-import type { Create1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { Create1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminControllerApi();
 
   const body = {
@@ -80,11 +80,11 @@ No authorization required
 import {
   Configuration,
   PlatformAdminControllerApi,
-} from '@wxcount/iam-client';
-import type { Disable1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { Disable1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminControllerApi();
 
   const body = {
@@ -140,11 +140,11 @@ No authorization required
 import {
   Configuration,
   PlatformAdminControllerApi,
-} from '@wxcount/iam-client';
-import type { Enable1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { Enable1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminControllerApi();
 
   const body = {
@@ -200,11 +200,11 @@ No authorization required
 import {
   Configuration,
   PlatformAdminControllerApi,
-} from '@wxcount/iam-client';
-import type { List1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { List1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminControllerApi();
 
   try {
@@ -253,11 +253,11 @@ No authorization required
 import {
   Configuration,
   PlatformAdminControllerApi,
-} from '@wxcount/iam-client';
-import type { ResetPasswordOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ResetPasswordOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminControllerApi();
 
   const body = {

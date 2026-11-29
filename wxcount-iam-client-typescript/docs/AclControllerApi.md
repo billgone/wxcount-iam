@@ -25,11 +25,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclBatchOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclBatchOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -85,11 +85,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclClearRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclClearRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -160,11 +160,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclCreateRoleRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclCreateRoleRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -220,11 +220,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclDeleteRoleRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclDeleteRoleRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -280,11 +280,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclDenyOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclDenyOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -340,11 +340,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclGrantOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclGrantOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -400,11 +400,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclListEntriesRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclListEntriesRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -469,11 +469,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclListRolesRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclListRolesRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   try {
@@ -522,11 +522,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclResolveRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclResolveRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {
@@ -591,11 +591,11 @@ No authorization required
 import {
   Configuration,
   AclControllerApi,
-} from '@wxcount/iam-client';
-import type { AclUpdateRolePermissionsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclUpdateRolePermissionsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclControllerApi();
 
   const body = {

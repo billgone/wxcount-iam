@@ -19,11 +19,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   DirectoryLookupControllerApi,
-} from '@wxcount/iam-client';
-import type { FindTenantRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { FindTenantRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new DirectoryLookupControllerApi();
 
   const body = {
@@ -79,11 +79,11 @@ No authorization required
 import {
   Configuration,
   DirectoryLookupControllerApi,
-} from '@wxcount/iam-client';
-import type { FindUsersByIdsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { FindUsersByIdsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new DirectoryLookupControllerApi();
 
   const body = {
@@ -142,11 +142,11 @@ No authorization required
 import {
   Configuration,
   DirectoryLookupControllerApi,
-} from '@wxcount/iam-client';
-import type { ListTenantUsersRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ListTenantUsersRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new DirectoryLookupControllerApi();
 
   const body = {
@@ -202,11 +202,11 @@ No authorization required
 import {
   Configuration,
   DirectoryLookupControllerApi,
-} from '@wxcount/iam-client';
-import type { ListTenantsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ListTenantsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new DirectoryLookupControllerApi();
 
   try {

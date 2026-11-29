@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalCascadeRestoreRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalCascadeRestoreRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -83,11 +83,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalCascadeSoftDeleteRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalCascadeSoftDeleteRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -143,11 +143,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalInvalidateCategoryAclViewChangedRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalInvalidateCategoryAclViewChangedRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -203,11 +203,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalInvalidateInstanceChainChangedRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalInvalidateInstanceChainChangedRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -263,11 +263,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalInvalidateOwnerChainChangedRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalInvalidateOwnerChainChangedRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -323,11 +323,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalInvalidateResourceDeletedRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalInvalidateResourceDeletedRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -383,11 +383,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalInvalidateResourceRestoredRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalInvalidateResourceRestoredRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   const body = {
@@ -443,11 +443,11 @@ No authorization required
 import {
   Configuration,
   AclInternalControllerApi,
-} from '@wxcount/iam-client';
-import type { AclInternalSysAdminResolveRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclInternalSysAdminResolveRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclInternalControllerApi();
 
   try {

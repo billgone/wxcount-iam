@@ -15,7 +15,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { AdminResponse } from '@wxcount/iam-client'
+import type { AdminResponse } from 'wxcount-iam-client'
 
 // TODO: Update the object below with actual values
 const example = {

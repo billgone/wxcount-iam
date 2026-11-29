@@ -16,11 +16,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   SyncRequestControllerApi,
-} from '@wxcount/iam-client';
-import type { RequestSyncRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { RequestSyncRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new SyncRequestControllerApi();
 
   const body = {

@@ -18,11 +18,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   PlatformAdminLoginControllerApi,
-} from '@wxcount/iam-client';
-import type { BindTotpOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { BindTotpOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminLoginControllerApi();
 
   const body = {
@@ -78,11 +78,11 @@ No authorization required
 import {
   Configuration,
   PlatformAdminLoginControllerApi,
-} from '@wxcount/iam-client';
-import type { ChangePasswordOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ChangePasswordOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminLoginControllerApi();
 
   const body = {
@@ -138,11 +138,11 @@ No authorization required
 import {
   Configuration,
   PlatformAdminLoginControllerApi,
-} from '@wxcount/iam-client';
-import type { SetupTotpRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { SetupTotpRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PlatformAdminLoginControllerApi();
 
   try {

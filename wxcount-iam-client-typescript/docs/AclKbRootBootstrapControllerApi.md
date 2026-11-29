@@ -17,11 +17,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   AclKbRootBootstrapControllerApi,
-} from '@wxcount/iam-client';
-import type { AclKbRootBootstrapGrantManagerRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclKbRootBootstrapGrantManagerRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclKbRootBootstrapControllerApi();
 
   const body = {
@@ -77,11 +77,11 @@ No authorization required
 import {
   Configuration,
   AclKbRootBootstrapControllerApi,
-} from '@wxcount/iam-client';
-import type { AclKbRootBootstrapPrimaryTeamRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AclKbRootBootstrapPrimaryTeamRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new AclKbRootBootstrapControllerApi();
 
   const body = {

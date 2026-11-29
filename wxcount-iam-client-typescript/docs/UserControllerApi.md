@@ -25,11 +25,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { DeleteUserRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { DeleteUserRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -85,11 +85,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { Get2Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { Get2Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -145,11 +145,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { InviteAcceptOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InviteAcceptOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -205,11 +205,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { InviteEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InviteEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -265,11 +265,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { List2Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { List2Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -334,11 +334,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { MyPermissionsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { MyPermissionsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   try {
@@ -387,11 +387,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { RegisterEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { RegisterEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -447,11 +447,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { ResetPasswordEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ResetPasswordEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -507,11 +507,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { UpdateStatusRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { UpdateStatusRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   const body = {
@@ -570,11 +570,11 @@ No authorization required
 import {
   Configuration,
   UserControllerApi,
-} from '@wxcount/iam-client';
-import type { UserinfoRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { UserinfoRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new UserControllerApi();
 
   try {

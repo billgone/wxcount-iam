@@ -20,11 +20,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   ProvisioningControllerApi,
-} from '@wxcount/iam-client';
-import type { ApproveRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ApproveRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new ProvisioningControllerApi();
 
   const body = {
@@ -80,11 +80,11 @@ No authorization required
 import {
   Configuration,
   ProvisioningControllerApi,
-} from '@wxcount/iam-client';
-import type { CreateRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { CreateRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new ProvisioningControllerApi();
 
   const body = {
@@ -140,11 +140,11 @@ No authorization required
 import {
   Configuration,
   ProvisioningControllerApi,
-} from '@wxcount/iam-client';
-import type { Get1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { Get1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new ProvisioningControllerApi();
 
   const body = {
@@ -200,11 +200,11 @@ No authorization required
 import {
   Configuration,
   ProvisioningControllerApi,
-} from '@wxcount/iam-client';
-import type { ListRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ListRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new ProvisioningControllerApi();
 
   const body = {
@@ -263,11 +263,11 @@ No authorization required
 import {
   Configuration,
   ProvisioningControllerApi,
-} from '@wxcount/iam-client';
-import type { RejectOperationRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { RejectOperationRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new ProvisioningControllerApi();
 
   const body = {

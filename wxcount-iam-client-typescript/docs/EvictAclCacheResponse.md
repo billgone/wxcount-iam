@@ -9,7 +9,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { EvictAclCacheResponse } from '@wxcount/iam-client'
+import type { EvictAclCacheResponse } from 'wxcount-iam-client'
 
 // TODO: Update the object below with actual values
 const example = {

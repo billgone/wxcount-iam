@@ -27,11 +27,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { DeleteRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { DeleteRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -87,11 +87,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { AddMemberEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { AddMemberEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -150,11 +150,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { ChildrenRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { ChildrenRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -210,11 +210,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { Create1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { Create1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -270,11 +270,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { DescendantsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { DescendantsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -330,11 +330,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { GetRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { GetRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -390,11 +390,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { MembersRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { MembersRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -450,11 +450,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { MoveRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { MoveRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -513,11 +513,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { RemoveMemberEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { RemoveMemberEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -576,11 +576,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { SetPrimaryEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { SetPrimaryEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {
@@ -639,11 +639,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { TreeRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { TreeRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   try {
@@ -692,11 +692,11 @@ No authorization required
 import {
   Configuration,
   TeamControllerApi,
-} from '@wxcount/iam-client';
-import type { UpdateRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { UpdateRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TeamControllerApi();
 
   const body = {

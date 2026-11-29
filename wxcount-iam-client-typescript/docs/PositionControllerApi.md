@@ -20,11 +20,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   PositionControllerApi,
-} from '@wxcount/iam-client';
-import type { CreateEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { CreateEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PositionControllerApi();
 
   const body = {
@@ -80,11 +80,11 @@ No authorization required
 import {
   Configuration,
   PositionControllerApi,
-} from '@wxcount/iam-client';
-import type { DeleteEndpointRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { DeleteEndpointRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PositionControllerApi();
 
   const body = {
@@ -140,11 +140,11 @@ No authorization required
 import {
   Configuration,
   PositionControllerApi,
-} from '@wxcount/iam-client';
-import type { GetByIdRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { GetByIdRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PositionControllerApi();
 
   const body = {
@@ -200,11 +200,11 @@ No authorization required
 import {
   Configuration,
   PositionControllerApi,
-} from '@wxcount/iam-client';
-import type { List1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { List1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PositionControllerApi();
 
   const body = {
@@ -266,11 +266,11 @@ No authorization required
 import {
   Configuration,
   PositionControllerApi,
-} from '@wxcount/iam-client';
-import type { UpdateEndpoint1Request } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { UpdateEndpoint1Request } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new PositionControllerApi();
 
   const body = {

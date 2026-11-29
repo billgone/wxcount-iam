@@ -16,11 +16,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   TotpSecondFactorControllerApi,
-} from '@wxcount/iam-client';
-import type { VerifyRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { VerifyRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new TotpSecondFactorControllerApi();
 
   const body = {

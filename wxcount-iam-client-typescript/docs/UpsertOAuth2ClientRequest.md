@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { UpsertOAuth2ClientRequest } from '@wxcount/iam-client'
+import type { UpsertOAuth2ClientRequest } from 'wxcount-iam-client'
 
 // TODO: Update the object below with actual values
 const example = {

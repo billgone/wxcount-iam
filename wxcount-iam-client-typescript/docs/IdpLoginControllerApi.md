@@ -17,11 +17,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   IdpLoginControllerApi,
-} from '@wxcount/iam-client';
-import type { LoginRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { LoginRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new IdpLoginControllerApi();
 
   const body = {
@@ -77,11 +77,11 @@ No authorization required
 import {
   Configuration,
   IdpLoginControllerApi,
-} from '@wxcount/iam-client';
-import type { LoginPageRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { LoginPageRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new IdpLoginControllerApi();
 
   const body = {

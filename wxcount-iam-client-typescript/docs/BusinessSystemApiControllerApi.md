@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost:8080*
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalFindTenantRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalFindTenantRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
@@ -83,11 +83,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalListPlatformConfigRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalListPlatformConfigRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   try {
@@ -136,11 +136,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalListProvisioningRequestsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalListProvisioningRequestsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
@@ -199,11 +199,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalListTenantsRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalListTenantsRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
@@ -259,11 +259,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalReopenProvisioningForReconcileRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalReopenProvisioningForReconcileRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
@@ -319,11 +319,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalReportBusinessStatusRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalReportBusinessStatusRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
@@ -382,11 +382,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalRetryBusinessProvisioningRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalRetryBusinessProvisioningRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
@@ -442,11 +442,11 @@ No authorization required
 import {
   Configuration,
   BusinessSystemApiControllerApi,
-} from '@wxcount/iam-client';
-import type { InternalTriggerBusinessProvisioningRequest } from '@wxcount/iam-client';
+} from 'wxcount-iam-client';
+import type { InternalTriggerBusinessProvisioningRequest } from 'wxcount-iam-client';
 
 async function example() {
-  console.log("🚀 Testing @wxcount/iam-client SDK...");
+  console.log("🚀 Testing wxcount-iam-client SDK...");
   const api = new BusinessSystemApiControllerApi();
 
   const body = {
