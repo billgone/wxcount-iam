@@ -214,6 +214,120 @@ class IdpKeyFileStoreTest {
     }
   }
 
+  private static java.security.interfaces.EdECPublicKey fixedYPublicKey(java.math.BigInteger y)
+      throws java.security.GeneralSecurityException {
+    var point = new java.security.spec.EdECPoint(false, y);
+    return (java.security.interfaces.EdECPublicKey)
+        java.security.KeyFactory.getInstance("Ed25519")
+            .generatePublic(
+                new java.security.spec.EdECPublicKeySpec(
+                    java.security.spec.NamedParameterSpec.ED25519, point));
+  }
+
+  private static com.nimbusds.jose.util.Base64URL expectedX(java.math.BigInteger y) {
+    byte[] bigEndian = y.toByteArray();
+    int leadingZero = (bigEndian.length > 1 && bigEndian[0] == 0) ? 1 : 0;
+    byte[] magnitude = java.util.Arrays.copyOfRange(bigEndian, leadingZero, bigEndian.length);
+    byte[] littleEndian = new byte[magnitude.length];
+    for (int i = 0; i < magnitude.length; i++) {
+      littleEndian[i] = magnitude[magnitude.length - 1 - i];
+    }
+    return com.nimbusds.jose.util.Base64URL.encode(littleEndian);
+  }
+
+  @Test
+  @DisplayName("publicX：y ≥ 2^255（toByteArray 33 字节带 0x00 前导）→ 去前导零后小端翻转（确定性分支：条件真）")
+  void publicX_highBitSetY_stripsLeadingZero() throws Exception {
+    var publicKey = fixedYPublicKey(java.math.BigInteger.ONE.shiftLeft(255));
+
+    var expected = expectedX(java.math.BigInteger.ONE.shiftLeft(255));
+    assertEquals(32, expected.decode().length);
+    assertEquals(expected, IdpKeyFileStore.publicX(publicKey));
+  }
+
+  @Test
+  @DisplayName("publicX：x 符号位为奇（isXOdd=true，固定 y 构造）→ encoded[31] 置 0x80（确定性分支）")
+  void publicX_xOdd_ySetsHighBit() throws Exception {
+    var point = new java.security.spec.EdECPoint(true, java.math.BigInteger.ONE.shiftLeft(254));
+    var publicKey =
+        (java.security.interfaces.EdECPublicKey)
+            java.security.KeyFactory.getInstance("Ed25519")
+                .generatePublic(
+                    new java.security.spec.EdECPublicKeySpec(
+                        java.security.spec.NamedParameterSpec.ED25519, point));
+    var expected = expectedX(java.math.BigInteger.ONE.shiftLeft(254));
+
+    byte[] le = expected.decode();
+    le = java.util.Arrays.copyOf(le, 32);
+    le[31] |= (byte) 0x80;
+    var want = com.nimbusds.jose.util.Base64URL.encode(le);
+    assertEquals(want, IdpKeyFileStore.publicX(publicKey));
+  }
+
+  @Test
+  @DisplayName("publicX：y = 2^254（32 字节无前导零）→ 直接小端翻转（确定性分支：条件假）")
+  void publicX_noLeadingZeroY_reversesDirectly() throws Exception {
+    var publicKey = fixedYPublicKey(java.math.BigInteger.ONE.shiftLeft(254));
+    var expected = expectedX(java.math.BigInteger.ONE.shiftLeft(254));
+    assertEquals(32, expected.decode().length);
+    assertEquals(expected, IdpKeyFileStore.publicX(publicKey));
+  }
+
+  @Test
+  @DisplayName("read 截断 PEM（有 header 无 footer）→ CONFIGURATION_ERROR（块 footer 缺失分支）")
+  void readTruncatedPublicBlockFailsFast() throws Exception {
+
+    Path file = tempDir.resolve("truncated.pem");
+    KeyPair keyPair = generateEd25519();
+    IdpKeyFileStore.write(file, keyPair);
+    String full = java.nio.file.Files.readString(file);
+    int endIdx = full.indexOf("-----END PUBLIC KEY-----");
+    String truncated = full.substring(0, endIdx);
+    java.nio.file.Files.writeString(file, truncated);
+
+    SystemException ex = assertThrows(SystemException.class, () -> IdpKeyFileStore.read(file));
+    assertEquals(SystemErrorCode.CONFIGURATION_ERROR, ex.getErrorCode());
+  }
+
+  @Test
+  @DisplayName("read 块序错乱（footer 在 header 之前）→ CONFIGURATION_ERROR（end<start 分支）")
+  void readFooterBeforeHeaderFailsFast() throws Exception {
+    Path file = tempDir.resolve("swapped.pem");
+    KeyPair keyPair = generateEd25519();
+    IdpKeyFileStore.write(file, keyPair);
+    String full = java.nio.file.Files.readString(file);
+    int begin = full.indexOf("-----BEGIN PUBLIC KEY-----");
+    int end = full.indexOf("-----END PUBLIC KEY-----");
+
+    String footerChunk = full.substring(end, end + "-----END PUBLIC KEY-----".length());
+    String rest =
+        full.substring(0, end) + full.substring(end + "-----END PUBLIC KEY-----".length());
+    String swapped = footerChunk + "\n" + rest;
+    java.nio.file.Files.writeString(file, swapped);
+
+    SystemException ex = assertThrows(SystemException.class, () -> IdpKeyFileStore.read(file));
+    assertEquals(SystemErrorCode.CONFIGURATION_ERROR, ex.getErrorCode());
+  }
+
+  @Test
+  @DisplayName("write move 失败（目标已被目录占用）→ INTERNAL_ERROR + finally 清理残留 .tmp 成功（delete 正常返回路径）")
+  void writeMoveFailure_cleansUpTempFile() throws Exception {
+    Path target = tempDir.resolve("occupied");
+    java.nio.file.Files.createDirectory(target);
+    KeyPair keyPair = generateEd25519();
+
+    SystemException ex =
+        assertThrows(SystemException.class, () -> IdpKeyFileStore.write(target, keyPair));
+
+    assertEquals(SystemErrorCode.INTERNAL_ERROR, ex.getErrorCode(), "move 失败应包 INTERNAL_ERROR");
+
+    try (var stream = java.nio.file.Files.list(tempDir)) {
+      assertTrue(
+          stream.filter(p -> p.getFileName().toString().endsWith(".tmp")).findFirst().isEmpty(),
+          "move 失败后 finally 应清理残留 .tmp");
+    }
+  }
+
   private static KeyPair generateEd25519() {
     try {
       return KeyPairGenerator.getInstance(IdpKeyFileStore.ED25519).generateKeyPair();

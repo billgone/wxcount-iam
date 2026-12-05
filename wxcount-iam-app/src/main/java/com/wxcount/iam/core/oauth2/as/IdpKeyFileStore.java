@@ -86,7 +86,7 @@ final class IdpKeyFileStore {
             + "\n";
     Path dir = file.toAbsolutePath().getParent();
     Path name = file.getFileName();
-    if (dir == null || name == null) {
+    if (name == null || dir == null) {
 
       throw new SystemException(
           SystemErrorCode.CONFIGURATION_ERROR,
