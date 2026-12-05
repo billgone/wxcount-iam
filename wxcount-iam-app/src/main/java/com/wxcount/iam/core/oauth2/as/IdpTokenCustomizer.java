@@ -180,11 +180,9 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
     String previousTenant = currentTenantOrNull();
     try {
       tenantContext.setCurrentTenantCode(user.getTenantId());
+
       List<String> roles =
-          myPermissionsService.myPermissions(userId).codes().stream()
-              .map(PermissionCode::name)
-              .sorted()
-              .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+          PermissionCode.sortedNames(myPermissionsService.myPermissions(userId).codes());
       JwtClaimsSet.Builder claims = ctx.getClaims();
       claims.claim(TENANT_CLAIM, user.getTenantId());
 

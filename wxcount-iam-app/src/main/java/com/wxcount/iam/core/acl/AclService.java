@@ -29,7 +29,6 @@ import com.wxcount.iam.sdk.api.iam.AclSubject;
 import com.wxcount.iam.sdk.api.iam.IamTeamChainApi;
 import com.wxcount.iam.sdk.enums.ChainNode;
 import com.wxcount.iam.sdk.error.IamErrorCode;
-import com.wxcount.iam.sdk.error.TeamErrorCode;
 import com.wxcount.iam.sdk.error.kb.AclErrorCode;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -377,18 +376,7 @@ public class AclService {
     String type = target.resourceType();
     if (ChainNode.TYPE_ANCHOR_ID.equals(target.resourceId())) {
 
-      List<String> ancestorIds = teamChainApi.getAncestorTeamIds(target.scopeResourceId());
-      if (ancestorIds.isEmpty()) {
-
-        throw new NotFoundException(
-            TeamErrorCode.NOT_FOUND, "Scope team not found: " + target.scopeResourceId());
-      }
-      List<ChainNode> chain = new ArrayList<>();
-      for (String teamId : ancestorIds) {
-        chain.add(ChainNode.scoped(teamId, type));
-      }
-      chain.add(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
-      return chain;
+      return AnchorChain.resolve(teamChainApi, target.scopeResourceId(), type);
     }
 
     AclChainBuilderApi builder = chainBuilders.get(type);
@@ -575,16 +563,9 @@ public class AclService {
   }
 
   private void requireRoleManageScope(AclSubject caller, String ownerTeamId, String code) {
-    List<String> ancestorIds = teamChainApi.getAncestorTeamIds(ownerTeamId);
-    if (ancestorIds.isEmpty()) {
 
-      throw new NotFoundException(TeamErrorCode.NOT_FOUND, "Owner team not found: " + ownerTeamId);
-    }
-    List<ChainNode> chain = new ArrayList<>();
-    for (String teamId : ancestorIds) {
-      chain.add(ChainNode.scoped(teamId, ResourceType.IAM_ROLE.name()));
-    }
-    chain.add(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
+    List<ChainNode> chain =
+        AnchorChain.resolve(teamChainApi, ownerTeamId, ResourceType.IAM_ROLE.name());
     Set<String> resolved = aclResolver.resolve(caller, chain, null);
     if (resolved.contains(PermissionCode.IAM_ROLE_MANAGE.name())) {
       return;

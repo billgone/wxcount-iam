@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -73,7 +72,7 @@ public class MyPermissionsService {
         List.of(ChainNode.instance(ResourceType.IAM_TEAM.name(), rootTeamId));
     if (hitsSuper(caller, rootChain)) {
       log.info("[my-perms] is_super short-circuit userId={} → full code set", userId);
-      return new MyPermissionsResult(Set.copyOf(EnumSet.allOf(PermissionCode.class)), rootTeamId);
+      return new MyPermissionsResult(PermissionCode.ALL_CODES, rootTeamId);
     }
 
     Set<PermissionCode> result = EnumSet.noneOf(PermissionCode.class);
@@ -130,23 +129,10 @@ public class MyPermissionsService {
           aclEntryRepository.findByTenantIdAndSubjectTypeAndSubjectId(
               tenantId, SubjectType.TEAM, teamId));
     }
-    Set<String> roleIds = new HashSet<>();
-    for (IamAclEntry entry : entries) {
-
-      if (ChainNode.TYPE_ANCHOR_ID.equals(entry.getResourceId())
-          && !Boolean.TRUE.equals(entry.getIsDenied())
-          && entry.getRoleId() != null) {
-        roleIds.add(entry.getRoleId());
-      }
-    }
+    Set<String> roleIds = AclResolveCore.directAnchorRoleIds(entries);
     if (roleIds.isEmpty()) {
       return Set.of();
     }
-    Map<String, Set<PermissionCode>> roleCodes = entryLookup.findRoleCodes(roleIds);
-    Set<PermissionCode> result = EnumSet.noneOf(PermissionCode.class);
-    for (Set<PermissionCode> codes : roleCodes.values()) {
-      result.addAll(codes);
-    }
-    return result;
+    return AclResolveCore.unionCodesOfRoles(roleIds, entryLookup.findRoleCodes(roleIds));
   }
 }

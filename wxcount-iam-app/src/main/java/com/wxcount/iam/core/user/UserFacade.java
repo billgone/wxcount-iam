@@ -171,11 +171,9 @@ public class UserFacade implements IamUserApi {
   public com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse myPermissions(String userId) {
     com.wxcount.iam.core.acl.MyPermissionsService.MyPermissionsResult result =
         myPermissionsService.myPermissions(userId);
+
     java.util.List<String> codeStrings =
-        result.codes().stream()
-            .map(Enum::name)
-            .sorted()
-            .collect(java.util.stream.Collectors.toList());
+        com.wxcount.iam.core.acl.PermissionCode.sortedNames(result.codes());
 
     return new com.wxcount.iam.sdk.dto.iam.user.MyPermissionsResponse(
         codeStrings, result.rootTeamId());

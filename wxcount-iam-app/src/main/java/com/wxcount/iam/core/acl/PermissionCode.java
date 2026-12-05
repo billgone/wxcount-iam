@@ -6,8 +6,12 @@ package com.wxcount.iam.core.acl;
 
 import com.wxcount.common.exception.SystemException;
 import com.wxcount.iam.sdk.error.IamErrorCode;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public enum PermissionCode {
 
@@ -43,6 +47,9 @@ public enum PermissionCode {
 
   private final ResourceType resourceType;
 
+  public static final Set<PermissionCode> ALL_CODES =
+      Set.copyOf(EnumSet.allOf(PermissionCode.class));
+
   PermissionCode(ResourceType resourceType) {
     this.resourceType = resourceType;
   }
@@ -69,5 +76,12 @@ public enum PermissionCode {
     }
     throw new SystemException(
         IamErrorCode.FIELD_DRIFT_DETECTED, "Unknown permission_code value: " + code);
+  }
+
+  public static List<String> sortedNames(Collection<PermissionCode> codes) {
+    return codes.stream()
+        .map(PermissionCode::name)
+        .sorted()
+        .collect(Collectors.toCollection(ArrayList::new));
   }
 }

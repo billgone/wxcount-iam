@@ -9,6 +9,7 @@ import com.wxcount.iam.sdk.api.iam.AclResolveTracer;
 import com.wxcount.iam.sdk.api.iam.AclSubject;
 import com.wxcount.iam.sdk.enums.ChainNode;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -62,8 +63,7 @@ final class AclResolveCore {
     }
 
     for (IamAclEntry entry : entries) {
-      if (!Boolean.TRUE.equals(entry.getIsDenied())
-          && entry.getRoleId() != null
+      if (isGrant(entry)
           && snapshot.superRoleIds().contains(entry.getRoleId())
           && subjects.contains(
               SubjectKey.of(entry.getSubjectType().name(), entry.getSubjectId()))) {
@@ -233,6 +233,29 @@ final class AclResolveCore {
       codes.add(PermissionCode.fromString(name));
     }
     return codes;
+  }
+
+  static boolean isGrant(IamAclEntry entry) {
+    return !Boolean.TRUE.equals(entry.getIsDenied()) && entry.getRoleId() != null;
+  }
+
+  static Set<String> directAnchorRoleIds(Collection<IamAclEntry> subjectEntries) {
+    Set<String> roleIds = new HashSet<>();
+    for (IamAclEntry entry : subjectEntries) {
+      if (ChainNode.TYPE_ANCHOR_ID.equals(entry.getResourceId()) && isGrant(entry)) {
+        roleIds.add(entry.getRoleId());
+      }
+    }
+    return roleIds;
+  }
+
+  static Set<PermissionCode> unionCodesOfRoles(
+      Set<String> roleIds, Map<String, Set<PermissionCode>> roleCodes) {
+    Set<PermissionCode> result = EnumSet.noneOf(PermissionCode.class);
+    for (String roleId : roleIds) {
+      result.addAll(roleCodes.getOrDefault(roleId, Set.of()));
+    }
+    return result;
   }
 
   private record SubjectKey(String type, String id) {

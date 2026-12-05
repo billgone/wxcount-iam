@@ -7,6 +7,7 @@ package com.wxcount.iam.core.repository;
 import com.wxcount.iam.core.entity.IamUserTeam;
 import com.wxcount.iam.core.team.MemberSummary;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 public interface IamUserTeamRepository extends JpaRepository<IamUserTeam, String> {
 
   List<IamUserTeam> findByTenantIdAndUserId(String tenantId, String userId);
+
+  @Query(
+      "SELECT ut FROM IamUserTeam ut "
+          + "JOIN FETCH ut.team "
+          + "LEFT JOIN FETCH ut.position "
+          + "WHERE ut.tenantId = :tenantId AND ut.user.id IN :userIds")
+  List<IamUserTeam> findMembersOfUsers(
+      @Param("tenantId") String tenantId, @Param("userIds") Collection<String> userIds);
 
   List<IamUserTeam> findByTenantIdAndTeamId(String tenantId, String teamId);
 

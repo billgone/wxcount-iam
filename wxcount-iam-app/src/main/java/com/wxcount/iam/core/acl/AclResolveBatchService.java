@@ -11,6 +11,7 @@ import com.wxcount.iam.sdk.api.kb.KbCategoryAclViewApi.KbCategoryAclView;
 import com.wxcount.iam.sdk.dto.iam.acl.VisibleCategoriesResponse;
 import com.wxcount.iam.sdk.enums.ChainNode;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,6 +22,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
+
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public class AclResolveBatchService {
 
   private final AclSubjectEntryLookup subjectEntryLookup;
@@ -70,7 +73,7 @@ public class AclResolveBatchService {
     Set<String> grantRoleIds = new HashSet<>();
     for (IamAclEntry entry : subjectEntries) {
       entriesByNode.computeIfAbsent(nodeOf(entry), k -> new ArrayList<>()).add(entry);
-      if (isGrant(entry)) {
+      if (AclResolveCore.isGrant(entry)) {
         grantRoleIds.add(entry.getRoleId());
       }
     }
@@ -89,12 +92,8 @@ public class AclResolveBatchService {
         entry.getResourceId());
   }
 
-  private static boolean isGrant(IamAclEntry entry) {
-    return !Boolean.TRUE.equals(entry.getIsDenied()) && entry.getRoleId() != null;
-  }
-
   private static boolean isSuperGrant(IamAclEntry entry, Set<String> superRoleIds) {
-    return isGrant(entry) && superRoleIds.contains(entry.getRoleId());
+    return AclResolveCore.isGrant(entry) && superRoleIds.contains(entry.getRoleId());
   }
 
   public record OwnedChain(List<ChainNode> chain, String ownerUserId) {}
@@ -161,46 +160,101 @@ public class AclResolveBatchService {
     return false;
   }
 
-  public Set<String> findSuperUserIds(Map<String, Set<String>> teamIdsByUserId) {
-    if (teamIdsByUserId.isEmpty()) {
-      return Set.of();
+  public record DirectorySubject(Set<String> teamIds, String primaryTeamId) {}
+
+  public record DirectoryAcl(
+      Set<String> superUserIds, Map<String, Set<PermissionCode>> codesByUserId) {}
+
+  @SuppressWarnings("PMD.UseConcurrentHashMap")
+  public DirectoryAcl findDirectoryAcl(Map<String, DirectorySubject> subjectsByUserId) {
+    if (subjectsByUserId.isEmpty()) {
+      return new DirectoryAcl(Set.of(), Map.of());
     }
-    Set<String> teamIds = new HashSet<>();
-    for (Set<String> ids : teamIdsByUserId.values()) {
-      teamIds.addAll(ids);
+    Set<String> allTeamIds = new HashSet<>();
+    for (DirectorySubject subject : subjectsByUserId.values()) {
+      allTeamIds.addAll(subject.teamIds());
     }
 
     List<IamAclEntry> subjectEntries =
-        subjectEntryLookup.findEntriesByUsersAndTeams(teamIdsByUserId.keySet(), teamIds);
+        subjectEntryLookup.findEntriesByUsersAndTeams(subjectsByUserId.keySet(), allTeamIds);
     Set<String> grantRoleIds = new HashSet<>();
     for (IamAclEntry entry : subjectEntries) {
-      if (isGrant(entry)) {
+      if (AclResolveCore.isGrant(entry)) {
         grantRoleIds.add(entry.getRoleId());
       }
     }
+    Map<String, List<String>> ancestorsByPrimaryTeamId = new HashMap<>();
+    if (grantRoleIds.isEmpty()) {
 
-    Set<String> superRoleIds =
-        grantRoleIds.isEmpty() ? Set.of() : entryLookup.findSuperRoleIds(grantRoleIds);
+      for (Map.Entry<String, DirectorySubject> e : subjectsByUserId.entrySet()) {
+        ancestorsOf(e.getKey(), e.getValue().primaryTeamId(), ancestorsByPrimaryTeamId);
+      }
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-directory] users={} subjectEntries={} → 无授权行，isAdmin 与有效权限码全空",
+            subjectsByUserId.size(),
+            subjectEntries.size());
+      }
+      return new DirectoryAcl(Set.of(), emptyCodes(subjectsByUserId.keySet()));
+    }
+    AclResolveCore.Snapshot snapshot = buildSnapshot(subjectEntries);
     ChainNode rootNode =
         ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId());
-    Set<String> superUserIds = new HashSet<>();
+    Set<String> superUserIds =
+        superUserIdsOf(
+            snapshot.entriesByNode().getOrDefault(rootNode, List.of()),
+            snapshot.superRoleIds(),
+            subjectsByUserId);
+
+    Map<String, List<IamAclEntry>> entriesByUser = new HashMap<>();
+    Map<String, List<IamAclEntry>> entriesByTeam = new HashMap<>();
     for (IamAclEntry entry : subjectEntries) {
-      if (!rootNode.equals(nodeOf(entry)) || !isSuperGrant(entry, superRoleIds)) {
+      if (entry.getSubjectType() == SubjectType.USER) {
+        entriesByUser.computeIfAbsent(entry.getSubjectId(), k -> new ArrayList<>()).add(entry);
+      } else if (entry.getSubjectType() == SubjectType.TEAM) {
+        entriesByTeam.computeIfAbsent(entry.getSubjectId(), k -> new ArrayList<>()).add(entry);
+      }
+    }
+
+    BatchData data = new BatchData(snapshot, rootNode.resourceId(), entriesByUser, entriesByTeam);
+    Map<String, Set<PermissionCode>> codesByUserId = new HashMap<>(subjectsByUserId.size());
+    for (Map.Entry<String, DirectorySubject> e : subjectsByUserId.entrySet()) {
+      String userId = e.getKey();
+      DirectorySubject subject = e.getValue();
+      if (superUserIds.contains(userId)) {
+        codesByUserId.put(userId, PermissionCode.ALL_CODES);
         continue;
       }
+      List<String> ancestors =
+          ancestorsOf(userId, subject.primaryTeamId(), ancestorsByPrimaryTeamId);
+      codesByUserId.put(
+          userId, effectiveCodesOf(AclSubject.user(userId, subject.teamIds()), ancestors, data));
+    }
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-directory] users={} subjectEntries={} isAdmin={} → completed",
+          subjectsByUserId.size(),
+          subjectEntries.size(),
+          superUserIds.size());
+    }
+    return new DirectoryAcl(superUserIds, codesByUserId);
+  }
 
-      for (Map.Entry<String, Set<String>> userEntry : teamIdsByUserId.entrySet()) {
-        if (hitsUser(entry, userEntry.getKey(), userEntry.getValue())) {
-          superUserIds.add(userEntry.getKey());
+  private static Set<String> superUserIdsOf(
+      List<IamAclEntry> rootEntries,
+      Set<String> superRoleIds,
+      Map<String, DirectorySubject> subjectsByUserId) {
+    Set<String> superUserIds = new HashSet<>();
+    for (IamAclEntry entry : rootEntries) {
+      if (!isSuperGrant(entry, superRoleIds)) {
+        continue;
+      }
+      for (Map.Entry<String, DirectorySubject> user : subjectsByUserId.entrySet()) {
+        if (hitsUser(entry, user.getKey(), user.getValue().teamIds())) {
+          superUserIds.add(user.getKey());
         }
       }
     }
-    log.debug(
-        "[acl-super-batch] is_super batch judged users={} teamIds={} subjectEntries={} super={}",
-        teamIdsByUserId.size(),
-        teamIds.size(),
-        subjectEntries.size(),
-        superUserIds.size());
     return superUserIds;
   }
 
@@ -210,6 +264,52 @@ public class AclResolveBatchService {
     }
     return entry.getSubjectType() == SubjectType.TEAM && teamIds.contains(entry.getSubjectId());
   }
+
+  private static Set<PermissionCode> effectiveCodesOf(
+      AclSubject caller, List<String> ancestorTeamIds, BatchData data) {
+    Set<PermissionCode> codes = EnumSet.noneOf(PermissionCode.class);
+    for (ResourceType type : ResourceType.values()) {
+      List<ChainNode> chain = AnchorChain.of(ancestorTeamIds, data.rootTeamId(), type.name());
+      codes.addAll(AclResolveCore.resolve(caller, chain, null, data.snapshot()));
+    }
+    List<IamAclEntry> ownEntries = new ArrayList<>();
+    ownEntries.addAll(data.entriesByUser().getOrDefault(caller.subjectId(), List.of()));
+    for (String teamId : caller.teamIds()) {
+      ownEntries.addAll(data.entriesByTeam().getOrDefault(teamId, List.of()));
+    }
+    codes.addAll(
+        AclResolveCore.unionCodesOfRoles(
+            AclResolveCore.directAnchorRoleIds(ownEntries), data.snapshot().roleCodes()));
+    return codes;
+  }
+
+  private List<String> ancestorsOf(
+      String userId, String primaryTeamId, Map<String, List<String>> cacheByPrimaryTeamId) {
+    List<String> cached = cacheByPrimaryTeamId.get(primaryTeamId);
+    if (cached != null) {
+      return cached;
+    }
+
+    List<String> ancestorTeamIds =
+        AnchorChain.requireAncestorTeamIds(teamChainApi, primaryTeamId, "userId=" + userId);
+    cacheByPrimaryTeamId.put(primaryTeamId, ancestorTeamIds);
+    return ancestorTeamIds;
+  }
+
+  @SuppressWarnings("PMD.UseConcurrentHashMap")
+  private static Map<String, Set<PermissionCode>> emptyCodes(Set<String> userIds) {
+    Map<String, Set<PermissionCode>> codes = new HashMap<>(userIds.size());
+    for (String userId : userIds) {
+      codes.put(userId, Set.of());
+    }
+    return codes;
+  }
+
+  private record BatchData(
+      AclResolveCore.Snapshot snapshot,
+      String rootTeamId,
+      Map<String, List<IamAclEntry>> entriesByUser,
+      Map<String, List<IamAclEntry>> entriesByTeam) {}
 
   public List<Set<String>> resolveViews(AclSubject currentUser, List<KbCategoryAclView> views) {
     List<OwnedChain> chains = new ArrayList<>(views.size());

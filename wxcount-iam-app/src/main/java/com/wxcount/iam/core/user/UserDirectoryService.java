@@ -8,8 +8,10 @@ import com.wxcount.common.error.SystemErrorCode;
 import com.wxcount.common.exception.ForbiddenException;
 import com.wxcount.common.exception.NotFoundException;
 import com.wxcount.common.exception.SystemException;
+import com.wxcount.framework.tenant.TenantContextNotSetException;
 import com.wxcount.iam.core.acl.AclCacheService;
 import com.wxcount.iam.core.acl.AclResolveBatchService;
+import com.wxcount.iam.core.acl.PermissionCode;
 import com.wxcount.iam.core.acl.ResourceType;
 import com.wxcount.iam.core.acl.SubjectType;
 import com.wxcount.iam.core.entity.IamAccount;
@@ -37,6 +39,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -97,26 +100,26 @@ public class UserDirectoryService {
 
   public UserDirectoryResponse get(String id) {
     IamUser user = findUserOrThrow(id);
-    List<IamUserTeam> memberships =
-        userTeamRepo.findByTenantIdAndUserId(user.getTenantId(), user.getId());
-    return toResponse(user, memberships, isSuperUser(user.getId(), teamIdsOf(memberships)));
+    return toResponses(List.of(user)).get(0);
   }
 
   public List<UserDirectoryResponse> findAllByIdInTenant(String tenantId, List<String> ids) {
     if (ids == null || ids.isEmpty()) {
       return List.of();
     }
-    return toResponses(
+    List<IamUser> users =
         userRepo.findByTenantIdAndIdIn(tenantId, ids).stream()
             .sorted(Comparator.comparing(IamUser::getId))
-            .toList());
+            .toList();
+    return inTenantContext(tenantId, () -> toResponses(users));
   }
 
   public List<UserDirectoryResponse> findAllByTenant(String tenantId) {
-    return toResponses(
+    List<IamUser> users =
         userRepo.findByTenantId(tenantId).stream()
             .sorted(Comparator.comparing(IamUser::getId))
-            .toList());
+            .toList();
+    return inTenantContext(tenantId, () -> toResponses(users));
   }
 
   public StatusUpdate updateStatus(String id, UserStatus status) {
@@ -254,7 +257,7 @@ public class UserDirectoryService {
   }
 
   private UserDirectoryResponse toResponse(
-      IamUser user, List<IamUserTeam> memberships, boolean isAdmin) {
+      IamUser user, List<IamUserTeam> memberships, List<String> roles, boolean isAdmin) {
     List<TeamBrief> teams =
         memberships.stream()
             .map(
@@ -271,7 +274,7 @@ public class UserDirectoryService {
         user.getDisplayName(),
         user.getPrimaryEmail(),
         user.getStatus(),
-        List.of(),
+        roles,
         teams,
         isAdmin);
   }
@@ -281,37 +284,64 @@ public class UserDirectoryService {
     if (users.isEmpty()) {
       return List.of();
     }
+    String tenantId = users.get(0).getTenantId();
+    List<String> userIds = users.stream().map(IamUser::getId).toList();
+
     Map<String, List<IamUserTeam>> membershipsByUserId = new HashMap<>();
+    for (IamUserTeam membership : userTeamRepo.findMembersOfUsers(tenantId, userIds)) {
+      membershipsByUserId
+          .computeIfAbsent(membership.getUser().getId(), k -> new ArrayList<>())
+          .add(membership);
+    }
+    Map<String, AclResolveBatchService.DirectorySubject> subjectsByUserId =
+        new HashMap<>(users.size());
     for (IamUser user : users) {
-      membershipsByUserId.put(
-          user.getId(), userTeamRepo.findByTenantIdAndUserId(user.getTenantId(), user.getId()));
+      Set<String> teamIds = new HashSet<>();
+      for (IamUserTeam membership : membershipsByUserId.getOrDefault(user.getId(), List.of())) {
+        teamIds.add(membership.getTeam().getId());
+      }
+      subjectsByUserId.put(
+          user.getId(),
+          new AclResolveBatchService.DirectorySubject(teamIds, user.getOwnerTeamId()));
     }
-    Map<String, Set<String>> teamIdsByUserId = new HashMap<>();
-    for (Map.Entry<String, List<IamUserTeam>> e : membershipsByUserId.entrySet()) {
-      teamIdsByUserId.put(e.getKey(), teamIdsOf(e.getValue()));
-    }
-    Set<String> superUserIds = aclResolveBatchService.findSuperUserIds(teamIdsByUserId);
+    AclResolveBatchService.DirectoryAcl acl =
+        aclResolveBatchService.findDirectoryAcl(subjectsByUserId);
     List<UserDirectoryResponse> result = new ArrayList<>(users.size());
     for (IamUser user : users) {
       result.add(
           toResponse(
               user,
               membershipsByUserId.getOrDefault(user.getId(), List.of()),
-              superUserIds.contains(user.getId())));
+              PermissionCode.sortedNames(acl.codesByUserId().get(user.getId())),
+              acl.superUserIds().contains(user.getId())));
     }
     return result;
   }
 
-  private boolean isSuperUser(String userId, Set<String> teamIds) {
-    return aclResolveBatchService.findSuperUserIds(Map.of(userId, teamIds)).contains(userId);
+  private <T> T inTenantContext(String tenantId, Supplier<T> action) {
+    String previousTenant = currentTenantOrNull();
+    try {
+      tenantContext.setCurrentTenantCode(tenantId);
+      return action.get();
+    } finally {
+      restoreTenant(previousTenant);
+    }
   }
 
-  private static Set<String> teamIdsOf(List<IamUserTeam> memberships) {
-    Set<String> teamIds = new HashSet<>();
-    for (IamUserTeam membership : memberships) {
-      teamIds.add(membership.getTeam().getId());
+  private String currentTenantOrNull() {
+    try {
+      return tenantContext.getCurrentTenantCode();
+    } catch (TenantContextNotSetException e) {
+      return null;
     }
-    return teamIds;
+  }
+
+  private void restoreTenant(String previousTenant) {
+    if (previousTenant == null) {
+      tenantContext.clear();
+    } else {
+      tenantContext.setCurrentTenantCode(previousTenant);
+    }
   }
 
   private static String generateTempPassword(int length) {
