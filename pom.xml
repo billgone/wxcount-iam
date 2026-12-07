@@ -46,7 +46,7 @@
 
         <spring-boot.version>4.1.0</spring-boot.version>
 
-        <wxcount-framework.version>0.4.12</wxcount-framework.version>
+        <wxcount-framework.version>0.5.0</wxcount-framework.version>
 
         <kailash.version>0.9.11</kailash.version>
 
