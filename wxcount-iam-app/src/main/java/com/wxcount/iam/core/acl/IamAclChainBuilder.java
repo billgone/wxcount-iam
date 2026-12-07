@@ -102,12 +102,14 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
     appendScopeSegment(chain, ownerTeamId, resourceType);
 
     chain.add(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
-    log.debug(
-        "[iam-acl-chain] buildFlatChain type={} id={} ownerTeamId={} → chainSize={}",
-        resourceType,
-        resourceId,
-        ownerTeamId,
-        chain.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[iam-acl-chain] buildFlatChain type={} id={} ownerTeamId={} → chainSize={}",
+          resourceType,
+          resourceId,
+          ownerTeamId,
+          chain.size());
+    }
     return chain;
   }
 
@@ -128,11 +130,13 @@ public class IamAclChainBuilder implements AclChainBuilderApi {
     }
 
     chain.add(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
-    log.debug(
-        "[iam-acl-chain] buildTeamChain teamId={} ancestors={} → chainSize={}",
-        teamId,
-        ancestorIds.size(),
-        chain.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[iam-acl-chain] buildTeamChain teamId={} ancestors={} → chainSize={}",
+          teamId,
+          ancestorIds.size(),
+          chain.size());
+    }
     return chain;
   }
 

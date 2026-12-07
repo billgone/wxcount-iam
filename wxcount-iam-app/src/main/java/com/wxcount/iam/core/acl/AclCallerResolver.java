@@ -45,10 +45,12 @@ public class AclCallerResolver {
     if (userContext != null && userContext.getUserId() != null) {
       String userId = userContext.getUserId();
       Set<String> teamIds = userTeamLookup.findTeamIdsOfUser(userId);
-      log.debug(
-          "[acl-caller] constructing USER caller (UserContext seam) userId={} teamIds={}",
-          userId,
-          teamIds.size());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-caller] constructing USER caller (UserContext seam) userId={} teamIds={}",
+            userId,
+            teamIds.size());
+      }
       return AclSubject.user(userId, teamIds);
     }
     throw new InternalErrorException(
@@ -62,8 +64,10 @@ public class AclCallerResolver {
 
       String userId = String.valueOf(userIdClaim);
       Set<String> teamIds = userTeamLookup.findTeamIdsOfUser(userId);
-      log.debug(
-          "[acl-caller] constructing USER caller userId={} teamIds={}", userId, teamIds.size());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-caller] constructing USER caller userId={} teamIds={}", userId, teamIds.size());
+      }
       return AclSubject.user(userId, teamIds);
     }
     String clientId = jwt.getClaimAsString("client_id");
@@ -79,8 +83,10 @@ public class AclCallerResolver {
                 () ->
                     new NotFoundException(
                         IamErrorCode.OAUTH2_CLIENT_NOT_FOUND, "Client not found: " + clientId));
-    log.debug(
-        "[acl-caller] constructing CLIENT caller clientId={} id={}", clientId, client.getId());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-caller] constructing CLIENT caller clientId={} id={}", clientId, client.getId());
+    }
     return AclSubject.client(client.getId());
   }
 }

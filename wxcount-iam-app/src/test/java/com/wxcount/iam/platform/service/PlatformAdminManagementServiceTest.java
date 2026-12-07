@@ -166,6 +166,31 @@ class PlatformAdminManagementServiceTest {
   }
 
   @Test
+  @DisplayName("enable_ok_and_idempotent：首次启用落库；重复启用直达终态不重复 save")
+  void enable_ok_and_idempotent() {
+    PltAdmin target = active(2L, "operator1");
+    target.setStatus("inactive");
+    when(pltAdminRepository.findById(2L)).thenReturn(Optional.of(target));
+    when(pltAdminRepository.save(any(PltAdmin.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    PltAdmin first = service.enable(2L);
+    assertThat(first.getStatus()).isEqualTo("active");
+
+    verify(pltAdminRepository, times(1)).save(target);
+
+    PltAdmin alreadyActive = active(2L, "operator1");
+    when(pltAdminRepository.findById(2L)).thenReturn(Optional.of(alreadyActive));
+
+    PltAdmin second = service.enable(2L);
+    assertThat(second).isSameAs(alreadyActive);
+    assertThat(second.getStatus()).isEqualTo("active");
+
+    verify(pltAdminRepository, times(1)).save(target);
+    verify(pltAdminRepository, times(2)).findById(2L);
+    verifyNoMoreInteractions(pltAdminRepository);
+  }
+
+  @Test
   @DisplayName("reset_setsNewHash：重置写新 hash + 改密时钟重起 + 旧 hash 追加进 password_history")
   void reset_setsNewHash() {
     PltAdmin target = active(2L, "operator1");

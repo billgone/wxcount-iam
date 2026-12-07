@@ -125,18 +125,22 @@ public class EventDispatcher {
   private void handle(String subscriptionId, EventEnvelope envelope) {
     EventSubscription sub = registry.get(subscriptionId);
     if (sub == null) {
-      log.debug(
-          "[event-dispatch] subscription unregistered, message ACK dropped: queue={}, eventId={}",
-          QUEUE_PREFIX + subscriptionId,
-          envelope.eventId());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[event-dispatch] subscription unregistered, message ACK dropped: queue={}, eventId={}",
+            QUEUE_PREFIX + subscriptionId,
+            envelope.eventId());
+      }
       return;
     }
     if (!sub.getEventTypes().contains(envelope.type())) {
-      log.debug(
-          "[event-dispatch] envelope type not subscribed, ACK dropped: eventId={}, type={}, subscribed={}",
-          envelope.eventId(),
-          envelope.type(),
-          sub.getEventTypes());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[event-dispatch] envelope type not subscribed, ACK dropped: eventId={}, type={}, subscribed={}",
+            envelope.eventId(),
+            envelope.type(),
+            sub.getEventTypes());
+      }
       return;
     }
     deliverWithRetry(sub, envelope);

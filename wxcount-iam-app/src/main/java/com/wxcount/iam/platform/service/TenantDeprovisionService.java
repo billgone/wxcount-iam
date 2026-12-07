@@ -172,7 +172,9 @@ public class TenantDeprovisionService {
   public PltTenant disable(String tenantCode, long actingAdminId) {
     PltTenant tenant = requireTenant(tenantCode);
     if (STATUS_SUSPENDED.equals(tenant.getStatus())) {
-      log.debug("[tenant-deprovision] disable no-op, tenant already suspended: {}", tenantCode);
+      if (log.isDebugEnabled()) {
+        log.debug("[tenant-deprovision] disable no-op, tenant already suspended: {}", tenantCode);
+      }
       return tenant;
     }
     if (!STATUS_ACTIVE.equals(tenant.getStatus())) {
@@ -198,7 +200,9 @@ public class TenantDeprovisionService {
   public PltTenant enable(String tenantCode) {
     PltTenant tenant = requireTenant(tenantCode);
     if (STATUS_ACTIVE.equals(tenant.getStatus())) {
-      log.debug("[tenant-deprovision] enable no-op, tenant already active: {}", tenantCode);
+      if (log.isDebugEnabled()) {
+        log.debug("[tenant-deprovision] enable no-op, tenant already active: {}", tenantCode);
+      }
       return tenant;
     }
     if (!STATUS_SUSPENDED.equals(tenant.getStatus())) {

@@ -37,7 +37,9 @@ final class AclResolveCore {
       AclResolveTracer tracer) {
 
     if (chain.isEmpty()) {
-      log.debug("[acl-resolve] empty chain → ∅");
+      if (log.isDebugEnabled()) {
+        log.debug("[acl-resolve] empty chain → ∅");
+      }
       tracer.onEmptyChain();
       return Set.of();
     }
@@ -123,10 +125,12 @@ final class AclResolveCore {
     if (AclSubject.TYPE_USER.equals(currentUser.subjectType()) && hasUserDirectGrant) {
       SubjectKey userKey = SubjectKey.of(AclSubject.TYPE_USER, currentUser.subjectId());
       result = codesOfNames(intersectionBySubject.getOrDefault(subjectLabel(userKey), Set.of()));
-      log.debug(
-          "[acl-resolve] USER direct grant priority subject=USER:{} intersection={} (no fallback to TEAM)",
-          currentUser.subjectId(),
-          result);
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-resolve] USER direct grant priority subject=USER:{} intersection={} (no fallback to TEAM)",
+            currentUser.subjectId(),
+            result);
+      }
       tracer.onMergeUserDirect(codeNames(result));
     } else {
       Set<String> mergedNames = new HashSet<>();
@@ -134,11 +138,13 @@ final class AclResolveCore {
         mergedNames.addAll(intersection);
       }
       result = codesOfNames(mergedNames);
-      log.debug(
-          "[acl-resolve] TEAM/CLIENT union subject={}:{} result={}",
-          currentUser.subjectType(),
-          currentUser.subjectId(),
-          result);
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-resolve] TEAM/CLIENT union subject={}:{} result={}",
+            currentUser.subjectType(),
+            currentUser.subjectId(),
+            result);
+      }
       tracer.onMergeTeamUnion(codeNames(result));
     }
     return immutableCopy(result);

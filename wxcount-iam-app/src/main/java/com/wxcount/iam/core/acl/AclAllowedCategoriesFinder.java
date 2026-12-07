@@ -53,12 +53,14 @@ public class AclAllowedCategoriesFinder {
     List<KbCategoryAclView> categories =
         cacheService.getCategoryAclView(categoryViewApi::listAllForAcl);
     Set<Long> allowed = Set.copyOf(batchService.visibleCategoryIds(currentUser, categories));
-    log.debug(
-        "[acl-find-allowed] reverse lookup completed subject={}:{} candidates={} visible={}",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        categories.size(),
-        allowed.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-find-allowed] reverse lookup completed subject={}:{} candidates={} visible={}",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          categories.size(),
+          allowed.size());
+    }
     return allowed;
   }
 }

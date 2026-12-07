@@ -75,13 +75,15 @@ public class WebhookPusher implements DisposableBean {
               .body(body)
               .retrieve()
               .toBodilessEntity();
-      log.debug(
-          "[event-dispatch] webhook push succeeded: eventId={}, url={}, status={}, iat={}, exp={}",
-          envelope.eventId(),
-          subscription.getCallbackUrl(),
-          response.getStatusCode().value(),
-          stamp.iat(),
-          stamp.exp());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[event-dispatch] webhook push succeeded: eventId={}, url={}, status={}, iat={}, exp={}",
+            envelope.eventId(),
+            subscription.getCallbackUrl(),
+            response.getStatusCode().value(),
+            stamp.iat(),
+            stamp.exp());
+      }
       return PushResult.success();
     } catch (RestClientResponseException e) {
       return PushResult.failure(

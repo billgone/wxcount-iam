@@ -54,10 +54,12 @@ public class AclChangedPublisher {
       }
       case CLIENT -> {
 
-        log.debug(
-            "[acl-changed] CLIENT subject entry change not published (no user-facing cache): tenant={}, subjectId={}",
-            tenantCode,
-            subjectId);
+        if (log.isDebugEnabled()) {
+          log.debug(
+              "[acl-changed] CLIENT subject entry change not published (no user-facing cache): tenant={}, subjectId={}",
+              tenantCode,
+              subjectId);
+        }
         yield List.of();
       }
     };

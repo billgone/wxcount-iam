@@ -91,10 +91,12 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
       ctx.getClaims().claim(TENANT_CLAIM, tenant);
 
       ctx.getClaims().claim(CLIENT_ID_CLAIM, ctx.getRegisteredClient().getClientId());
-      log.debug(
-          "[idp-token-customizer] client_credentials token tenant={} clientId={}",
-          tenant,
-          ctx.getRegisteredClient().getClientId());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[idp-token-customizer] client_credentials token tenant={} clientId={}",
+            tenant,
+            ctx.getRegisteredClient().getClientId());
+      }
       return;
     }
 
@@ -189,11 +191,13 @@ public class IdpTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
       claims.claim(USER_ID_CLAIM, userId);
       claims.claim(NAME_CLAIM, user.getDisplayName());
       claims.claim(ROLES_CLAIM, roles);
-      log.debug(
-          "[idp-token-customizer] owner token userId={} tenant={} roles={}",
-          userId,
-          user.getTenantId(),
-          roles.size());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[idp-token-customizer] owner token userId={} tenant={} roles={}",
+            userId,
+            user.getTenantId(),
+            roles.size());
+      }
     } finally {
       restoreTenant(previousTenant);
     }

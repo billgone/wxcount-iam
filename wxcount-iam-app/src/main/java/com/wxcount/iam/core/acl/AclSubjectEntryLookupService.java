@@ -30,11 +30,13 @@ public class AclSubjectEntryLookupService implements AclSubjectEntryLookup {
   @Override
   public List<IamAclEntry> findEntriesBySubjects(String userId, Set<String> teamIds) {
     List<IamAclEntry> result = findEntriesByUsersAndTeams(List.of(userId), teamIds);
-    log.debug(
-        "[acl-subject-lookup] findEntriesBySubjects userId={} teamIds={} → entries={}",
-        userId,
-        teamIds.size(),
-        result.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-subject-lookup] findEntriesBySubjects userId={} teamIds={} → entries={}",
+          userId,
+          teamIds.size(),
+          result.size());
+    }
     return result;
   }
 
@@ -50,11 +52,13 @@ public class AclSubjectEntryLookupService implements AclSubjectEntryLookup {
             tenantContext.getCurrentTenantCode(),
             List.of(SubjectType.USER, SubjectType.TEAM),
             Stream.concat(userIds.stream(), teamIds.stream()).toList());
-    log.debug(
-        "[acl-subject-lookup] findEntriesByUsersAndTeams userIds={} teamIds={} → entries={}",
-        userIds.size(),
-        teamIds.size(),
-        result.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-subject-lookup] findEntriesByUsersAndTeams userIds={} teamIds={} → entries={}",
+          userIds.size(),
+          teamIds.size(),
+          result.size());
+    }
     return result;
   }
 }

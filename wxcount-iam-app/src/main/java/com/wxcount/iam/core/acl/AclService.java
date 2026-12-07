@@ -338,13 +338,15 @@ public class AclService {
     Set<PermissionCode> adminCodes = adminCodesOf(type);
     for (PermissionCode adminCode : adminCodes) {
       if (resolved.contains(adminCode.name())) {
-        log.debug(
-            "[acl] {} admin check passed caller={}:{} target={} matched {}",
-            operation,
-            caller.subjectType(),
-            caller.subjectId(),
-            target,
-            adminCode);
+        if (log.isDebugEnabled()) {
+          log.debug(
+              "[acl] {} admin check passed caller={}:{} target={} matched {}",
+              operation,
+              caller.subjectType(),
+              caller.subjectId(),
+              target,
+              adminCode);
+        }
         return;
       }
     }
@@ -470,8 +472,12 @@ public class AclService {
     List<ChainNode> chain =
         List.of(ChainNode.instance(ResourceType.IAM_TEAM.name(), teamChainApi.getRootTeamId()));
     if (resolveHitsSuper(caller, chain)) {
-      log.debug(
-          "[acl] super caller check passed caller={}:{}", caller.subjectType(), caller.subjectId());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl] super caller check passed caller={}:{}",
+            caller.subjectType(),
+            caller.subjectId());
+      }
       return;
     }
     log.info(
@@ -484,10 +490,12 @@ public class AclService {
   private void requireSuperToGrantSuper(AclSubject caller, ChainNode target) {
     List<ChainNode> chain = buildTargetChain(target);
     if (resolveHitsSuper(caller, chain)) {
-      log.debug(
-          "[acl] granting is_super role: caller hits is_super caller={}:{}",
-          caller.subjectType(),
-          caller.subjectId());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl] granting is_super role: caller hits is_super caller={}:{}",
+            caller.subjectType(),
+            caller.subjectId());
+      }
       return;
     }
     log.info(

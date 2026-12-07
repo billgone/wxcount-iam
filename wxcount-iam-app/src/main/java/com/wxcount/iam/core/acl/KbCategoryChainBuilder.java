@@ -47,11 +47,13 @@ public class KbCategoryChainBuilder implements AclChainBuilderApi {
   public List<ChainNode> buildChain(String resourceType, String resourceId) {
     KbCategoryAclView view = viewOf(resourceId);
     List<ChainNode> chain = KbCategoryChainAssembler.build(view, teamChainApi);
-    log.debug(
-        "[kb-acl-chain] pull-mode chain built id={} path={} → chainSize={}",
-        resourceId,
-        view.path(),
-        chain.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[kb-acl-chain] pull-mode chain built id={} path={} → chainSize={}",
+          resourceId,
+          view.path(),
+          chain.size());
+    }
     return chain;
   }
 

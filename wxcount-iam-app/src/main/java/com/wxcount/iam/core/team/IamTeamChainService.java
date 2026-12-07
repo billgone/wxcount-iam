@@ -60,11 +60,13 @@ public class IamTeamChainService implements IamTeamChainApi {
     for (int i = labels.length - 1; i >= 0; i--) {
       ancestorIds.add(labels[i]);
     }
-    log.debug(
-        "[iam-team-chain] getAncestorTeamIds cache miss teamId={} path={} → {}",
-        teamId,
-        path,
-        ancestorIds);
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[iam-team-chain] getAncestorTeamIds cache miss teamId={} path={} → {}",
+          teamId,
+          path,
+          ancestorIds);
+    }
     return ancestorIds;
   }
 
@@ -84,7 +86,9 @@ public class IamTeamChainService implements IamTeamChainApi {
                         "Root team "
                             + ROOT_TEAM_CODE
                             + " not found (built-in seed; original V001.011 seed error)"));
-    log.debug("[iam-team-chain] getRootTeamId → {}", rootTeam.getId());
+    if (log.isDebugEnabled()) {
+      log.debug("[iam-team-chain] getRootTeamId → {}", rootTeam.getId());
+    }
     return rootTeam.getId();
   }
 }

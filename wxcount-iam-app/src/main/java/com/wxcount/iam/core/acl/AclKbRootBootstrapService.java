@@ -44,8 +44,12 @@ public class AclKbRootBootstrapService implements AclKbRootBootstrapApi {
           SystemErrorCode.INTERNAL_ERROR,
           "user owner_team_id is NULL (violates D7 NOT NULL invariant): " + userId);
     }
-    log.debug(
-        "[kb-bootstrap] resolvePrimaryTeamId userId={} → primaryTeamId={}", userId, primaryTeamId);
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[kb-bootstrap] resolvePrimaryTeamId userId={} → primaryTeamId={}",
+          userId,
+          primaryTeamId);
+    }
     return primaryTeamId;
   }
 

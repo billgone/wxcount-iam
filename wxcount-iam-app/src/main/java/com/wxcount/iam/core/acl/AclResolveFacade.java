@@ -107,11 +107,13 @@ public class AclResolveFacade implements AclResolveApi {
       }
       result.add(new ResolveResponse(allowed));
     }
-    log.debug(
-        "[acl-resolve-api] batch resolve subject=USER:{} checks={} denied={} (returned in same order)",
-        subject.subjectId(),
-        size,
-        denied);
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve-api] batch resolve subject=USER:{} checks={} denied={} (returned in same order)",
+          subject.subjectId(),
+          size,
+          denied);
+    }
     return result;
   }
 
@@ -128,11 +130,13 @@ public class AclResolveFacade implements AclResolveApi {
           subject.subjectId(),
           request.views().size());
     } else {
-      log.debug(
-          "[acl-resolve-api] visible set resolve subject=USER:{} views={} → visible={} (strict equivalence: visible ⟺ resolve contains READ)",
-          subject.subjectId(),
-          request.views().size(),
-          response.visibleCategoryIds().size());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-resolve-api] visible set resolve subject=USER:{} views={} → visible={} (strict equivalence: visible ⟺ resolve contains READ)",
+            subject.subjectId(),
+            request.views().size(),
+            response.visibleCategoryIds().size());
+      }
     }
     return response;
   }
@@ -145,10 +149,12 @@ public class AclResolveFacade implements AclResolveApi {
     validateViews(request.views());
     ResolveViewsResponse response =
         ResolveViewsResponse.of(batchService.resolveViews(subject, request.views()));
-    log.debug(
-        "[acl-resolve-api] view code-set resolve subject=USER:{} views={} → completed (same-order code sets, strictly identical to local resolve)",
-        subject.subjectId(),
-        request.views().size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve-api] view code-set resolve subject=USER:{} views={} → completed (same-order code sets, strictly identical to local resolve)",
+          subject.subjectId(),
+          request.views().size());
+    }
     return response;
   }
 
@@ -271,12 +277,14 @@ public class AclResolveFacade implements AclResolveApi {
       ChainNode target,
       boolean allowed) {
     if (allowed) {
-      log.debug(
-          "[acl-resolve-api] {} resolve allowed subject=USER:{} target={} permission={}",
-          scope,
-          subject.subjectId(),
-          target,
-          permission.name());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "[acl-resolve-api] {} resolve allowed subject=USER:{} target={} permission={}",
+            scope,
+            subject.subjectId(),
+            target,
+            permission.name());
+      }
     } else {
       log.info(
           "[acl-resolve-api] {} resolve denied subject=USER:{} target={} permission={}",

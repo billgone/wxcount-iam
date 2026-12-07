@@ -85,7 +85,9 @@ public class PlatformAdminManagementService {
     }
     PltAdmin admin = findOrThrow(targetId);
     if (STATUS_INACTIVE.equals(admin.getStatus())) {
-      log.debug("[plt-admin-mgmt] disable no-op, admin id={} already inactive", targetId);
+      if (log.isDebugEnabled()) {
+        log.debug("[plt-admin-mgmt] disable no-op, admin id={} already inactive", targetId);
+      }
       return admin;
     }
     admin.setStatus(STATUS_INACTIVE);
@@ -101,7 +103,9 @@ public class PlatformAdminManagementService {
   public PltAdmin enable(long targetId) {
     PltAdmin admin = findOrThrow(targetId);
     if (STATUS_ACTIVE.equals(admin.getStatus())) {
-      log.debug("[plt-admin-mgmt] enable no-op, admin id={} already active", targetId);
+      if (log.isDebugEnabled()) {
+        log.debug("[plt-admin-mgmt] enable no-op, admin id={} already active", targetId);
+      }
       return admin;
     }
     admin.setStatus(STATUS_ACTIVE);

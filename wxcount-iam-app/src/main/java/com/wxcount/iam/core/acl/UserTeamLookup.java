@@ -40,8 +40,12 @@ public class UserTeamLookup {
     for (IamUserTeam binding : bindings) {
       teamIds.add(binding.getTeam().getId());
     }
-    log.debug(
-        "[acl-lookup] findTeamIdsOfUser cache miss userId={} → teamIds={}", userId, teamIds.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-lookup] findTeamIdsOfUser cache miss userId={} → teamIds={}",
+          userId,
+          teamIds.size());
+    }
     return teamIds;
   }
 }

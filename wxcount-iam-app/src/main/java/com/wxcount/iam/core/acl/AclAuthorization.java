@@ -63,12 +63,14 @@ public class AclAuthorization {
           code);
       throw new ForbiddenException(IamErrorCode.ACCESS_DENIED);
     }
-    log.debug(
-        "[acl-authz] functional permission granted caller={}:{} target={} code={}",
-        caller.subjectType(),
-        caller.subjectId(),
-        target,
-        code);
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-authz] functional permission granted caller={}:{} target={} code={}",
+          caller.subjectType(),
+          caller.subjectId(),
+          target,
+          code);
+    }
     return true;
   }
 }

@@ -119,8 +119,10 @@ public class RemoteKbCategoryAclViewApi implements KbCategoryAclViewApi, Disposa
           "KB_CATEGORY view fetch returned empty body uri=" + viewsUri + " tenant=" + tenantCode);
     }
     List<KbCategoryAclView> views = JacksonHelper.DEFAULT.from(response, VIEW_LIST);
-    log.debug(
-        "[kb-category-view] view fetch completed tenant={} count={}", tenantCode, views.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[kb-category-view] view fetch completed tenant={} count={}", tenantCode, views.size());
+    }
     return views;
   }
 

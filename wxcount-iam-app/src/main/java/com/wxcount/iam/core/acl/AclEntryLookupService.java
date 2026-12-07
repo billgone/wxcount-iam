@@ -74,12 +74,14 @@ public class AclEntryLookupService implements AclEntryLookup {
         result.addAll(entries);
       }
     }
-    log.debug(
-        "[acl-lookup] findEntriesByNodes nodes={} cached={} missed={} → entries={}",
-        nodes.size(),
-        cachedByNode.size(),
-        missed.size(),
-        result.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-lookup] findEntriesByNodes nodes={} cached={} missed={} → entries={}",
+          nodes.size(),
+          cachedByNode.size(),
+          missed.size(),
+          result.size());
+    }
     return result;
   }
 
@@ -132,7 +134,9 @@ public class AclEntryLookupService implements AclEntryLookup {
     for (String roleId : roleIds) {
       result.put(roleId, cacheService.getRolePerms(roleId, () -> loadRoleCodes(roleId)));
     }
-    log.debug("[acl-lookup] findRoleCodes roleIds={}", roleIds.size());
+    if (log.isDebugEnabled()) {
+      log.debug("[acl-lookup] findRoleCodes roleIds={}", roleIds.size());
+    }
     return result;
   }
 
@@ -144,7 +148,9 @@ public class AclEntryLookupService implements AclEntryLookup {
 
       codes.add(PermissionCode.fromString(relation.getId().getPermissionCode()));
     }
-    log.debug("[acl-lookup] loadRoleCodes cache miss roleId={} → codes={}", roleId, codes.size());
+    if (log.isDebugEnabled()) {
+      log.debug("[acl-lookup] loadRoleCodes cache miss roleId={} → codes={}", roleId, codes.size());
+    }
     return codes;
   }
 
@@ -156,7 +162,10 @@ public class AclEntryLookupService implements AclEntryLookup {
 
     Set<String> result =
         roleRepository.findSuperRoleIds(tenantContext.getCurrentTenantCode(), roleIds);
-    log.debug("[acl-lookup] findSuperRoleIds roleIds={} → super={}", roleIds.size(), result.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-lookup] findSuperRoleIds roleIds={} → super={}", roleIds.size(), result.size());
+    }
     return result;
   }
 }

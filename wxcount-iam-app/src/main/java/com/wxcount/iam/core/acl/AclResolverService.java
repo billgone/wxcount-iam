@@ -49,21 +49,25 @@ public class AclResolverService implements AclResolver {
 
   @Override
   public Set<String> resolve(AclSubject currentUser, List<ChainNode> chain, String ownerUserId) {
-    log.debug(
-        "[acl-resolve] resolve subject={}:{} chainSize={} ownerUserId={}",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        chain.size(),
-        ownerUserId);
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve] resolve subject={}:{} chainSize={} ownerUserId={}",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          chain.size(),
+          ownerUserId);
+    }
 
     AclResolveCore.Snapshot snapshot =
         chain.isEmpty() ? AclResolveCore.Snapshot.empty() : prefetch(List.of(chain));
     Set<PermissionCode> result = AclResolveCore.resolve(currentUser, chain, ownerUserId, snapshot);
-    log.debug(
-        "[acl-resolve] resolve completed subject={}:{} → {} codes",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        result.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve] resolve completed subject={}:{} → {} codes",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          result.size());
+    }
     return AclResolveCore.codeNames(result);
   }
 
@@ -78,11 +82,13 @@ public class AclResolverService implements AclResolver {
   @SuppressWarnings("PMD.UseConcurrentHashMap")
   public Map<Long, Set<String>> resolveBatch(
       AclSubject currentUser, Map<Long, List<ChainNode>> chains, Map<Long, String> ownerUserIds) {
-    log.debug(
-        "[acl-resolve] resolveBatch subject={}:{} resourceCount={}",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        chains.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve] resolveBatch subject={}:{} resourceCount={}",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          chains.size());
+    }
 
     AclResolveCore.Snapshot snapshot = prefetch(chains.values());
 
@@ -95,11 +101,13 @@ public class AclResolverService implements AclResolver {
               AclResolveCore.resolve(
                   currentUser, e.getValue(), ownerUserIds.get(resourceKey), snapshot)));
     }
-    log.debug(
-        "[acl-resolve] resolveBatch completed subject={}:{} resourceCount={}",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        result.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve] resolveBatch completed subject={}:{} resourceCount={}",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          result.size());
+    }
     return result;
   }
 
@@ -147,11 +155,13 @@ public class AclResolverService implements AclResolver {
     Set<String> superRoleIds =
         grantRoleIds.isEmpty() ? Set.of() : entryLookup.findSuperRoleIds(grantRoleIds);
 
-    log.debug(
-        "[acl-resolve] prefetch nodes={} entries={} grantRoles={}",
-        allNodes.size(),
-        allEntries.size(),
-        grantRoleIds.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve] prefetch nodes={} entries={} grantRoles={}",
+          allNodes.size(),
+          allEntries.size(),
+          grantRoleIds.size());
+    }
     return new AclResolveCore.Snapshot(entriesByNode, roleCodes, superRoleIds);
   }
 

@@ -52,11 +52,13 @@ public class AclResolveBatchService {
           AclResolveCore.codeNames(
               AclResolveCore.resolve(currentUser, check.chain(), check.ownerUserId(), snapshot)));
     }
-    log.debug(
-        "[acl-resolve-batch] batch resolve subject={}:{} checks={} → completed",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        checks.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-resolve-batch] batch resolve subject={}:{} checks={} → completed",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          checks.size());
+    }
     return result;
   }
 
@@ -115,12 +117,14 @@ public class AclResolveBatchService {
           new OwnedChain(KbCategoryChainAssembler.build(view, teamChainApi), view.ownerUserId()));
     }
     List<Long> visibleIds = filterVisibleIds(views, resolve(currentUser, chains, snapshot));
-    log.debug(
-        "[acl-visible] visible set completed subject={}:{} views={} visible={}",
-        currentUser.subjectType(),
-        currentUser.subjectId(),
-        views.size(),
-        visibleIds.size());
+    if (log.isDebugEnabled()) {
+      log.debug(
+          "[acl-visible] visible set completed subject={}:{} views={} visible={}",
+          currentUser.subjectType(),
+          currentUser.subjectId(),
+          views.size(),
+          visibleIds.size());
+    }
     return VisibleCategoriesResponse.of(visibleIds);
   }
 
