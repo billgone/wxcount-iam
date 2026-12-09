@@ -13,6 +13,14 @@ on:
           - npm
           - maven
           - pypi
+      release_tag:
+        description: "Release tag, for example v0.5.1 (required when surface is all/maven)"
+        required: false
+        type: string
+      release_sha:
+        description: "Full 40-character release commit SHA (required when surface is all/maven)"
+        required: false
+        type: string
       dry_run:
         description: "Build/verify only; do not publish"
         required: true
@@ -23,12 +31,42 @@ permissions:
   contents: read
 
 jobs:
+  validate-release-inputs:
+    name: Validate release inputs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release inputs for Maven/all surfaces
+        if: ${{ inputs.surface == 'all' || inputs.surface == 'maven' }}
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "surface=all/maven requires a valid release_tag (vX.Y.Z), got: '$RELEASE_TAG'"
+            exit 1
+          }
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "surface=all/maven requires a valid release_sha (40 hex chars), got: '$RELEASE_SHA'"
+            exit 1
+          }
+
   npm:
     name: npm (stage publish)
+    needs: validate-release-inputs
     if: ${{ inputs.surface == 'all' || inputs.surface == 'npm' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout pinned release source
+        if: ${{ inputs.release_tag != '' && inputs.release_sha != '' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 0
+
+      - name: Checkout default branch
+        if: ${{ inputs.release_tag == '' || inputs.release_sha == '' }}
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -67,10 +105,20 @@ jobs:
 
   pypi:
     name: PyPI
+    needs: validate-release-inputs
     if: ${{ inputs.surface == 'all' || inputs.surface == 'pypi' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout pinned release source
+        if: ${{ inputs.release_tag != '' && inputs.release_sha != '' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 0
+
+      - name: Checkout default branch
+        if: ${{ inputs.release_tag == '' || inputs.release_sha == '' }}
+        uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -98,64 +146,47 @@ jobs:
           uv publish --publish-url https://upload.pypi.org/legacy/ dist/*
 
   maven:
-    name: Maven Central
+    name: Maven Central from Pages
+    needs: validate-release-inputs
     if: ${{ inputs.surface == 'all' || inputs.surface == 'maven' }}
     runs-on: ubuntu-latest
+    environment: maven-central
     steps:
-      - uses: actions/checkout@v4
+      - name: Validate dispatch ref
+        run: test "$GITHUB_REF" = "refs/heads/master"
 
-      - name: Set up JDK 25
-        uses: actions/setup-java@v4
-        with:
-          java-version: "25"
-          distribution: liberica
-          cache: maven
-
-      - name: Import GPG signing key
+      - name: Validate tools pin
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_TOOLS_SHA: ${{ vars.MAVEN_TOOLS_SHA }}
         run: |
           set -euo pipefail
-          install -d -m 700 "$HOME/.gnupg"
-          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          gpg --list-secret-keys --keyid-format LONG
+          [[ "$MAVEN_TOOLS_SHA" =~ ^[0-9a-f]{40}$ ]]
 
-      - name: Write Maven settings
+      - name: Checkout pinned tools
+        uses: actions/checkout@v4
+        with:
+          repository: qiangyt/maven
+          ref: ${{ vars.MAVEN_TOOLS_SHA }}
+          path: tools-repo
+
+      - name: Rebuild Central bundle from Pages
         env:
           CENTRAL_TOKEN_USER: ${{ secrets.CENTRAL_TOKEN_USER }}
           CENTRAL_TOKEN_VALUE: ${{ secrets.CENTRAL_TOKEN_VALUE }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.m2"
-          cat > "$HOME/.m2/settings.xml" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
-            <servers>
-              <server>
-                <id>central</id>
-                <username>${CENTRAL_TOKEN_USER}</username>
-                <password>${CENTRAL_TOKEN_VALUE}</password>
-              </server>
-            </servers>
-          </settings>
-          EOF
-
-      - name: Publish to Maven Central
-        if: ${{ inputs.dry_run == false }}
-        env:
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: |
-          set -euo pipefail
-          mvn -B -Prelease deploy -DskipTests
-
-      - name: Dry run
-        if: ${{ inputs.dry_run == true }}
-        run: |
-          set -euo pipefail
-          mvn -B -Prelease package -DskipTests
-
-      - name: Central Portal reminder
-        if: ${{ inputs.dry_run == false }}
-        run: |
-          echo "central-publishing-maven-plugin runs with autoPublish=false."
-          echo "Review the deployment at https://central.sonatype.com/publishing/deployments and click Publish."
+          PYTHONPATH=tools-repo python3 -m tools.maven_publish rebuild-central \
+            --base-url https://qiangyt.github.io/maven \
+            --product wxcount-iam \
+            --source-repo qiangyt/wxcount-iam \
+            --release-tag "$RELEASE_TAG" \
+            --release-sha "$RELEASE_SHA" \
+            --public-key tools-repo/tools/keys/wxcount-release.asc \
+            --output central-bundle.zip
+          if [ "$DRY_RUN" = "false" ]; then
+            PYTHONPATH=tools-repo python3 -m tools.maven_publish upload-central \
+              --bundle central-bundle.zip
+          fi
