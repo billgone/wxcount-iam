@@ -17,10 +17,6 @@ on:
         description: "Release tag, for example v0.5.1 (required when surface is all/maven)"
         required: false
         type: string
-      release_sha:
-        description: "Full 40-character release commit SHA (required when surface is all/maven)"
-        required: false
-        type: string
       dry_run:
         description: "Build/verify only; do not publish"
         required: true
@@ -35,19 +31,15 @@ jobs:
     name: Validate release inputs
     runs-on: ubuntu-latest
     steps:
-      - name: Validate release inputs for Maven/all surfaces
+      - name: Validate release tag for Maven/all surfaces
+
         if: ${{ inputs.surface == 'all' || inputs.surface == 'maven' }}
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
-          RELEASE_SHA: ${{ inputs.release_sha }}
         run: |
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "surface=all/maven requires a valid release_tag (vX.Y.Z), got: '$RELEASE_TAG'"
-            exit 1
-          }
-          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
-            echo "surface=all/maven requires a valid release_sha (40 hex chars), got: '$RELEASE_SHA'"
             exit 1
           }
 
@@ -58,14 +50,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pinned release source
-        if: ${{ inputs.release_tag != '' && inputs.release_sha != '' }}
+
+        if: ${{ inputs.release_tag != '' }}
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.release_sha }}
+          ref: ${{ inputs.release_tag }}
           fetch-depth: 0
 
       - name: Checkout default branch
-        if: ${{ inputs.release_tag == '' || inputs.release_sha == '' }}
+        if: ${{ inputs.release_tag == '' }}
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -110,14 +103,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pinned release source
-        if: ${{ inputs.release_tag != '' && inputs.release_sha != '' }}
+
+        if: ${{ inputs.release_tag != '' }}
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.release_sha }}
+          ref: ${{ inputs.release_tag }}
           fetch-depth: 0
 
       - name: Checkout default branch
-        if: ${{ inputs.release_tag == '' || inputs.release_sha == '' }}
+        if: ${{ inputs.release_tag == '' }}
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -169,12 +163,28 @@ jobs:
           ref: ${{ vars.MAVEN_TOOLS_SHA }}
           path: tools-repo
 
+      - name: Validate tag and derive SHA
+
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          repo_url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          RELEASE_SHA="$(git ls-remote "$repo_url" "refs/tags/${RELEASE_TAG}^{}" | awk '{print $1; exit}')"
+          if [ -z "$RELEASE_SHA" ]; then
+            RELEASE_SHA="$(git ls-remote "$repo_url" "refs/tags/${RELEASE_TAG}" | awk '{print $1; exit}')"
+          fi
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "RELEASE_SHA=$RELEASE_SHA" >> "$GITHUB_ENV"
+
       - name: Rebuild Central bundle from Pages
+
         env:
           CENTRAL_TOKEN_USER: ${{ secrets.CENTRAL_TOKEN_USER }}
           CENTRAL_TOKEN_VALUE: ${{ secrets.CENTRAL_TOKEN_VALUE }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-          RELEASE_SHA: ${{ inputs.release_sha }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
