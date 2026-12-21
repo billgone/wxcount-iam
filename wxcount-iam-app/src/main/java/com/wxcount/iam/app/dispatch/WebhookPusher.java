@@ -134,7 +134,7 @@ public class WebhookPusher implements DisposableBean {
     }
   }
 
-  private static String snippet(String body) {
+  static String snippet(String body) {
     if (body == null) {
       return "";
     }
@@ -144,7 +144,7 @@ public class WebhookPusher implements DisposableBean {
         : trimmed.substring(0, ERROR_BODY_SNIPPET) + "…";
   }
 
-  private static String rootMessage(ResourceAccessException e) {
+  static String rootMessage(ResourceAccessException e) {
     Throwable cause = e;
     while (cause.getCause() != null) {
       cause = cause.getCause();
