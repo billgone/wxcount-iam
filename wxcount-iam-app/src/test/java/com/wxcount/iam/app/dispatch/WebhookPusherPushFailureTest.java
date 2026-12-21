@@ -13,6 +13,8 @@ import com.wxcount.iam.app.event.EventSigningService;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
@@ -75,12 +77,12 @@ class WebhookPusherPushFailureTest {
   void push_connectionRefused_failureSummaryStartsWithIoAndRootMessage() throws IOException {
     server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
     server.start();
-    int port = server.getAddress().getPort();
+    String refusedUrl =
+        callbackUrl(server.getAddress().getAddress(), server.getAddress().getPort());
     server.stop(0);
     pusher = new WebhookPusher(signingServiceReturningValidJws());
 
-    PushResult result =
-        pusher.push(envelope(), subscriptionTo("http://localhost:" + port + CALLBACK_PATH));
+    PushResult result = pusher.push(envelope(), subscriptionTo(refusedUrl));
 
     assertThat(result.ok()).isFalse();
     assertThat(result.error())
@@ -91,15 +93,26 @@ class WebhookPusherPushFailureTest {
   }
 
   @Test
-  @DisplayName("destroy：显式关闭底层 HttpClient（确定性覆盖，不再依赖容器收尾时序）")
-  void destroy_closesUnderlyingHttpClient() {
+  @DisplayName("destroy：显式关闭底层 HttpClient——关闭后 push 在入口即被拒，不是连接被拒")
+  void destroy_closesUnderlyingHttpClient() throws IOException {
     pusher = new WebhookPusher(signingServiceReturningValidJws());
+
+    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        CALLBACK_PATH,
+        exchange -> {
+          exchange.sendResponseHeaders(200, -1);
+          exchange.close();
+        });
+    server.start();
+    EventSubscription subscription = subscriptionTo(server);
+    assertThat(pusher.push(envelope(), subscription).ok()).isTrue();
 
     pusher.destroy();
 
-    PushResult result =
-        pusher.push(envelope(), subscriptionTo("http://localhost:1" + CALLBACK_PATH));
+    PushResult result = pusher.push(envelope(), subscription);
     assertThat(result.ok()).isFalse();
+    assertThat(result.error()).startsWith("IO: closed");
   }
 
   private static EventSigningService signingServiceReturningValidJws() {
@@ -128,8 +141,18 @@ class WebhookPusherPushFailureTest {
         JacksonHelper.readTree("{}"));
   }
 
-  private static EventSubscription subscriptionTo(HttpServer target) {
-    return subscriptionTo("http://localhost:" + target.getAddress().getPort() + CALLBACK_PATH);
+  private static EventSubscription subscriptionTo(HttpServer target) throws IOException {
+    return subscriptionTo(
+        callbackUrl(target.getAddress().getAddress(), target.getAddress().getPort()));
+  }
+
+  private static String callbackUrl(InetAddress address, int port) throws IOException {
+    try {
+      return new URI("http", null, address.getHostAddress(), port, CALLBACK_PATH, null, null)
+          .toString();
+    } catch (URISyntaxException e) {
+      throw new IOException("cannot build callback URL for " + address, e);
+    }
   }
 
   private static EventSubscription subscriptionTo(String callbackUrl) {
