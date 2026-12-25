@@ -18,7 +18,7 @@
     <name>wxcount-iam-parent</name>
     <description>WxCount IAM service - Parent POM</description>
 
-    <url>https://github.com/qiangyt/wxcount-iam</url>
+    <url>https://github.com/billgone/wxcount-iam</url>
 
     <developers>
         <developer>
@@ -29,9 +29,9 @@
     </developers>
 
     <scm>
-        <url>https://github.com/qiangyt/wxcount-iam</url>
-        <connection>scm:git:https://github.com/qiangyt/wxcount-iam.git</connection>
-        <developerConnection>scm:git:https://github.com/qiangyt/wxcount-iam.git</developerConnection>
+        <url>https://github.com/billgone/wxcount-iam</url>
+        <connection>scm:git:https://github.com/billgone/wxcount-iam.git</connection>
+        <developerConnection>scm:git:https://github.com/billgone/wxcount-iam.git</developerConnection>
     </scm>
 
     <licenses>

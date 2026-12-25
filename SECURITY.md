@@ -17,7 +17,7 @@ services, which verify its Ed25519-signed access tokens via the published JWKS.
 Please do **not** report security vulnerabilities through public GitHub issues.
 
 - Preferred: open a private vulnerability report via
-  [GitHub Security Advisories](https://github.com/qiangyt/wxcount-iam/security/advisories).
+  [GitHub Security Advisories](https://github.com/billgone/wxcount-iam/security/advisories).
 - Alternatively, email **qiangyt@wxcount.com** (please use a descriptive subject such as
   "wxcount-iam security report").
 

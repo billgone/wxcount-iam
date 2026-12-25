@@ -38,7 +38,7 @@ client smoke check.
 Public consumption goes through two Maven repositories — files for the same version are
 byte-identical, while Central carries only the subset of versions manually selected for release:
 
-- **GitHub Pages repo (everyday versions)**: `https://qiangyt.github.io/maven` — published
+- **GitHub Pages repo (everyday versions)**: `https://billgone.github.io/maven` — published
   immediately on every official release (the GitHub Actions `Release Maven Pages` workflow),
   static and read-only.
 - **Maven Central (periodic versions)**: the `Release` workflow (surface=all/maven) re-packages the
@@ -62,7 +62,7 @@ Consumer configuration (pom.xml):
 <repositories>
     <repository>
         <id>wxcount-maven</id>
-        <url>https://qiangyt.github.io/maven</url>
+        <url>https://billgone.github.io/maven</url>
         <releases><enabled>true</enabled></releases>
     </repository>
 </repositories>
@@ -79,8 +79,8 @@ Consumer configuration (pom.xml):
   release artifacts locally — `mvn -U` is needed to pick up a new resolution.
 - **Signature verification**: all artifacts carry GPG signatures, fingerprint
   `6C1F74FA8C7688861CFD653FF1D76E039925D973`; the public key is the
-  [`tools/keys/wxcount-release.asc`](https://github.com/qiangyt/maven/blob/master/tools/keys/wxcount-release.asc)
-  file in the `qiangyt/maven` repo — import it and verify explicitly with `gpg --verify`.
+  [`tools/keys/wxcount-release.asc`](https://github.com/billgone/maven/blob/master/tools/keys/wxcount-release.asc)
+  file in the `billgone/maven` repo — import it and verify explicitly with `gpg --verify`.
 
 ## Deployment (wxcount-iam/deploy/, self-contained Compose)
 

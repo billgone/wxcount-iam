@@ -33,7 +33,7 @@ mvnd / mvnw 同样可用。集成测试（`src/it/`）依赖内部测试环境�
 
 公开消费走两个 Maven 仓库，同一版本的文件字节一致，Central 只含人工挑选的部分版本：
 
-- **GitHub Pages 仓（日常版本）**：`https://qiangyt.github.io/maven`——每次正式发版
+- **GitHub Pages 仓（日常版本）**：`https://billgone.github.io/maven`——每次正式发版
   （GitHub Actions 的 `Release Maven Pages` workflow）立即发布，静态只读。
 - **Maven Central（定期版本）**：由 `Release` workflow（surface=all/maven）从 Pages 仓的
   release manifest 复用**同版本同一批文件**（SHA-256 校验后重打包）上传到
@@ -53,7 +53,7 @@ mvnd / mvnw 同样可用。集成测试（`src/it/`）依赖内部测试环境�
 <repositories>
     <repository>
         <id>wxcount-maven</id>
-        <url>https://qiangyt.github.io/maven</url>
+        <url>https://billgone.github.io/maven</url>
         <releases><enabled>true</enabled></releases>
     </repository>
 </repositories>
@@ -69,8 +69,8 @@ mvnd / mvnw 同样可用。集成测试（`src/it/`）依赖内部测试环境�
   依赖 `maven-metadata.xml`，Maven 对 release 构件有本地缓存——需要 `mvn -U`
   才会拉取新解析结果。
 - **验签**：全部构件带 GPG 签名，指纹
-  `6C1F74FA8C7688861CFD653FF1D76E039925D973`；公钥见 `qiangyt/maven` 仓
-  [`tools/keys/wxcount-release.asc`](https://github.com/qiangyt/maven/blob/master/tools/keys/wxcount-release.asc)，
+  `6C1F74FA8C7688861CFD653FF1D76E039925D973`；公钥见 `billgone/maven` 仓
+  [`tools/keys/wxcount-release.asc`](https://github.com/billgone/maven/blob/master/tools/keys/wxcount-release.asc)，
   可导入后用 `gpg --verify` 显式验证。
 
 ## 部署（wxcount-iam/deploy/，compose 原生自足）

@@ -60,4 +60,4 @@ jobs:
           context: .
           file: Dockerfile
           push: ${{ inputs.dry_run == false }}
-          tags: ghcr.io/qiangyt/wxcount-iam-app:${{ env.VERSION }}
+          tags: ghcr.io/billgone/wxcount-iam-app:${{ env.VERSION }}

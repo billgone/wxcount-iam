@@ -7,7 +7,7 @@ platform!
 ## Reporting issues
 
 - Bug reports and feature requests go through
-  [GitHub Issues](https://github.com/qiangyt/wxcount-iam/issues). Please use the
+  [GitHub Issues](https://github.com/billgone/wxcount-iam/issues). Please use the
   provided templates.
 - For security vulnerabilities, do **not** open a public issue — follow
   [SECURITY.md](SECURITY.md).
@@ -18,7 +18,7 @@ Prerequisites: JDK 25. The bundled Maven wrapper (`./mvnw`) provides Maven itsel
 a local Maven 3.9+ (`mvn`/`mvnd`) works as well.
 
 ```bash
-git clone https://github.com/qiangyt/wxcount-iam.git
+git clone https://github.com/billgone/wxcount-iam.git
 cd wxcount-iam
 ./mvnw install
 ```
