@@ -20,12 +20,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache Maven repository (restore-keys keeps prior cache across pom edits)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           java-version: "25"
           distribution: liberica
-          cache: maven
 
       - name: Read public version
         run: |
